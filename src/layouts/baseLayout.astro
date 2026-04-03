@@ -1,0 +1,74 @@
+---
+import Preloader from "../components/Preloader/Preloader.astro"
+import Svgs from "../components/Svgs.astro"
+import { cn } from "../utils/utils"
+
+import "../styles/global.css"
+import "lenis/dist/lenis.css"
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+
+    <title>Sujen Phea</title>
+    <meta property="og:title" content="Sujen Phea" />
+    <meta name="description" content="Sujen Phea's Portfolio" />
+    <meta property="og:description" content="Sujen Phea's Portfolio" />
+    <meta property="og:image" content="https://sujen.co/og-img.png" />
+    <meta name="theme-color" content="#f3f3f3" />
+
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+
+    {/* favicon dark */}
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" media="(prefers-color-scheme: dark)" />
+
+    {/* favicon light */}
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon-light.png"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/favicon-32x32-light.png"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/favicon-16x16-light.png"
+      media="(prefers-color-scheme: light)"
+    />
+    <link rel="icon" type="image/x-icon" href="/favicon-light.ico" media="(prefers-color-scheme: light)" />
+  </head>
+  <body class={cn("bg-bgColor text-contentColor")}>
+    <div
+      id="sizer"
+      class={cn("fixed top-0 left-0 h-[100vh] w-[100vw]", "pointer-events-none select-none", "invisible opacity-0")}
+      aria-hidden="true"
+    >
+    </div>
+
+    <Preloader />
+    <Svgs />
+
+    <!-- content -->
+    <main id="content" class="relative">
+      <div id="page-container">
+        <slot />
+      </div>
+    </main>
+  </body>
+</html>
+
+<script src="../managers/AppManager.ts"></script>
