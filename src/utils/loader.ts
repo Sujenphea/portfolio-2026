@@ -15,10 +15,10 @@ import {
   PMREMGenerator,
   Texture,
   TextureLoader,
+  Audio as ThreeAudio,
   VideoTexture,
   WebGLRenderer,
   Wrapping,
-  Audio as ThreeAudio,
 } from "three"
 import {
   DRACOLoader,
@@ -33,8 +33,8 @@ import {
   RGBELoader,
 } from "three/examples/jsm/Addons.js"
 
-/** Default timeout for asset loading (10 seconds) */
-const DEFAULT_TIMEOUT_MS = 10000
+/** Default timeout for asset loading (30 seconds — allows for cold CDN starts) */
+const DEFAULT_TIMEOUT_MS = 30000
 
 export class Loader {
   // loaders
@@ -249,7 +249,7 @@ export class Loader {
 
   // uses addImage + addVideo
   addMedia() {
-    const imgs = this.el?.querySelectorAll('img:not([lazy="full"])') ?? []
+    const imgs = this.el?.querySelectorAll('img:not([lazy="full"]):not([loading="lazy"])') ?? []
     for (let i = 0; i < imgs.length; i += 1) {
       this.addImage(imgs[i] as HTMLImageElement)
     }
