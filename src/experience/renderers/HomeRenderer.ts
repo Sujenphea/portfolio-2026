@@ -1,3 +1,4 @@
+import gsap from "gsap"
 import { Mesh, PlaneGeometry, RawShaderMaterial, RepeatWrapping, ShaderMaterial, Texture, Vector2 } from "three"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -35,6 +36,8 @@ class BackgroundShader {
 }
 
 class VideoShader {
+  private _tween: gsap.core.Tween | null = null
+
   uniforms = {
     u_tVideo: { value: null as Texture | null },
     u_tGrassTile: { value: null as Texture | null },
@@ -44,6 +47,7 @@ class VideoShader {
     u_planeAspect: { value: new Vector2(5, 3.33) },
     u_time: Properties.globalUniforms.u_time,
     u_resolution: Properties.globalUniforms.u_resolution,
+    u_progress: { value: 0 },
   }
 
   /* ---------------------------------- main ---------------------------------- */
@@ -88,6 +92,59 @@ class VideoShader {
     }
 
     return mesh
+  }
+
+  /** Animate paint-on reveal. Kills any in-flight tween for seamless next/prev. */
+  paintIn(duration = 0.8) {
+    this._tween?.kill()
+    this._tween = gsap.to(this.uniforms.u_progress, {
+      value: 1,
+      duration,
+      ease: "power2.out",
+    })
+    return this._tween
+  }
+
+  /** Animate paint-off hide. Kills any in-flight tween for seamless next/prev. */
+  paintOut(duration = 0.6) {
+    this._tween?.kill()
+    this._tween = gsap.to(this.uniforms.u_progress, {
+      value: 0,
+      duration,
+      ease: "power2.in",
+    })
+    return this._tween
+  }
+
+  /* --------------------------------- debug --------------------------------- */
+  private _debugSlider: HTMLInputElement | null = null
+
+  createDebugSlider() {
+    if (this._debugSlider) return
+
+    const slider = document.createElement("input")
+    Object.assign(slider, { type: "range", min: "0", max: "1", step: "0.001", value: "0" })
+    Object.assign(slider.style, {
+      position: "fixed",
+      bottom: "20px",
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: "300px",
+      zIndex: "9999",
+    })
+
+    slider.addEventListener("input", () => {
+      this._tween?.kill()
+      this.uniforms.u_progress.value = parseFloat(slider.value)
+    })
+
+    document.body.appendChild(slider)
+    this._debugSlider = slider
+  }
+
+  removeDebugSlider() {
+    this._debugSlider?.remove()
+    this._debugSlider = null
   }
 }
 

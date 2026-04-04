@@ -5,6 +5,7 @@ uniform vec2 u_aspect;
 uniform vec2 u_planeAspect;
 uniform float u_time;
 uniform vec2 u_resolution;
+uniform float u_progress; // 0 = hidden, 1 = fully revealed
 
 varying vec2 v_uv;
 
@@ -13,6 +14,31 @@ varying vec2 v_uv;
 /* -------------------------------------------------------------------------- */
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  paint-on                                  */
+/* -------------------------------------------------------------------------- */
+float paintMask(vec2 uv, float progress) {
+  // diagonal gradient: 0 at top-left, 1 at bottom-right
+  // (1-y) because UV y=0 is bottom in GL
+  float diagonal = (uv.x + (1.0 - uv.y)) * 0.5; // 0..1
+
+  // multi-octave noise for brush stroke edge breakup
+  float n1 = texture2D(u_tNoiseNormal, uv * 1.5 + 0.1).r;
+  float n2 = texture2D(u_tNoiseNormal, uv * 3.5 + 0.4).g;
+  float noise = n1 * 0.6 + n2 * 0.4;
+
+  // blend diagonal sweep with noise for organic brush edge
+  float brushMask = diagonal + (noise - 0.5) * 0.3;
+
+  // map progress to sweep the full range
+  // at progress=0: threshold below brushMask min → fully hidden
+  // at progress=1: threshold above brushMask max → fully revealed
+  float threshold = progress * 1.6 - 0.3;
+
+  // soft painterly edge
+  return 1.0 - smoothstep(threshold - 0.05, threshold + 0.05, brushMask);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -52,6 +78,9 @@ void main() {
   vec3 diff = abs(baseColor.rgb - distortedColor.rgb);
   vec4 color = vec4(baseColor.rgb + diff * bumpStrength, baseColor.a);
 
+  // paint-on reveal mask
+  float paint = paintMask(v_uv, u_progress);
+
   // grass edge masking
   float alpha = 1.0;
   float edgeWidth = 0.03;
@@ -80,5 +109,5 @@ void main() {
   color.r += 0.02;
   color.b -= 0.01;
 
-  gl_FragColor = vec4(color.rgb, color.a * alpha);
+  gl_FragColor = vec4(color.rgb, color.a * alpha * paint);
 }
