@@ -21,24 +21,31 @@ float hash(vec2 p) {
 /* -------------------------------------------------------------------------- */
 float paintMask(vec2 uv, float progress) {
   // diagonal gradient: 0 at top-left, 1 at bottom-right
-  // (1-y) because UV y=0 is bottom in GL
-  float diagonal = (uv.x + (1.0 - uv.y)) * 0.5; // 0..1
+  float diagonal = ((1.0 - uv.x) + (uv.y)) * 0.5;
 
-  // multi-octave noise for brush stroke edge breakup
-  float n1 = texture2D(u_tNoiseNormal, uv * 1.5 + 0.1).r;
-  float n2 = texture2D(u_tNoiseNormal, uv * 3.5 + 0.4).g;
-  float noise = n1 * 0.6 + n2 * 0.4;
+  // stretch noise along the diagonal direction for brush-stroke shapes
+  // rotate UV 45° so noise elongates along top-left → bottom-right
+  vec2 rotUV = vec2(uv.x + uv.y, uv.y - uv.x) * 0.707;
 
-  // blend diagonal sweep with noise for organic brush edge
-  float brushMask = diagonal + (noise - 0.5) * 0.3;
+  // chunky brush-dab noise — low frequency for rounded blob shapes
+  float n1 = texture2D(u_tNoiseNormal, rotUV * 0.8 + 0.13).r;
+  float n2 = texture2D(u_tNoiseNormal, rotUV * 1.6 + 0.57).g;
+  // finer detail for edge breakup
+  float n3 = texture2D(u_tNoiseNormal, uv * 4.0 + 0.91).b;
 
-  // map progress to sweep the full range
-  // at progress=0: threshold below brushMask min → fully hidden
-  // at progress=1: threshold above brushMask max → fully revealed
-  float threshold = progress * 1.6 - 0.3;
+  // combine: chunky blobs + fine edge detail
+  float noise = n1 * 0.45 + n2 * 0.35 + n3 * 0.2;
 
-  // soft painterly edge
-  return 1.0 - smoothstep(threshold - 0.05, threshold + 0.05, brushMask);
+  // blend diagonal sweep with noise
+  // high noise influence (0.4) creates chunky, organic brush edges
+  float brushField = diagonal * 0.6 + noise * 0.4;
+
+  // wide transition band for painterly softness
+  float threshold = (1.0 - progress) * 1.4 - 0.2;
+  float edge = 0.12; // wide = soft brush edge
+
+  // progress=0: fully visible, progress=1: fully painted away
+  return smoothstep(threshold - edge, threshold + edge, brushField);
 }
 
 /* -------------------------------------------------------------------------- */
