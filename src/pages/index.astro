@@ -95,24 +95,17 @@ const footerItems = [
 
   <!-- work -->
   <section class={cn("mt-40", sectionCSS)}>
-    <div class={cn(sectionInnerCSS, "flex flex-col gap-10")}>
+    <div class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}>
       <!-- labels -->
-      <div class={cn("flex flex-col items-center justify-between gap-4 xl:flex-row")}>
+      <div class={cn("xl:absolute xl:top-1/2 xl:left-0 xl:-translate-y-1/2")}>
         <div class="text-left text-[40px] leading-[normal] font-medium tracking-[0]">BODY ARMOUR</div>
-
-        <div class={cn("flex gap-[5px] xl:flex-col xl:items-start")}>
-          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
-        </div>
       </div>
 
       <!-- diagram -->
-      <div class={cn("flex flex-col items-center")}>
-        <div class={cn("h-[80vh] w-full", "bg-[#f7f7f7]")}></div>
+      <div class={cn("w-full grow", "flex flex-col items-center")}>
+        <div class={cn("w-full grow xl:w-[90%]", "bg-[#f7f7f7]")}></div>
 
-        <div class={cn("mt-4 w-full", "grid grid-cols-2 xl:grid-cols-3")}>
+        <div class={cn("mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
           <div class={cn("row-start-1", textSubtitle)}>Developer, Designer</div>
 
           <div class={cn("row-start-2 xl:row-start-1", textSubtitle, "text-left xl:text-center")}>
@@ -121,6 +114,15 @@ const footerItems = [
 
           <div class={cn(textSubtitle, "text-end")}>2026</div>
         </div>
+      </div>
+
+      <div
+        class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[5px] xl:flex-col xl:items-start")}
+      >
+        <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+        <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+        <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+        <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
       </div>
     </div>
   </section>
@@ -139,24 +141,26 @@ const footerItems = [
               class={cn(
                 "py-4",
                 "relative w-full self-stretch",
-                "grid grid-cols-12 items-center gap-5",
+                "grid grid-cols-6 items-center gap-5 lg:grid-cols-12",
                 "border-b [border-bottom-style:solid] border-neutral-300"
               )}
             >
-              <div class={cn("col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
+              <div class={cn("col-span-1 lg:col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
 
-              <div
-                class={cn(
-                  "col-span-3 xl:col-span-4",
-                  "text-2xl leading-[normal] font-normal tracking-[0] text-neutral-900"
-                )}
-              >
+              <div class={cn("col-span-3", "text-2xl leading-[normal] font-normal tracking-[0] text-neutral-900")}>
                 {project.name}
               </div>
 
-              <p class={cn("col-span-5 xl:col-span-4", textSubtitle, "text-neutral-600")}>
+              <p
+                class={cn(
+                  "row-start-2 lg:row-start-1",
+                  "col-span-5 col-start-2 lg:col-start-6",
+                  textSubtitle,
+                  "text-neutral-600"
+                )}
+              >
                 <span class="hidden xl:inline">{project.tags.join(" · ")}</span>
-                <span class="flex flex-col items-center xl:hidden">
+                <span class="flex flex-col lg:items-center xl:hidden">
                   {project.tags.map((tag) => (
                     <span>{tag}</span>
                   ))}
