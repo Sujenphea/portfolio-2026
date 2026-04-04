@@ -2,6 +2,7 @@ import gsap from "gsap"
 import { Mesh, PlaneGeometry, RawShaderMaterial, RepeatWrapping, ShaderMaterial, Texture, Vector2 } from "three"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
+import { Viewport } from "../common/ThreeUtils"
 import backgroundShaderFrag from "../shaders/backgroundShader/backgroundShaderFrag.glsl"
 import backgroundShaderVert from "../shaders/backgroundShader/backgroundShaderVert.glsl"
 import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
@@ -38,6 +39,10 @@ class BackgroundShader {
 class VideoShader {
   private _tween: gsap.core.Tween | null = null
 
+  // html
+  el?: HTMLElement
+
+  // components
   uniforms = {
     u_tVideo: { value: null as Texture | null },
     u_tGrassTile: { value: null as Texture | null },
@@ -47,8 +52,10 @@ class VideoShader {
     u_planeAspect: { value: new Vector2(5, 3.33) },
     u_time: Properties.globalUniforms.u_time,
     u_resolution: Properties.globalUniforms.u_resolution,
-    u_progress: { value: 0 },
+    u_progress: { value: 1 },
   }
+
+  mesh: Mesh | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   load() {
@@ -82,18 +89,43 @@ class VideoShader {
       transparent: true,
     })
 
-    let mesh
-    if (Properties.viewportWidth > 768) {
-      mesh = new Mesh(new PlaneGeometry(5, 3.33, 128, 128), material)
-      this.uniforms.u_planeAspect.value.set(5, 3.33)
-    } else {
-      mesh = new Mesh(new PlaneGeometry(2, 3, 128, 128), material)
-      this.uniforms.u_planeAspect.value.set(2, 3)
-    }
+    // start with 1x1 plane, will be resized to match DOM element
+    this.mesh = new Mesh(new PlaneGeometry(1, 1, 128, 128), material)
+    this.uniforms.u_planeAspect.value.set(1, 1)
 
-    return mesh
+    return this.mesh
   }
 
+  buildHtml(el: HTMLElement) {
+    this.el = el
+  }
+
+  /** Update mesh size on resize */
+  resize(viewport: Viewport) {
+    if (!this.mesh || !this.el) return
+
+    const rect = Properties.domScrollManager.getDomRange(this.el, true)
+    const f = viewport.factor
+
+    const w = rect.width / f
+    const h = rect.height / f
+    this.uniforms.u_planeAspect.value.set(w, h)
+    this.mesh.scale.set(w, h, 1)
+  }
+
+  /** Sync mesh position to the DOM element each frame */
+  update(viewport: Viewport) {
+    if (!this.mesh || !this.el) return
+
+    const rect = Properties.domScrollManager.getDomRange(this.el)
+    const f = viewport.factor
+
+    const x = (rect.left + rect.width * 0.5 - Properties.viewportWidth * 0.5) / f
+    const y = -(rect.top - Properties.lenis.scroll + rect.height * 0.5 - Properties.viewportHeight * 0.5) / f
+    this.mesh.position.set(x, y, 0)
+  }
+
+  /* ---------------------------------- paint --------------------------------- */
   /** Animate paint-on reveal. Kills any in-flight tween for seamless next/prev. */
   paintIn(duration = 0.8) {
     this._tween?.kill()
@@ -158,6 +190,9 @@ export class HomeRenderer extends DefaultRenderer {
   // backgroundShader: BackgroundShader
   videoShader: VideoShader
 
+  // dom
+  private _targetEl: HTMLElement | null = null
+
   // scene
   sceneDisposer = new SceneDisposer()
 
@@ -179,6 +214,13 @@ export class HomeRenderer extends DefaultRenderer {
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
   }
 
+  buildHtml(): void {
+    super.buildHtml()
+
+    this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
+    this.videoShader.buildHtml(this._targetEl)
+  }
+
   enable(): void {
     super.enable()
 
@@ -192,6 +234,17 @@ export class HomeRenderer extends DefaultRenderer {
 
     this.sceneDisposer.destroy()
     Properties.composer.removePass(this.renderPass)
+  }
+
+  resize(width: number, height: number): void {
+    super.resize(width, height)
+
+    this.videoShader.resize(this.viewport)
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  update(_delta: number): void {
+    this.videoShader.update(this.viewport)
   }
 
   /* --------------------------------- public --------------------------------- */
