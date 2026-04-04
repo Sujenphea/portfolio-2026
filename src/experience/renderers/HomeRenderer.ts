@@ -9,6 +9,8 @@ import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { DefaultRenderer } from "./DefaultRenderer"
 
+const ASSETS = ["/assets/0.mp4", "/assets/01.png", "/assets/02.png", "/assets/03.png"]
+
 /* -------------------------------------------------------------------------- */
 /*                                 components                                 */
 /* -------------------------------------------------------------------------- */
@@ -38,34 +40,168 @@ class BackgroundShader {
 
 class VideoShader {
   private _tween: gsap.core.Tween | null = null
+  private _textures: Texture[] = []
+  private _currentIndex = 0
 
   // html
   el?: HTMLElement
+  selectorContainer?: HTMLElement
 
   // components
   uniforms = {
-    u_tVideo: { value: null as Texture | null },
+    u_tCurr: { value: null as Texture | null },
+    u_tNext: { value: null as Texture | null },
     u_tGrassTile: { value: null as Texture | null },
     u_tNoiseNormal: { value: null as Texture | null },
 
-    u_aspect: { value: new Vector2() },
+    u_aspectCurr: { value: new Vector2(1, 1) },
+    u_aspectNext: { value: new Vector2(1, 1) },
     u_planeAspect: { value: new Vector2(5, 3.33) },
     u_time: Properties.globalUniforms.u_time,
     u_resolution: Properties.globalUniforms.u_resolution,
-    u_progress: { value: 1 },
+    u_progress: { value: 0 },
   }
 
   mesh: Mesh | null = null
 
+  /* ---------------------------------- paint --------------------------------- */
+  private getTexSize(tex: Texture): [number, number] {
+    const src = tex.source.data as HTMLVideoElement | HTMLImageElement
+    const w = "videoWidth" in src ? src.videoWidth : src.naturalWidth
+    const h = "videoHeight" in src ? src.videoHeight : src.naturalHeight
+    return [w, h]
+  }
+
+  private setCurrTexture(tex: Texture) {
+    this.uniforms.u_tCurr.value = tex
+    const [w, h] = this.getTexSize(tex)
+    this.uniforms.u_aspectCurr.value.set(w, h)
+  }
+
+  private setNextTexture(tex: Texture) {
+    this.uniforms.u_tNext.value = tex
+    const [w, h] = this.getTexSize(tex)
+    this.uniforms.u_aspectNext.value.set(w, h)
+  }
+
+  /** Switch to asset at index: paint over curr with next */
+  selectAsset(index: number) {
+    if (!this._textures[index]) return
+
+    // if mid-transition, finalize: promote next→curr
+    if (this._tween) {
+      this._tween.kill()
+      if (this.uniforms.u_tNext.value) {
+        this.setCurrTexture(this.uniforms.u_tNext.value)
+      }
+      this.uniforms.u_progress.value = 0
+      this._tween = null
+    }
+
+    if (index === this._currentIndex) return
+
+    // pause old video
+    const oldTex = this._textures[this._currentIndex]
+    if (oldTex?.source.data instanceof HTMLVideoElement) {
+      oldTex.source.data.pause()
+    }
+
+    // set next texture
+    this.setNextTexture(this._textures[index])
+
+    // play new video if needed
+    const newSrc = this._textures[index].source.data
+    if (newSrc instanceof HTMLVideoElement) {
+      newSrc.play()
+    }
+
+    // animate progress 0→1 (curr → next)
+    this._tween = gsap.to(this.uniforms.u_progress, {
+      value: 1,
+      duration: 1.2,
+      ease: "power2.inOut",
+      onComplete: () => {
+        this._currentIndex = index
+        this.setCurrTexture(this._textures[index])
+        this.uniforms.u_progress.value = 0
+        this._tween = null
+      },
+    })
+    return this._tween
+  }
+
+  /* -------------------------------- selector -------------------------------- */
+  onClick = (e: Event) => {
+    const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
+    if (!btn) return
+
+    const index = Number(btn.dataset.videoSelectorItem)
+
+    // update active styling
+    const items = Array.from(this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? [])
+    items.forEach((item, i) => {
+      item.classList.toggle("bg-neutral-900", i === index)
+      item.classList.toggle("bg-neutral-400", i !== index)
+    })
+
+    // notify renderer
+    this.selectAsset(index)
+  }
+
+  /* --------------------------------- debug --------------------------------- */
+  private _debugSlider: HTMLInputElement | null = null
+
+  createDebugSlider() {
+    if (this._debugSlider) return
+
+    const slider = document.createElement("input")
+    Object.assign(slider, { type: "range", min: "0", max: "1", step: "0.001", value: "0" })
+    Object.assign(slider.style, {
+      position: "fixed",
+      bottom: "20px",
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: "300px",
+      zIndex: "9999",
+    })
+
+    slider.addEventListener("input", () => {
+      this._tween?.kill()
+      this.uniforms.u_progress.value = parseFloat(slider.value)
+    })
+
+    document.body.appendChild(slider)
+    this._debugSlider = slider
+  }
+
+  removeDebugSlider() {
+    this._debugSlider?.remove()
+    this._debugSlider = null
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   load() {
-    Properties.loader.loadVideoTexture("/assets/0.mp4").then((tex) => {
-      this.uniforms.u_tVideo.value = tex
-      this.uniforms.u_aspect.value.set(tex.source.data.videoWidth, tex.source.data.videoHeight)
+    // preload all assets (first is video, rest are images)
+    ASSETS.forEach((url, i) => {
+      const isVideo = url.endsWith(".mp4")
+      const promise = isVideo
+        ? Properties.loader.loadVideoTexture(url)
+        : Properties.loader.loadTexture(url, { flipY: true })
 
-      // autoplay video
-      const video = tex.source.data as HTMLVideoElement
-      video.play()
+      promise.then((tex) => {
+        this._textures[i] = tex
+
+        if (isVideo) {
+          const video = tex.source.data as HTMLVideoElement
+          video.play()
+        }
+
+        // set first asset as default on both slots
+        if (i === 0) {
+          this.setCurrTexture(tex)
+          this.setNextTexture(tex)
+        }
+      })
     })
 
     Properties.loader
@@ -98,6 +234,14 @@ class VideoShader {
 
   buildHtml(el: HTMLElement) {
     this.el = el
+
+    // selector is a sibling of el, so query from the closest section
+    const section = el.closest("section")
+    this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
+    if (!this.selectorContainer) return
+
+    // onClick is an arrow function, no need to bind
+    this.selectorContainer.addEventListener("click", this.onClick)
   }
 
   /** Update mesh size on resize */
@@ -125,58 +269,8 @@ class VideoShader {
     this.mesh.position.set(x, y, 0)
   }
 
-  /* ---------------------------------- paint --------------------------------- */
-  /** Animate paint-on reveal. Kills any in-flight tween for seamless next/prev. */
-  paintIn(duration = 0.8) {
-    this._tween?.kill()
-    this._tween = gsap.to(this.uniforms.u_progress, {
-      value: 1,
-      duration,
-      ease: "power2.out",
-    })
-    return this._tween
-  }
-
-  /** Animate paint-off hide. Kills any in-flight tween for seamless next/prev. */
-  paintOut(duration = 0.6) {
-    this._tween?.kill()
-    this._tween = gsap.to(this.uniforms.u_progress, {
-      value: 0,
-      duration,
-      ease: "power2.in",
-    })
-    return this._tween
-  }
-
-  /* --------------------------------- debug --------------------------------- */
-  private _debugSlider: HTMLInputElement | null = null
-
-  createDebugSlider() {
-    if (this._debugSlider) return
-
-    const slider = document.createElement("input")
-    Object.assign(slider, { type: "range", min: "0", max: "1", step: "0.001", value: "0" })
-    Object.assign(slider.style, {
-      position: "fixed",
-      bottom: "20px",
-      left: "50%",
-      transform: "translateX(-50%)",
-      width: "300px",
-      zIndex: "9999",
-    })
-
-    slider.addEventListener("input", () => {
-      this._tween?.kill()
-      this.uniforms.u_progress.value = parseFloat(slider.value)
-    })
-
-    document.body.appendChild(slider)
-    this._debugSlider = slider
-  }
-
-  removeDebugSlider() {
-    this._debugSlider?.remove()
-    this._debugSlider = null
+  destroy() {
+    this.selectorContainer?.removeEventListener("click", this.onClick)
   }
 }
 
