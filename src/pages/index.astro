@@ -1,32 +1,35 @@
 ---
 import BaseLayout from "../layouts/baseLayout.astro"
+import { textDescSm } from "../utils/textStyles"
+import { textDesc, textSubtitle } from "../utils/textStyles"
+import { textHeadingLg, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
 const projects = [
   {
     year: "2026",
     name: "Conflux",
-    tags: "FRONTEND DEVELOPMENT · UI IMPLEMENTATION",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
   },
   {
     year: "2026",
     name: "Conflux",
-    tags: "FRONTEND DEVELOPMENT · UI IMPLEMENTATION",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
   },
   {
     year: "2026",
     name: "Conflux",
-    tags: "FRONTEND DEVELOPMENT · UI IMPLEMENTATION",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
   },
   {
     year: "2026",
     name: "Conflux",
-    tags: "FRONTEND DEVELOPMENT · UI IMPLEMENTATION",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
   },
   {
     year: "2026",
     name: "Conflux",
-    tags: "FRONTEND DEVELOPMENT · UI IMPLEMENTATION",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
   },
 ]
 
@@ -58,21 +61,19 @@ const footerItems = [
 
 <BaseLayout>
   <!-- hero -->
-  <section class={cn("relative", "px-4 lg:px-16", "pt-20")}>
-    <div class={cn("relative", "mx-auto w-full max-w-[1536px]")}>
+  <section class={cn("mt-20", sectionCSS)}>
+    <div class={cn(sectionInnerCSS, "flex flex-col gap-6 xl:gap-6")}>
       <!-- content -->
-      <div class="grid grid-cols-12 gap-10">
+      <div class={cn("order-2 xl:order-1", "grid gap-20 xl:grid-cols-12 xl:gap-10")}>
         <!-- frame  -->
-        <div class={cn("col-span-9 h-[550px]", "rounded-[23px] bg-red-500 shadow-[inset_0px_0px_11.9px_#ffffff8f]")}>
+        <div class={cn("h-[550px] xl:col-span-9", "rounded-[23px] bg-red-500 shadow-[inset_0px_0px_11.9px_#ffffff8f]")}>
         </div>
 
         <!-- content -->
-        <div class={cn("col-span-3 col-start-10", "flex flex-col justify-end gap-4")}>
-          <div class="font-heading text-4xl leading-[normal] font-normal tracking-[1.08px] italic">
-            Hi! I'm Sujen Phea
-          </div>
+        <div class={cn("xl:col-span-3 xl:col-start-10", "flex flex-col justify-end gap-4")}>
+          <div class={cn(textHeadingLg)}>Hi! I'm Sujen Phea</div>
 
-          <p class={cn("w-[364px] text-xl leading-[normal] font-normal tracking-[0] text-neutral-800")}>
+          <p class={cn("max-w-[20em]", textDesc)}>
             I build thoughtful, interactive web experiences where aesthetics meet performance.
             <br />
             <br />
@@ -84,8 +85,8 @@ const footerItems = [
         </div>
       </div>
 
-      <div class="mt-6">
-        <h1 class="text-[100px] leading-[1] font-medium tracking-[0]">
+      <div class={cn("order-1 xl:order-1")}>
+        <h1 class="text-[40px] leading-[1] font-medium tracking-[0] lg:text-[60px] xl:text-[100px]">
           FRONTEND<br /> DEVELOPER
         </h1>
       </div>
@@ -93,52 +94,42 @@ const footerItems = [
   </section>
 
   <!-- work -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16", "h-screen")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
-      <!-- diagram -->
-      <div class={cn("absolute left-1/2 -translate-x-1/2", "w-[80vw]", "flex flex-col items-center justify-center")}>
-        <div class={cn("h-[80vh] w-full", "bg-[#f7f7f7]")}></div>
+  <section class={cn("mt-40", sectionCSS)}>
+    <div class={cn(sectionInnerCSS, "flex flex-col gap-10")}>
+      <!-- labels -->
+      <div class={cn("flex flex-col items-center justify-between gap-4 xl:flex-row")}>
+        <div class="text-left text-[40px] leading-[normal] font-medium tracking-[0]">BODY ARMOUR</div>
 
-        <div class={cn("absolute bottom-0 w-full translate-y-[calc(100%+16px)]", "grid grid-cols-3")}>
-          <div class="font-mono text-base leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-700">
-            Developer, Designer
-          </div>
-
-          <div
-            class="text-center font-mono text-base leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-700"
-          >
-            Crypto, Environmental
-          </div>
-
-          <div
-            class="text-end font-mono text-base leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-700"
-          >
-            2026
-          </div>
+        <div class={cn("flex gap-[5px] xl:flex-col xl:items-start")}>
+          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
+          <div class="relative h-[26px] w-[43px] self-stretch bg-neutral-400"></div>
         </div>
       </div>
 
-      <!-- labels -->
-      <div class={cn("relative h-full w-full", "flex items-center justify-between")}>
-        <div class="text-left text-[40px] leading-[normal] font-medium tracking-[0]">BODY ARMOUR</div>
+      <!-- diagram -->
+      <div class={cn("flex flex-col items-center")}>
+        <div class={cn("h-[80vh] w-full", "bg-[#f7f7f7]")}></div>
 
-        <div class="flex w-[43px] flex-col items-start gap-[5px]">
-          <div class="relative h-[26px] w-full self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-full self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-full self-stretch bg-neutral-400"></div>
-          <div class="relative h-[26px] w-full self-stretch bg-neutral-400"></div>
+        <div class={cn("mt-4 w-full", "grid grid-cols-2 xl:grid-cols-3")}>
+          <div class={cn("row-start-1", textSubtitle)}>Developer, Designer</div>
+
+          <div class={cn("row-start-2 xl:row-start-1", textSubtitle, "text-left xl:text-center")}>
+            Crypto, Environmental
+          </div>
+
+          <div class={cn(textSubtitle, "text-end")}>2026</div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- archives -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
+  <section class={cn("mt-40", sectionCSS)}>
+    <div class={cn(sectionInnerCSS)}>
       <!-- heading -->
-      <div class="font-heading text-left text-[32px] leading-[normal] font-normal tracking-[0]">
-        Dug from the archives
-      </div>
+      <div class={cn(textHeadingLg)}>Dug from the archives</div>
 
       <!-- content -->
       <div class={cn("mt-8", "flex flex-col items-start")}>
@@ -152,23 +143,24 @@ const footerItems = [
                 "border-b [border-bottom-style:solid] border-neutral-300"
               )}
             >
+              <div class={cn("col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
+
               <div
                 class={cn(
-                  "col-span-2",
-                  "font-mono text-base leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-600"
+                  "col-span-3 xl:col-span-4",
+                  "text-2xl leading-[normal] font-normal tracking-[0] text-neutral-900"
                 )}
               >
-                {project.year}
-              </div>
-
-              <div class={cn("col-span-4", "text-2xl leading-[normal] font-normal tracking-[0] text-neutral-900")}>
                 {project.name}
               </div>
 
-              <p
-                class={cn("col-span-4", "font-mono text-sm leading-[normal] font-normal tracking-[0] text-neutral-600")}
-              >
-                {project.tags}
+              <p class={cn("col-span-5 xl:col-span-4", textSubtitle, "text-neutral-600")}>
+                <span class="hidden xl:inline">{project.tags.join(" · ")}</span>
+                <span class="flex flex-col items-center xl:hidden">
+                  {project.tags.map((tag) => (
+                    <span>{tag}</span>
+                  ))}
+                </span>
               </p>
 
               <div
@@ -177,7 +169,7 @@ const footerItems = [
                   "flex items-center justify-center gap-2.5 border border-solid border-neutral-400 p-2.5"
                 )}
               >
-                <div class="relative mt-[-1.00px] w-fit text-center text-base leading-[normal] font-normal tracking-[0] text-neutral-900">
+                <div class="relative w-fit text-center text-base leading-[normal] font-normal tracking-[0] text-neutral-900">
                   VIEW
                 </div>
               </div>
@@ -189,8 +181,8 @@ const footerItems = [
   </section>
 
   <!-- craft -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16", "h-screen", "overflow-hidden")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
+  <section class={cn("mt-40", sectionCSS, "overflow-hidden")}>
+    <div class={cn(sectionInnerCSS, "h-screen")}>
       <!-- work -->
       <div>
         <div class="absolute top-[019px] left-[-43px] h-[424px] w-[446px] bg-[#f7f7f7]"></div>
@@ -204,9 +196,9 @@ const footerItems = [
 
       <!-- label -->
       <div class={cn("absolute inset-0", "flex flex-col items-center justify-center gap-6")}>
-        <div class="font-heading text-center text-4xl leading-[normal] font-normal tracking-[0]">Craft</div>
+        <div class={textHeadingLg}>Craft</div>
 
-        <p class="w-[339px] text-center text-xl leading-[normal] font-normal tracking-[0]">
+        <p class={cn(textDesc, "max-w-[20em] text-center")}>
           Smaller builds, experiments, and interface explorations
           <br />
           focused on interaction and detail.
@@ -216,20 +208,32 @@ const footerItems = [
   </section>
 
   <!-- about -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
+  <section class={cn("mt-40", sectionCSS)}>
+    <div class={cn(sectionInnerCSS)}>
       <!-- letter -->
-      <div class={cn("mx-auto", "bg-accent-600 h-[646px] w-[738px]", "flex flex-col items-center gap-[108px]")}>
+      <div
+        class={cn(
+          "mx-auto",
+          "h-[600px] w-[90%] xl:h-[646px] xl:w-[738px]",
+          "bg-accent-600",
+          "flex flex-col items-center gap-[40px] xl:gap-[108px]"
+        )}
+      >
         <p
           class={cn(
             "mt-[39px]",
-            "text-center font-mono text-base leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-100"
+            "text-center font-mono text-[14px] leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-100 xl:text-base"
           )}
         >
           A little teaser about me
         </p>
 
-        <p class="text-center font-mono text-base leading-[normal] font-normal tracking-[0] text-neutral-100">
+        <p
+          class={cn(
+            "mx-auto max-w-[25em]",
+            "text-center font-mono text-[14px] leading-[normal] font-normal tracking-[0] text-neutral-100 xl:text-base"
+          )}
+        >
           I'm a frontend developer who cares deeply about how things feel.
           <br />
           <br />I enjoy turning ideas into clean, interactive interfaces,
@@ -241,17 +245,29 @@ const footerItems = [
   </section>
 
   <!-- tech stack -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]", "flex gap-20")}>
+  <section class={cn("mt-40", sectionCSS)}>
+    <div class={cn(sectionInnerCSS, "flex flex-col gap-10 xl:flex-row xl:gap-20")}>
       <!-- heading -->
-      <div class="font-heading text-center text-[32px] leading-[normal] font-normal tracking-[0]">Tech Stack</div>
+      <div class={cn(textHeadingLg, "xl:text-center")}>Tech Stack</div>
 
       <!-- content -->
       <div class={cn("grow", "flex flex-col")}>
         {
           techItems.map((item) => (
-            <div class="relative flex w-full flex-[0_0_auto] items-center justify-center gap-2.5 self-stretch border-b [border-bottom-style:solid] border-neutral-200 px-0 py-5">
-              <div class="relative mt-[-1.00px] w-fit text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900">
+            <div
+              class={cn(
+                "relative w-full",
+                "px-0 py-5",
+                "flex flex-[0_0_auto] items-center justify-center gap-2.5 self-stretch",
+                "border-b [border-bottom-style:solid] border-neutral-200"
+              )}
+            >
+              <div
+                class={cn(
+                  "relative w-fit",
+                  "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900"
+                )}
+              >
                 {item}
               </div>
             </div>
@@ -262,18 +278,16 @@ const footerItems = [
   </section>
 
   <!-- notes -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16", "h-screen", "overflow-hidden")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
+  <section class={cn("mt-40", sectionCSS, "overflow-hidden")}>
+    <div class={cn(sectionInnerCSS, "h-screen")}>
       <!-- work -->
       <div></div>
 
       <!-- label -->
       <div class={cn("absolute inset-0", "flex flex-col items-center justify-center gap-6")}>
-        <div class="font-heading text-center text-4xl leading-[normal] font-normal tracking-[0]">
-          A glimpse into my thinking
-        </div>
+        <div class={textHeadingLg}>A glimpse into my thinking</div>
 
-        <p class="w-[339px] text-center text-xl leading-[normal] font-normal tracking-[0]">
+        <p class={cn(textDesc, "max-w-[20em] text-center")}>
           Notes, ideas, and explorations around frontend development,design, and building on the web.
         </p>
       </div>
@@ -281,58 +295,55 @@ const footerItems = [
   </section>
 
   <!-- footer -->
-  <section class={cn("mt-40", "relative", "px-4 lg:px-16", "h-screen", "overflow-hidden")}>
-    <div class={cn("relative", "mx-auto h-full w-full max-w-[1536px]")}>
-      <!-- top -->
-      <div class={cn("absolute top-0 left-0 w-full", "py-10", "flex items-center justify-between")}>
+  <section class={cn("mt-40", sectionCSS, "overflow-hidden")}>
+    <div class={cn(sectionInnerCSS, "h-screen")}>
+      <!-- mobile top -->
+      <div class={cn("absolute top-0 left-0 w-full", "py-10", "flex items-center justify-between lg:hidden")}>
+        <p class={cn(textDescSm)}>Sujen Phea</p>
+        <p class={cn(textDescSm)}>Web Developer</p>
+      </div>
+
+      <!-- desktop top -->
+      <div class={cn("absolute top-0 left-0 w-full", "py-10", "hidden items-center justify-between lg:flex")}>
         {
           footerItems.map((item) => (
             <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
-              <div class="relative mt-[-1.00px] w-fit text-base leading-[normal] font-normal tracking-[0] text-neutral-800">
-                {item.label}
-              </div>
-              <div class="relative w-fit text-base leading-[normal] font-normal tracking-[0] text-neutral-800">
-                {item.sublabel}
-              </div>
+              <div class={cn("relative w-fit", textDescSm)}>{item.label}</div>
+              <div class={cn("relative w-fit", textDescSm)}>{item.sublabel}</div>
             </div>
           ))
         }
       </div>
 
       <!-- content -->
-      <div class={cn("absolute inset-0", "flex flex-col items-center justify-center gap-10")}>
-        <div class="text-center text-4xl leading-[normal] font-semibold tracking-[-0.36px]">
+      <div class={cn("absolute inset-0", "flex flex-col items-start justify-center gap-10 lg:items-center")}>
+        <div class="text-[28px] leading-[normal] font-semibold tracking-[-0.36px] lg:text-center lg:text-[36px]">
           LET'S BUILD <br />
           SOMETHING TOGETHER
         </div>
 
-        <p class="w-[318px] text-center text-xl leading-[normal] font-normal tracking-[-0.20px] text-neutral-700">
+        <p class={cn("max-w-[20em]", textDesc, "lg:text-center")}>
           If you're looking for a frontend developer who values both design and performance — let's talk.
         </p>
 
         <div
           class={cn(
+            "place-self-end lg:place-self-auto",
             "inline-flex items-center justify-center gap-2.5",
             "px-[22px] py-[19px]",
             "bg-accent-300 rounded-sm"
           )}
         >
-          <div class="relative mt-[-1.00px] w-fit text-lg leading-[normal] font-semibold tracking-[-0.18px]">
-            SCHEDULE A CALL
-          </div>
+          <div class="relative w-fit text-lg leading-[normal] font-semibold tracking-[-0.18px]">SCHEDULE A CALL</div>
         </div>
       </div>
 
       <!-- bottom -->
       <div class={cn("absolute bottom-0 left-0 w-full", "pb-10", "flex items-end justify-between")}>
         <!-- paragraph -->
-        <div class={cn("w-[263px]", "flex flex-col items-start gap-5")}>
-          <p
-            class="relative mt-[-1.00px] self-stretch text-sm leading-[normal] font-normal tracking-[0] text-neutral-700"
-          >
-            Alwyas open to chatting to designers and students
-          </p>
-          <p class="relative w-[251px] text-sm leading-[normal] font-normal tracking-[0] text-neutral-700">
+        <div class={cn("w-[263px]", "hidden", "flex-col items-start gap-5 lg:flex")}>
+          <p class={cn(textDescSm, "text-neutral-600")}>Alwyas open to chatting to designers and students</p>
+          <p class={cn(textDescSm, "text-neutral-600")}>
             I, too was a young and confused student, and havin someone in the industry to talk to would have been
             valuable I woudl love to be that person for you.
           </p>
@@ -340,14 +351,10 @@ const footerItems = [
 
         <!-- socials -->
         <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-          <div
-            class="relative mt-[-1.00px] mr-[-18.00px] w-fit font-mono text-sm leading-[normal] font-normal tracking-[0]"
-          >
-            hello@sujen.co
-          </div>
-          <div class="relative w-fit font-mono text-sm leading-[normal] font-normal tracking-[0]">Instagram</div>
-          <div class="relative w-fit font-mono text-sm leading-[normal] font-normal tracking-[0]">Twitter</div>
-          <div class="relative w-fit font-mono text-sm leading-[normal] font-normal tracking-[0]">Github</div>
+          <div class={textSubtitle}>hello@sujen.co</div>
+          <div class={textSubtitle}>Instagram</div>
+          <div class={textSubtitle}>Twitter</div>
+          <div class={textSubtitle}>Github</div>
         </div>
       </div>
     </div>

@@ -1,17 +1,21 @@
 ---
+import { sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
 const navItems = ["Work", "Craft", "Blog", "Contact"]
 ---
 
-<header class={cn("relative", "px-4 lg:px-16", "h-20")}>
-  <div class={cn("relative h-full", "mx-auto w-full max-w-[1536px]", "flex items-center justify-between")}>
+<header class={cn(sectionCSS, "fixed top-0 left-0 h-20 w-full")}>
+  <div class={cn(sectionInnerCSS, "h-20", "flex items-center justify-between")}>
     <!-- left: logo -->
     <div class="relative">
       <div class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
 
       <div
-        class="absolute top-8 left-0 [font-family:'GeneralSans',Helvetica] text-sm leading-[normal] font-normal tracking-[0.42px] text-neutral-600"
+        class={cn(
+          "absolute top-8 left-0",
+          "text-sm leading-[normal] font-normal tracking-[0.42px] whitespace-nowrap text-neutral-600"
+        )}
       >
         Frontend Developer
       </div>
