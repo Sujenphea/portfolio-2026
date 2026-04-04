@@ -1,11 +1,94 @@
 @import "tailwindcss";
 
+/* -------------------------------------------------------------------------- */
+/*                                    fonts                                   */
+/* -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "GeneralSans";
+  src:
+    url("/fonts/GeneralSans/GeneralSans-Regular.woff2") format("woff2"),
+    url("/fonts/GeneralSans/GeneralSans-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeneralSans";
+  src:
+    url("/fonts/GeneralSans/GeneralSans-Medium.woff2") format("woff2"),
+    url("/fonts/GeneralSans/GeneralSans-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeneralSans";
+  src:
+    url("/fonts/GeneralSans/GeneralSans-Semibold.woff2") format("woff2"),
+    url("/fonts/GeneralSans/GeneralSans-Semibold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PPEditorialNew";
+  src:
+    url("/fonts/PPEditorialNew/PPEditorialNew-Regular.woff2") format("woff2"),
+    url("/fonts/PPEditorialNew/PPEditorialNew-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PPEditorialNew";
+  src:
+    url("/fonts/PPEditorialNew/PPEditorialNew-Italic.woff2") format("woff2"),
+    url("/fonts/PPEditorialNew/PPEditorialNew-Italic.woff") format("woff");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PPNeueMontrealMono";
+  src:
+    url("/fonts/PPNeueMontrealMono/PPNeueMontrealMono-Regular.woff2") format("woff2"),
+    url("/fonts/PPNeueMontrealMono/PPNeueMontrealMono-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    @apply appearance-none border-0 bg-transparent outline-none;
+  }
+}
+
+@layer components {
+  .all-\[unset\] {
+    all: unset;
+  }
+}
+
 @theme {
   --font-sans:
-    "PPNeueMontreal", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "GeneralSans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --font-heading:
+    "PPEditorialNew", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono:
+    "PPNeueMontrealMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
 
   --breakpoint-sm: 320px;
   --breakpoint-md: 480px;
@@ -14,8 +97,26 @@
   --breakpoint-2xl: 1280px;
   --breakpoint-3xl: 1536px;
 
-  --color-bgColor: #ffffff;
-  --color-contentColor: #000000;
+  --color-bgColor: rgba(247, 244, 240, 1);
+  --color-contentColor: rgba(28, 28, 28, 1);
+
+  --color-accent-300: rgba(242, 207, 203, 1);
+  --color-accent-400: rgba(224, 90, 82, 1);
+  --color-accent-500: rgba(214, 69, 61, 1);
+  --color-accent-600: rgba(184, 58, 51, 1);
+  --color-neutral-100: rgba(247, 244, 240, 1);
+  --color-neutral-200: rgba(240, 234, 227, 1);
+  --color-neutral-300: rgba(230, 222, 213, 1);
+  --color-neutral-400: rgba(214, 205, 195, 1);
+  --color-neutral-500: rgba(191, 182, 172, 1);
+  --color-neutral-600: rgba(154, 145, 135, 1);
+  --color-neutral-700: rgba(111, 103, 96, 1);
+  --color-neutral-800: rgba(63, 59, 55, 1);
+  --color-neutral-900: rgba(28, 28, 28, 1);
+  --color-soft-blue: rgba(220, 227, 232, 1);
+  --color-soft-green: rgba(221, 229, 217, 1);
+  --color-soft-yellow: rgba(237, 227, 199, 1);
+  --animate-spin: spin 1s linear infinite;
 }
 
 html,
@@ -26,4 +127,110 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   helpers                                  */
+/* -------------------------------------------------------------------------- */
+.animate-fade-in {
+  animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-fade-up {
+  animation: fade-up 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-marquee {
+  animation: marquee var(--duration) infinite linear;
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration) linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 8s infinite;
+}
+
+.animate-spin {
+  animation: var(--animate-spin);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes image-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.74, 0.25, 0.76, 1);
+  }
+
+  10% {
+    opacity: 0.7;
+    animation-timing-function: cubic-bezier(0.12, 0.01, 0.08, 0.99);
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  90%,
+  to {
+    background-position: calc(-100% - var(--shimmer-width)) 0;
+  }
+
+  30%,
+  60% {
+    background-position: calc(100% + var(--shimmer-width)) 0;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@keyframes marquee-vertical {
+  0% {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
 }

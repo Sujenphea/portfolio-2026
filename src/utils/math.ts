@@ -204,11 +204,6 @@ export class MathUtil {
       Math.imul(b ^ (d >>> 19), 2716044179)
     )
   }
-
-  /* ---------------------------------- vec3 ---------------------------------- */
-  static addVec3(value: Vector3Like, value2: Vector3Like): Vector3Like {
-    return { x: value.x + value2.x, y: value.y + value2.y, z: value.z + value2.z }
-  }
 }
 
 export function getTextureSizeParticles(count: number = 4, multiplier: number = 1): number {
