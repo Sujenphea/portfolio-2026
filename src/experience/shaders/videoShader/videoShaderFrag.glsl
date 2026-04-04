@@ -21,12 +21,12 @@ float hash(vec2 p) {
 /* -------------------------------------------------------------------------- */
 /*                                  paint-on                                  */
 /* -------------------------------------------------------------------------- */
-float paintMask(vec2 uv, float progress) {
+// Returns vec3: x = paint coverage, y = next reveal, z = shadow
+vec3 paintMask(vec2 uv, float progress) {
   // diagonal gradient: 0 at top-left, 1 at bottom-right
   float diagonal = ((1.0 - uv.x) + (uv.y)) * 0.5;
 
   // stretch noise along the diagonal direction for brush-stroke shapes
-  // rotate UV 45° so noise elongates along top-left → bottom-right
   vec2 rotUV = vec2(uv.x + uv.y, uv.y - uv.x) * 0.707;
 
   // chunky brush-dab noise — low frequency for rounded blob shapes
@@ -39,15 +39,28 @@ float paintMask(vec2 uv, float progress) {
   float noise = n1 * 0.45 + n2 * 0.35 + n3 * 0.2;
 
   // blend diagonal sweep with noise
-  // high noise influence (0.4) creates chunky, organic brush edges
   float brushField = diagonal * 0.6 + noise * 0.4;
 
-  // wide transition band for painterly softness
-  float threshold = (1.0 - progress) * 1.4 - 0.2;
-  float edge = 0.12; // wide = soft brush edge
+  // two thresholds: paint leads, next reveals behind it
+  float paintOffset = 0.15; // how far ahead the paint is vs the reveal
+  float edge = 0.10;
 
-  // progress=0: fully visible, progress=1: fully painted away
-  return smoothstep(threshold - edge, threshold + edge, brushField);
+  float t = (1.0 - progress) * 1.4 - 0.2;
+
+  // shadow: runs ahead of paint, soft dark edge
+  float shadowOffset = -0.10; // ahead of paint (lower threshold = further along sweep)
+  float shadowEdge = 0.12;
+  float shadow = smoothstep((t + shadowOffset) - shadowEdge, (t + shadowOffset) + shadowEdge, brushField);
+
+  // paint coverage: leading edge of opaque brush stroke
+  float paint = smoothstep(t - edge, t + edge, brushField);
+  // next reveal: trails behind the paint edge
+  float reveal = smoothstep((t + paintOffset) - edge, (t + paintOffset) + edge, brushField);
+
+  // shadow only visible where paint hasn't covered yet
+  shadow = shadow * (1.0 - paint);
+
+  return vec3(paint, reveal, shadow);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -100,11 +113,7 @@ void main() {
   vec4 colorCurr = sampleWithEffects(u_tCurr, uvCurr);
   vec4 colorNext = sampleWithEffects(u_tNext, uvNext);
 
-  // paint mask: 0 = show curr, 1 = show next
-  float mask = paintMask(v_uv, u_progress);
-  vec4 color = mix(colorCurr, colorNext, mask);
-
-  // grass edge masking
+  // grass edge masking (applied to both textures)
   float alpha = 1.0;
   float edgeWidth = 0.03;
   float tileRepeat = 32.0;
@@ -124,11 +133,29 @@ void main() {
 
   // film grain
   float grain = (hash(v_uv * u_resolution + fract(u_time * 100.0)) - 0.5) * 0.06;
-  color.rgb += grain;
+  colorCurr.rgb += grain;
+  colorNext.rgb += grain;
 
   // warm color shift
-  color.r += 0.02;
-  color.b -= 0.01;
+  colorCurr.r += 0.02; colorCurr.b -= 0.01;
+  colorNext.r += 0.02; colorNext.b -= 0.01;
 
-  gl_FragColor = vec4(color.rgb, color.a * alpha);
+  // apply edge masking to both textures
+  colorCurr.a *= alpha;
+  colorNext.a *= alpha;
+
+  // paint mask: x = paint coverage, y = next reveal, z = shadow
+  vec3 mask = paintMask(v_uv, u_progress);
+  vec3 paintColor = vec3(0.97, 0.95, 0.91); // warm off-white brush stroke
+
+  // layer: curr → shadow → opaque paint → next revealed through paint
+  vec4 result = colorCurr;
+  // shadow ahead of paint (darkens curr)
+  result.rgb *= 1.0 - mask.z * 0.35;
+  // paint over curr (opaque, covers grain + edges)
+  result = mix(result, vec4(paintColor, 1.0), mask.x);
+  // reveal next through the paint
+  result = mix(result, vec4(colorNext.rgb, colorNext.a), mask.y);
+
+  gl_FragColor = result;
 }

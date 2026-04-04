@@ -118,8 +118,8 @@ class VideoShader {
     // animate progress 0→1 (curr → next)
     this._tween = gsap.to(this.uniforms.u_progress, {
       value: 1,
-      duration: 1.2,
-      ease: "power2.inOut",
+      duration: 0.8,
+      ease: "power2.out",
       onComplete: () => {
         this._currentIndex = index
         this.setCurrTexture(this._textures[index])
@@ -165,8 +165,16 @@ class VideoShader {
       zIndex: "9999",
     })
 
+    // ensure curr/next are different so slider has something to blend
+    if (this._textures[0]) this.setCurrTexture(this._textures[0])
+    if (this._textures[1]) this.setNextTexture(this._textures[1])
+
     slider.addEventListener("input", () => {
-      this._tween?.kill()
+      // kill tween and null it so onComplete doesn't reset progress
+      if (this._tween) {
+        this._tween.kill()
+        this._tween = null
+      }
       this.uniforms.u_progress.value = parseFloat(slider.value)
     })
 
