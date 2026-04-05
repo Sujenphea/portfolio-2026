@@ -569,6 +569,53 @@ class Archives {
   }
 }
 
+class About {
+  private _trigger: ScrollTrigger | null = null
+  private _subtitleSplit: SplitText | null = null
+  private _bodySplit: SplitText | null = null
+  private _tl: gsap.core.Timeline | null = null
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    const subtitleEl = section.querySelector<HTMLElement>("[data-about-subtitle]")
+    const bodyEl = section.querySelector<HTMLElement>("[data-about-body]")
+    if (!subtitleEl || !bodyEl) return
+
+    // split both into chars — text stays in place, layout unchanged
+    this._subtitleSplit = new SplitText(subtitleEl, { type: "chars" })
+    this._bodySplit = new SplitText(bodyEl, { type: "chars" })
+
+    // hide all chars
+    gsap.set([...this._subtitleSplit.chars, ...this._bodySplit.chars], { opacity: 0 })
+
+    // trigger on scroll
+    this._trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top 70%",
+      scroller: Properties.lenis?.options?.wrapper || undefined,
+      onEnter: () => this.animate(),
+      once: true,
+    })
+  }
+
+  private animate() {
+    this._tl = gsap.timeline()
+
+    // subtitle chars reveal sequentially
+    this._tl.to(this._subtitleSplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.04, ease: "none" })
+
+    // body chars reveal after subtitle, faster
+    this._tl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
+  }
+
+  destroy() {
+    this._tl?.kill()
+    this._trigger?.kill()
+    this._subtitleSplit?.revert()
+    this._bodySplit?.revert()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                    main                                    */
 /* -------------------------------------------------------------------------- */
@@ -579,6 +626,7 @@ export class HomeRenderer extends DefaultRenderer {
   // backgroundShader: BackgroundShader
   work: Work
   archives: Archives
+  about: About
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -612,6 +660,9 @@ export class HomeRenderer extends DefaultRenderer {
 
     const archivesSection = document.getElementById("archives")
     if (archivesSection) this.archives.buildHtml(archivesSection)
+
+    const aboutSection = document.getElementById("about")
+    if (aboutSection) this.about.buildHtml(aboutSection)
   }
 
   enable(): void {
@@ -627,6 +678,7 @@ export class HomeRenderer extends DefaultRenderer {
 
     this.sceneDisposer.destroy()
     this.archives.destroy()
+    this.about.destroy()
     Properties.composer.removePass(this.renderPass)
   }
 
@@ -648,6 +700,7 @@ export class HomeRenderer extends DefaultRenderer {
     // this.backgroundShader = new BackgroundShader()
     this.work = new Work()
     this.archives = new Archives()
+    this.about = new About()
 
     this.setup()
     this.load()

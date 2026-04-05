@@ -337,7 +337,7 @@ const footerItems = [
     </section>
 
     <!-- about -->
-    <section class={cn("mt-40", sectionCSS)}>
+    <section id="about" class={cn("mt-40", sectionCSS)}>
       <div class={cn(sectionInnerCSS)}>
         <!-- letter -->
         <div
@@ -348,11 +348,11 @@ const footerItems = [
             "flex flex-col items-center gap-[40px] xl:gap-[108px]"
           )}
         >
-          <p class={cn("mt-[39px]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
+          <p data-about-subtitle class={cn("mt-[39px]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
             A little teaser about me
           </p>
 
-          <p class={cn("mx-auto max-w-[25em]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
+          <p data-about-body class={cn("mx-auto max-w-[25em]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
             I'm a frontend developer who cares deeply about how things feel.
             <br />
             <br />I enjoy turning ideas into clean, interactive interfaces,
