@@ -575,6 +575,17 @@ class About {
   private _bodySplit: SplitText | null = null
   private _tl: gsap.core.Timeline | null = null
 
+  /* ---------------------------------- utils --------------------------------- */
+  private animate() {
+    this._tl = gsap.timeline()
+
+    // subtitle chars reveal sequentially
+    this._tl.to(this._subtitleSplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.04, ease: "none" })
+
+    // body chars reveal after subtitle, faster
+    this._tl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
     const subtitleEl = section.querySelector<HTMLElement>("[data-about-subtitle]")
@@ -596,16 +607,6 @@ class About {
       onEnter: () => this.animate(),
       once: true,
     })
-  }
-
-  private animate() {
-    this._tl = gsap.timeline()
-
-    // subtitle chars reveal sequentially
-    this._tl.to(this._subtitleSplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.04, ease: "none" })
-
-    // body chars reveal after subtitle, faster
-    this._tl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
   }
 
   destroy() {
