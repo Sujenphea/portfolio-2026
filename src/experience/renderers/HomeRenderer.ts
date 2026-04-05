@@ -870,6 +870,75 @@ class TechStack {
   }
 }
 
+class Blog {
+  private _titleSplit: SplitText | null = null
+  private _descSplit: SplitText | null = null
+  private _tl: gsap.core.Timeline | null = null
+  private _trigger: ScrollTrigger | null = null
+  private _noteTriggers: ScrollTrigger[] = []
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    const titleEl = section.querySelector<HTMLElement>("[data-blog-title]")
+    const descEl = section.querySelector<HTMLElement>("[data-blog-desc]")
+
+    // title: split by lines, animate in
+    if (titleEl) {
+      this._titleSplit = new SplitText(titleEl, { type: "lines" })
+      gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
+    }
+
+    // description: split by lines, animate in
+    if (descEl) {
+      this._descSplit = new SplitText(descEl, { type: "lines" })
+      gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
+    }
+
+    // animate title + desc on scroll
+    this._tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top 60%",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+      },
+    })
+
+    if (this._titleSplit) {
+      this._tl.to(this._titleSplit.lines, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.1,
+      })
+    }
+
+    if (this._descSplit) {
+      this._tl.to(
+        this._descSplit.lines,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "power3.out",
+          stagger: 0.08,
+        },
+        "-=0.4"
+      )
+    }
+
+    this._trigger = this._tl.scrollTrigger as ScrollTrigger
+  }
+
+  destroy() {
+    this._tl?.kill()
+    this._trigger?.kill()
+    this._noteTriggers.forEach((t) => t.kill())
+    this._titleSplit?.revert()
+    this._descSplit?.revert()
+  }
+}
+
 class Footer {
   private _headingSplit: SplitText | null = null
   private _trigger: ScrollTrigger | null = null
@@ -958,6 +1027,7 @@ export class HomeRenderer extends DefaultRenderer {
   craft: Craft
   techStack: TechStack
   about: About
+  blog: Blog
   footer: Footer
 
   // dom
@@ -1002,6 +1072,9 @@ export class HomeRenderer extends DefaultRenderer {
     const aboutSection = document.getElementById("about")
     if (aboutSection) this.about.buildHtml(aboutSection)
 
+    const blogSection = document.getElementById("blog")
+    if (blogSection) this.blog.buildHtml(blogSection)
+
     const footerSection = document.getElementById("footer")
     if (footerSection) this.footer.buildHtml(footerSection)
   }
@@ -1022,6 +1095,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.craft.destroy()
     this.techStack.destroy()
     this.about.destroy()
+    this.blog.destroy()
     this.footer.destroy()
     Properties.composer.removePass(this.renderPass)
   }
@@ -1048,6 +1122,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.craft = new Craft()
     this.techStack = new TechStack()
     this.about = new About()
+    this.blog = new Blog()
     this.footer = new Footer()
 
     this.setup()
