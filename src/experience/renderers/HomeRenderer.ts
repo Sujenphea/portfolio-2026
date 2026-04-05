@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import { Mesh, PlaneGeometry, RawShaderMaterial, RepeatWrapping, ShaderMaterial, Texture, Vector2 } from "three"
 import { Properties } from "../../utils/properties"
@@ -10,7 +11,7 @@ import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { DefaultRenderer } from "./DefaultRenderer"
 
-gsap.registerPlugin(SplitText)
+gsap.registerPlugin(SplitText, ScrollTrigger)
 const ASSETS = ["/assets/0.mp4", "/assets/01.png", "/assets/02.png", "/assets/03.png"]
 
 /* -------------------------------------------------------------------------- */
@@ -256,6 +257,9 @@ class VideoShader {
   destroy() {}
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                  sections                                  */
+/* -------------------------------------------------------------------------- */
 class Work {
   // html
   el?: HTMLElement
@@ -426,6 +430,145 @@ class Work {
   }
 }
 
+class Archives {
+  private _titleSplit: SplitText | null = null
+  private _tl: gsap.core.Timeline | null = null
+  private _trigger: ScrollTrigger | null = null
+  private _itemTriggers: ScrollTrigger[] = []
+  private _tooltip: HTMLDivElement | null = null
+  private _typewriterInterval: ReturnType<typeof setInterval> | null = null
+  private _listContainer: HTMLElement | null = null
+
+  private text = "enter live site"
+
+  /* --------------------------------- tooltip -------------------------------- */
+  private startTypewriter() {
+    if (!this._tooltip) return
+    this._tooltip.textContent = ""
+
+    let i = 0
+    this._typewriterInterval = setInterval(() => {
+      if (!this._tooltip || i >= this.text.length) {
+        if (this._typewriterInterval) clearInterval(this._typewriterInterval)
+        this._typewriterInterval = null
+        return
+      }
+      this._tooltip.textContent += this.text[i]
+      i++
+    }, 40)
+  }
+
+  private stopTypewriter() {
+    if (this._typewriterInterval) {
+      clearInterval(this._typewriterInterval)
+      this._typewriterInterval = null
+    }
+  }
+
+  private onMouseMove = (e: MouseEvent) => {
+    if (!this._tooltip) return
+    this._tooltip.style.left = `${e.clientX + 16}px`
+    this._tooltip.style.top = `${e.clientY + 16}px`
+  }
+
+  private onMouseEnter = (e: MouseEvent) => {
+    const item = (e.target as HTMLElement).closest("[data-archive-item]") as HTMLElement | null
+    if (!item || !this._tooltip) return
+
+    this.stopTypewriter()
+    this._tooltip.style.opacity = "1"
+    this._tooltip.style.transform = "translateY(0)"
+    this.startTypewriter()
+  }
+
+  private onMouseLeave = () => {
+    if (!this._tooltip) return
+    this.stopTypewriter()
+    this._tooltip.textContent = ""
+    this._tooltip.style.opacity = "0"
+    this._tooltip.style.transform = "translateY(4px)"
+  }
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    const titleEl = section.querySelector<HTMLElement>("[data-archive-title]")
+    if (!titleEl) return
+
+    // split title by lines
+    this._titleSplit = new SplitText(titleEl, { type: "lines" })
+
+    // set initial state
+    gsap.set(this._titleSplit.lines, { yPercent: 110, opacity: 0 })
+
+    // animate title in on scroll
+    this._tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: titleEl,
+        start: "top 85%",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+      },
+    })
+
+    this._tl.to(this._titleSplit.lines, { yPercent: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.1 })
+
+    this._trigger = this._tl.scrollTrigger as ScrollTrigger
+
+    // animate each list item
+    const items = section.querySelectorAll<HTMLElement>("[data-archive-item]")
+    items.forEach((item, i) => {
+      gsap.set(item, { opacity: 0, y: 30 })
+
+      const trigger = ScrollTrigger.create({
+        trigger: item,
+        start: "top 90%",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+        onEnter: () => {
+          gsap.to(item, {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            delay: i * 0.05,
+            ease: "power3.out",
+          })
+        },
+        once: true,
+      })
+
+      this._itemTriggers.push(trigger)
+    })
+
+    // hover tooltip
+    this._tooltip = section.querySelector("[data-archive-tooltip]")
+    this._listContainer = items[0]?.parentElement ?? null
+    if (this._listContainer) {
+      this._listContainer.addEventListener("mousemove", this.onMouseMove)
+      this._listContainer.addEventListener("mouseover", this.onMouseEnter)
+      this._listContainer.addEventListener("mouseout", this.onMouseLeave)
+    }
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  resize(_viewport: Viewport) {}
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  update(_viewport: Viewport) {}
+
+  destroy() {
+    this._itemTriggers.forEach((t) => t.kill())
+    this._trigger?.kill()
+    this._tl?.kill()
+    this._titleSplit?.revert()
+    this.stopTypewriter()
+
+    if (this._listContainer) {
+      this._listContainer.removeEventListener("mousemove", this.onMouseMove)
+      this._listContainer.removeEventListener("mouseover", this.onMouseEnter)
+      this._listContainer.removeEventListener("mouseout", this.onMouseLeave)
+    }
+    this._tooltip?.remove()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                    main                                    */
 /* -------------------------------------------------------------------------- */
@@ -435,6 +578,7 @@ export class HomeRenderer extends DefaultRenderer {
   // components
   // backgroundShader: BackgroundShader
   work: Work
+  archives: Archives
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -465,6 +609,9 @@ export class HomeRenderer extends DefaultRenderer {
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
     this.work.buildHtml(this._targetEl)
+
+    const archivesSection = document.getElementById("archives")
+    if (archivesSection) this.archives.buildHtml(archivesSection)
   }
 
   enable(): void {
@@ -479,6 +626,7 @@ export class HomeRenderer extends DefaultRenderer {
     super.destroy()
 
     this.sceneDisposer.destroy()
+    this.archives.destroy()
     Properties.composer.removePass(this.renderPass)
   }
 
@@ -499,6 +647,7 @@ export class HomeRenderer extends DefaultRenderer {
 
     // this.backgroundShader = new BackgroundShader()
     this.work = new Work()
+    this.archives = new Archives()
 
     this.setup()
     this.load()

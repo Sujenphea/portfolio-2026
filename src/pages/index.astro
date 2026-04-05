@@ -17,26 +17,31 @@ const archives = [
     year: "2026",
     name: "Conflux",
     tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    thumbnail: "/images/archive-01.jpg",
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2025",
+    name: "Meridian",
+    tags: ["CREATIVE DEVELOPMENT", "WEBGL"],
+    thumbnail: "/images/archive-02.jpg",
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2025",
+    name: "Prism",
+    tags: ["UI DESIGN", "MOTION"],
+    thumbnail: "/images/archive-03.jpg",
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2024",
+    name: "Drift",
+    tags: ["FRONTEND DEVELOPMENT", "INTERACTIVE"],
+    thumbnail: "/images/archive-04.jpg",
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2024",
+    name: "Atlas",
+    tags: ["DATA VIZ", "DASHBOARD"],
+    thumbnail: "/images/archive-05.jpg",
   },
 ]
 
@@ -231,21 +236,23 @@ const footerItems = [
     </section>
 
     <!-- archives -->
-    <section class={cn("mt-40", sectionCSS)}>
+    <section id="archives" class={cn("mt-40", sectionCSS)}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <div class={cn(textHeadingLg)}>Dug from the archives</div>
+        <div data-archive-title class={cn(textHeadingLg)}>Dug from the archives</div>
 
         <!-- content -->
         <div class={cn("mt-8", "flex flex-col items-start")}>
           {
             archives.map((project) => (
               <div
+                data-archive-item
                 class={cn(
                   "py-4",
                   "relative w-full self-stretch",
                   "grid grid-cols-6 items-center gap-5 lg:grid-cols-12",
-                  "border-b [border-bottom-style:solid] border-neutral-300"
+                  "border-b [border-bottom-style:solid] border-neutral-300",
+                  "cursor-pointer"
                 )}
               >
                 <div class={cn("col-span-1 lg:col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
@@ -270,13 +277,13 @@ const footerItems = [
                   </span>
                 </p>
 
-                <div
-                  class={cn(
-                    "col-span-2",
-                    "flex items-center justify-center gap-2.5 border border-solid border-neutral-400 p-2.5"
-                  )}
-                >
-                  <div class="relative w-fit text-center text-base leading-[normal] font-normal tracking-[0] text-neutral-900">
+                <div class={cn("col-span-2", "p-2.5", "flex items-center justify-end gap-2.5")}>
+                  <div
+                    class={cn(
+                      "relative w-fit",
+                      "text-center font-mono text-[14px] leading-[normal] font-normal tracking-[0] text-neutral-900"
+                    )}
+                  >
                     VIEW
                   </div>
                 </div>
@@ -284,6 +291,21 @@ const footerItems = [
             ))
           }
         </div>
+      </div>
+
+      <div
+        data-archive-tooltip
+        class={cn(
+          "fixed z-[100]",
+          "pointer-events-none whitespace-nowrap",
+          "rounded px-3 py-1.5",
+          "bg-neutral-900/90 text-neutral-100",
+          "font-mono text-xs tracking-[0.02em]",
+          "opacity-0 translate-y-1",
+          "transition-[opacity,transform] duration-150 ease-out"
+        )}
+      >
+        enter live site
       </div>
     </section>
 
