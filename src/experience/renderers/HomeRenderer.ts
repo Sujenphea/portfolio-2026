@@ -570,48 +570,89 @@ class Archives {
 }
 
 class About {
-  private _trigger: ScrollTrigger | null = null
+  private _scrubTl: gsap.core.Timeline | null = null
+  private _scrubTrigger: ScrollTrigger | null = null
+  private _typeTrigger: ScrollTrigger | null = null
+  private _typeTl: gsap.core.Timeline | null = null
   private _subtitleSplit: SplitText | null = null
   private _bodySplit: SplitText | null = null
-  private _tl: gsap.core.Timeline | null = null
+
+  private letterBottom: HTMLElement | null = null
+  private letterBottomBg: HTMLElement | null = null
+  private letterTop: HTMLElement | null = null
 
   /* ---------------------------------- utils --------------------------------- */
-  private animate() {
-    this._tl = gsap.timeline()
+  private animateTypewriter() {
+    this._typeTl = gsap.timeline()
 
-    // subtitle chars reveal sequentially
-    this._tl.to(this._subtitleSplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.04, ease: "none" })
-
-    // body chars reveal after subtitle, faster
-    this._tl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
+    this._typeTl.to(this._subtitleSplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.04, ease: "none" })
+    this._typeTl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
   }
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    const letterEl = section.querySelector<HTMLElement>("[data-about-letter]")
     const subtitleEl = section.querySelector<HTMLElement>("[data-about-subtitle]")
     const bodyEl = section.querySelector<HTMLElement>("[data-about-body]")
     if (!subtitleEl || !bodyEl) return
 
-    // split both into chars — text stays in place, layout unchanged
+    // scrub: animate letter translate-y and clip-path back to normal
+    if (letterEl) {
+      this.letterBottom = section.querySelector("[data-about-top]")
+      this.letterBottomBg = section.querySelector("[data-about-bottom-bg]")
+      this.letterTop = section.querySelector("[data-about-bottom]")
+
+      this._scrubTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top 20%",
+          end: "bottom 100%",
+          scrub: true,
+          scroller: Properties.lenis?.options?.wrapper || undefined,
+        },
+      })
+
+      this._scrubTl.fromTo(
+        letterEl,
+        { y: 230, clipPath: "inset(0 0 230px 0)" },
+        { y: 100, clipPath: "inset(0 0 100px 0)", duration: 0.7, ease: "power1.out" }
+      )
+      this._scrubTl.fromTo(
+        [this.letterBottom, this.letterBottomBg, this.letterTop],
+        { y: 0 },
+        { y: 200, duration: 0.5, ease: "power1.in" },
+        0.2
+      )
+      this._scrubTl.to(letterEl, { y: -100, duration: 0.4, ease: "none" })
+      this._scrubTl.to(
+        [this.letterBottom, this.letterBottomBg, this.letterTop],
+        { y: 0, duration: 0.4, ease: "none" },
+        "<"
+      )
+
+      this._scrubTrigger = this._scrubTl.scrollTrigger as ScrollTrigger
+    }
+
+    // typewriter: split chars, reveal on scroll
     this._subtitleSplit = new SplitText(subtitleEl, { type: "chars" })
     this._bodySplit = new SplitText(bodyEl, { type: "chars" })
 
-    // hide all chars
     gsap.set([...this._subtitleSplit.chars, ...this._bodySplit.chars], { opacity: 0 })
 
-    // trigger on scroll
-    this._trigger = ScrollTrigger.create({
+    this._typeTrigger = ScrollTrigger.create({
       trigger: section,
-      start: "top 70%",
+      start: "top 40%",
       scroller: Properties.lenis?.options?.wrapper || undefined,
-      onEnter: () => this.animate(),
+      onEnter: () => this.animateTypewriter(),
       once: true,
     })
   }
 
   destroy() {
-    this._tl?.kill()
-    this._trigger?.kill()
+    this._scrubTl?.kill()
+    this._scrubTrigger?.kill()
+    this._typeTl?.kill()
+    this._typeTrigger?.kill()
     this._subtitleSplit?.revert()
     this._bodySplit?.revert()
   }

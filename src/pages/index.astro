@@ -337,18 +337,22 @@ const footerItems = [
     </section>
 
     <!-- about -->
-    <section id="about" class={cn("mt-40", sectionCSS)}>
-      <div class={cn(sectionInnerCSS, "relative h-screen", "flex flex-col items-center justify-end")}>
+    <section id="about" class={cn("mt-40", sectionCSS, "h-[200vh]")}>
+      <div class={cn(sectionInnerCSS, "sticky top-20 h-[calc(100vh-160px)]", "flex flex-col items-center justify-end")}>
         <!-- top -->
-        <div style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));">
+        <div
+          data-about-top
+          style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));"
+        >
           <img src="/assets/about/letter-top.svg" alt="Letter Bottom" />
         </div>
 
         <!-- bottom bg -->
-        <div class={cn("absolute bottom-0 aspect-[760/419] w-[760px]", "bg-neutral-600")}></div>
+        <div data-about-bottom-bg class={cn("absolute bottom-0 aspect-[760/419] w-[760px]", "bg-neutral-600")}></div>
 
         <!-- letter -->
         <div
+          data-about-letter
           class={cn(
             "mx-auto",
             "absolute bottom-0 left-1/2 -translate-x-1/2",
@@ -379,6 +383,7 @@ const footerItems = [
 
         <!-- bottom -->
         <div
+          data-about-bottom
           class={cn("relative")}
           style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));"
         >
