@@ -870,6 +870,81 @@ class TechStack {
   }
 }
 
+class Footer {
+  private _headingSplit: SplitText | null = null
+  private _trigger: ScrollTrigger | null = null
+  private _tl: gsap.core.Timeline | null = null
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    const headingEl = section.querySelector<HTMLElement>("[data-footer-heading]")
+    const descEl = section.querySelector<HTMLElement>("[data-footer-desc]")
+    const ctaEl = section.querySelector<HTMLElement>("[data-footer-cta]")
+    const topEls = section.querySelectorAll<HTMLElement>("[data-footer-top]")
+    const bottomEl = section.querySelector<HTMLElement>("[data-footer-bottom]")
+
+    // split heading by lines
+    if (headingEl) {
+      this._headingSplit = new SplitText(headingEl, { type: "lines" })
+    }
+
+    // set initial states
+    if (this._headingSplit) gsap.set(this._headingSplit.lines, { yPercent: 120, opacity: 0 })
+    if (descEl) gsap.set(descEl, { opacity: 0, y: 20 })
+    if (ctaEl) gsap.set(ctaEl, { opacity: 0, y: 20, scale: 0.95 })
+    topEls.forEach((el) => gsap.set(el, { opacity: 0, y: -15 }))
+    if (bottomEl) gsap.set(bottomEl, { opacity: 0, y: 15 })
+
+    // animate on scroll
+    this._tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top 60%",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+      },
+    })
+
+    // heading lines slide up
+    if (this._headingSplit) {
+      this._tl.to(this._headingSplit.lines, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.1,
+      })
+    }
+
+    // description fades in
+    if (descEl) {
+      this._tl.to(descEl, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.4")
+    }
+
+    // CTA fades in
+    if (ctaEl) {
+      this._tl.to(ctaEl, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, "-=0.3")
+    }
+
+    // top bar fades in
+    topEls.forEach((el) => {
+      this._tl!.to(el, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.3")
+    })
+
+    // bottom bar fades in
+    if (bottomEl) {
+      this._tl.to(bottomEl, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.2")
+    }
+
+    this._trigger = this._tl.scrollTrigger as ScrollTrigger
+  }
+
+  destroy() {
+    this._tl?.kill()
+    this._trigger?.kill()
+    this._headingSplit?.revert()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                    main                                    */
 /* -------------------------------------------------------------------------- */
@@ -883,6 +958,7 @@ export class HomeRenderer extends DefaultRenderer {
   craft: Craft
   techStack: TechStack
   about: About
+  footer: Footer
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -925,6 +1001,9 @@ export class HomeRenderer extends DefaultRenderer {
 
     const aboutSection = document.getElementById("about")
     if (aboutSection) this.about.buildHtml(aboutSection)
+
+    const footerSection = document.getElementById("footer")
+    if (footerSection) this.footer.buildHtml(footerSection)
   }
 
   enable(): void {
@@ -943,6 +1022,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.craft.destroy()
     this.techStack.destroy()
     this.about.destroy()
+    this.footer.destroy()
     Properties.composer.removePass(this.renderPass)
   }
 
@@ -968,6 +1048,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.craft = new Craft()
     this.techStack = new TechStack()
     this.about = new About()
+    this.footer = new Footer()
 
     this.setup()
     this.load()

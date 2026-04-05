@@ -535,16 +535,16 @@ const footerItems = [
     </section>
 
     <!-- footer -->
-    <section class={cn("mt-40", sectionCSS, "overflow-hidden")}>
+    <section id="footer" class={cn("mt-40", sectionCSS, "overflow-hidden")}>
       <div class={cn(sectionInnerCSS, "h-screen")}>
         <!-- mobile top -->
-        <div class={cn("absolute top-0 left-0 w-full", "py-10", "flex items-center justify-between lg:hidden")}>
+        <div data-footer-top class={cn("absolute top-0 left-0 w-full", "py-10", "flex items-center justify-between lg:hidden")}>
           <p class={cn(textDescSm)}>Sujen Phea</p>
           <p class={cn(textDescSm)}>Web Developer</p>
         </div>
 
         <!-- desktop top -->
-        <div class={cn("absolute top-0 left-0 w-full", "py-10", "hidden items-center justify-between lg:flex")}>
+        <div data-footer-top class={cn("absolute top-0 left-0 w-full", "py-10", "hidden items-center justify-between lg:flex")}>
           {
             footerItems.map((item) => (
               <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
@@ -556,17 +556,18 @@ const footerItems = [
         </div>
 
         <!-- content -->
-        <div class={cn("absolute inset-0", "flex flex-col items-start justify-center gap-10 lg:items-center")}>
-          <div class={cn(textHeadingLg, "font-semibold", "lg:text-center")}>
+        <div data-footer-content class={cn("absolute inset-0", "flex flex-col items-start justify-center gap-10 lg:items-center")}>
+          <div data-footer-heading class={cn(textHeadingLg, "font-semibold", "lg:text-center")}>
             LET'S BUILD <br />
             SOMETHING TOGETHER
           </div>
 
-          <p class={cn("max-w-[20em]", textDesc, "lg:text-center")}>
+          <p data-footer-desc class={cn("max-w-[20em]", textDesc, "lg:text-center")}>
             If you're looking for a frontend developer who values both design and performance — let's talk.
           </p>
 
           <div
+            data-footer-cta
             class={cn(
               "place-self-end lg:place-self-auto",
               "inline-flex items-center justify-center gap-2.5",
@@ -579,7 +580,7 @@ const footerItems = [
         </div>
 
         <!-- bottom -->
-        <div class={cn("absolute bottom-0 left-0 w-full", "pb-10", "flex items-end justify-between")}>
+        <div data-footer-bottom class={cn("absolute bottom-0 left-0 w-full", "pb-10", "flex items-end justify-between")}>
           <!-- paragraph -->
           <div class={cn("w-[263px]", "flex-col items-start gap-5 lg:flex")}>
             <p class={cn(textDescSm, "text-neutral-600")}>Alwyas open to chatting to designers and students</p>
