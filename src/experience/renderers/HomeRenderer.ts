@@ -130,24 +130,6 @@ class VideoShader {
     return this._tween
   }
 
-  /* -------------------------------- selector -------------------------------- */
-  onClick = (e: Event) => {
-    const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
-    if (!btn) return
-
-    const index = Number(btn.dataset.videoSelectorItem)
-
-    // update active styling
-    const items = Array.from(this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? [])
-    items.forEach((item, i) => {
-      item.classList.toggle("bg-neutral-900", i === index)
-      item.classList.toggle("bg-neutral-400", i !== index)
-    })
-
-    // notify renderer
-    this.selectAsset(index)
-  }
-
   /* --------------------------------- debug --------------------------------- */
   private _debugSlider: HTMLInputElement | null = null
 
@@ -242,14 +224,6 @@ class VideoShader {
 
   buildHtml(el: HTMLElement) {
     this.el = el
-
-    // selector is a sibling of el, so query from the closest section
-    const section = el.closest("section")
-    this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
-    if (!this.selectorContainer) return
-
-    // onClick is an arrow function, no need to bind
-    this.selectorContainer.addEventListener("click", this.onClick)
   }
 
   /** Update mesh size on resize */
@@ -277,7 +251,75 @@ class VideoShader {
     this.mesh.position.set(x, y, 0)
   }
 
+  destroy() {}
+}
+
+class Work {
+  // html
+  el?: HTMLElement
+  selectorContainer?: HTMLElement
+
+  // components
+  videoShader: VideoShader
+
+  /* -------------------------------- selector -------------------------------- */
+  onClick = (e: Event) => {
+    const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
+    if (!btn) return
+
+    const index = Number(btn.dataset.videoSelectorItem)
+
+    // update active styling
+    const items = Array.from(this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? [])
+    items.forEach((item, i) => {
+      item.classList.toggle("bg-neutral-900", i === index)
+      item.classList.toggle("bg-neutral-400", i !== index)
+    })
+
+    // notify renderer
+    this.videoShader.selectAsset(index)
+  }
+
+  /* ---------------------------------- main ---------------------------------- */
+  constructor() {
+    this.videoShader = new VideoShader()
+  }
+
+  load() {
+    this.videoShader.load()
+  }
+
+  buildScene() {
+    return this.videoShader.buildScene()
+  }
+
+  buildHtml(el: HTMLElement) {
+    this.el = el
+
+    // selector is a sibling of el, so query from the closest section
+    const section = el.closest("section")
+    this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
+    if (!this.selectorContainer) return
+
+    // onClick is an arrow function, no need to bind
+    this.selectorContainer.addEventListener("click", this.onClick)
+
+    this.videoShader.buildHtml(el)
+  }
+
+  /** Update mesh size on resize */
+  resize(viewport: Viewport) {
+    this.videoShader.resize(viewport)
+  }
+
+  /** Sync mesh position to the DOM element each frame */
+  update(viewport: Viewport) {
+    this.videoShader.update(viewport)
+  }
+
   destroy() {
+    this.videoShader.destroy()
+
     this.selectorContainer?.removeEventListener("click", this.onClick)
   }
 }
@@ -290,7 +332,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // components
   // backgroundShader: BackgroundShader
-  videoShader: VideoShader
+  work: Work
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -304,13 +346,13 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   load(): void {
-    this.videoShader.load()
+    this.work.load()
   }
 
   buildScene() {
     // init scene
     // this.scene.add(this.backgroundShader.buildScene())
-    this.scene.add(this.videoShader.buildScene())
+    this.scene.add(this.work.buildScene())
 
     // post update
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
@@ -320,7 +362,7 @@ export class HomeRenderer extends DefaultRenderer {
     super.buildHtml()
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
-    this.videoShader.buildHtml(this._targetEl)
+    this.work.buildHtml(this._targetEl)
   }
 
   enable(): void {
@@ -341,12 +383,12 @@ export class HomeRenderer extends DefaultRenderer {
   resize(width: number, height: number): void {
     super.resize(width, height)
 
-    this.videoShader.resize(this.viewport)
+    this.work.resize(this.viewport)
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(_delta: number): void {
-    this.videoShader.update(this.viewport)
+    this.work.update(this.viewport)
   }
 
   /* --------------------------------- public --------------------------------- */
@@ -354,7 +396,7 @@ export class HomeRenderer extends DefaultRenderer {
     super(containerId)
 
     // this.backgroundShader = new BackgroundShader()
-    this.videoShader = new VideoShader()
+    this.work = new Work()
 
     this.setup()
     this.load()

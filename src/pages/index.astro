@@ -12,31 +12,64 @@ import {
 } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
+const archives = [
+  {
+    year: "2026",
+    name: "Conflux",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+  },
+  {
+    year: "2026",
+    name: "Conflux",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+  },
+  {
+    year: "2026",
+    name: "Conflux",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+  },
+  {
+    year: "2026",
+    name: "Conflux",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+  },
+  {
+    year: "2026",
+    name: "Conflux",
+    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+  },
+]
+
 const projects = [
   {
     year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    name: "BODY ARMOUR",
+    roles: ["Developer", "Designer"],
+    categories: ["Crypto", "Environmental"],
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2025",
+    name: "TIDAL",
+    roles: ["Frontend Developer"],
+    categories: ["Fintech", "SaaS"],
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2025",
+    name: "SOLSTICE",
+    roles: ["Developer", "Creative Tech"],
+    categories: ["Art", "Generative"],
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2024",
+    name: "TERRAFORM",
+    roles: ["Lead Developer"],
+    categories: ["Climate", "Data Viz"],
   },
   {
-    year: "2026",
-    name: "Conflux",
-    tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"],
+    year: "2024",
+    name: "ECHO",
+    roles: ["Developer", "Designer"],
+    categories: ["Health", "Mobile"],
   },
 ]
 
@@ -110,21 +143,38 @@ const footerItems = [
       >
         <!-- labels -->
         <div class={cn("xl:absolute xl:top-1/2 xl:left-0 xl:-translate-y-1/2")}>
-          <div class={cn(textDisplayMd, "text-left")}>BODY ARMOUR</div>
+          {projects.map((item) => <div class={cn("absolute", textDisplayMd, "text-left")}>{item.name}</div>)}
         </div>
 
         <!-- diagram -->
         <div class={cn("w-full grow", "flex flex-col items-center")}>
           <div data-video-target class={cn("w-full grow xl:w-[90%]")}></div>
 
-          <div class={cn("mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
-            <div class={cn("row-start-1", textSubtitle)}>Developer, Designer</div>
-
-            <div class={cn("row-start-2 xl:row-start-1", textSubtitle, "text-left xl:text-center")}>
-              Crypto, Environmental
+          <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
+            <div class={cn("relative row-start-1", textSubtitle)}>
+              {projects.map((item, i) => (
+                <div class={i === 0 ? "relative" : "absolute top-0 left-0"}>{item.roles.join(" · ")}</div>
+              ))}
             </div>
 
-            <div class={cn(textSubtitle, "text-end")}>2026</div>
+            <div
+              class={cn(
+                "relative row-start-2 xl:row-start-1",
+                "flex justify-center",
+                textSubtitle,
+                "text-left xl:text-center"
+              )}
+            >
+              {projects.map((item, i) => (
+                <div class={i === 0 ? "relative" : "absolute top-0 left-0"}>{item.categories.join(" · ")}</div>
+              ))}
+            </div>
+
+            <div class={cn("relative flex justify-end", textSubtitle, "text-end")}>
+              {projects.map((item, i) => (
+                <div class={i === 0 ? "relative" : "absolute top-0 right-0"}>{item.year}</div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -161,7 +211,7 @@ const footerItems = [
         <!-- content -->
         <div class={cn("mt-8", "flex flex-col items-start")}>
           {
-            projects.map((project) => (
+            archives.map((project) => (
               <div
                 class={cn(
                   "py-4",
