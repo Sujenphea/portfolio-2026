@@ -318,25 +318,53 @@ const footerItems = [
         class="pointer-events-none fixed top-0 left-0 h-dvh w-full"
         style="perspective: 100dvh;"
       >
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:7; left:5vmax; top:10vmax; width:25vmax; aspect-ratio:4/5;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:7; left:5vmax; top:10vmax; width:25vmax; aspect-ratio:4/5;"
+        >
           <div class="h-full w-full bg-[#e8e4df]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:6; right:-10vmax; top:15vmax; width:35vmax; aspect-ratio:3/4;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:6; right:-10vmax; top:15vmax; width:35vmax; aspect-ratio:3/4;"
+        >
           <div class="h-full w-full bg-[#ddd8d2]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:5; left:-10vmax; top:20vmax; width:35vmax; aspect-ratio:1/1;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:5; left:-10vmax; top:20vmax; width:35vmax; aspect-ratio:1/1;"
+        >
           <div class="h-full w-full bg-[#e2ddd7]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:4; left:2vmax; bottom:-5vmax; width:28vmax; aspect-ratio:3/4;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:4; left:2vmax; bottom:-5vmax; width:28vmax; aspect-ratio:3/4;"
+        >
           <div class="h-full w-full bg-[#d8d3cd]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:3; right:-5vmax; top:5vmax; width:38vmax; aspect-ratio:16/11;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:3; right:-5vmax; top:5vmax; width:38vmax; aspect-ratio:16/11;"
+        >
           <div class="h-full w-full bg-[#e5e0da]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:2; left:-8vmax; bottom:-8vmax; width:36vmax; aspect-ratio:3/4;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:2; left:-8vmax; bottom:-8vmax; width:36vmax; aspect-ratio:3/4;"
+        >
           <div class="h-full w-full bg-[#dbd6d0]"></div>
         </div>
-        <div data-craft-slide class="absolute overflow-hidden rounded-lg" style="opacity:0; z-index:1; right:-3vmax; top:12vmax; width:22vmax; aspect-ratio:2/3;">
+        <div
+          data-craft-slide
+          class="absolute overflow-hidden rounded-lg"
+          style="opacity:0; z-index:1; right:-3vmax; top:12vmax; width:22vmax; aspect-ratio:2/3;"
+        >
           <div class="h-full w-full bg-[#e0dbd5]"></div>
         </div>
       </div>
@@ -415,27 +443,69 @@ const footerItems = [
     </section>
 
     <!-- tech stack -->
-    <section class={cn("mt-40", sectionCSS)}>
+    <section id="tech-stack" class={cn("mt-40", sectionCSS)}>
       <div class={cn(sectionInnerCSS, "flex flex-col gap-10 xl:flex-row xl:gap-20")}>
         <!-- heading -->
-        <div class={cn(textHeadingLg, "xl:text-center")}>Tech Stack</div>
+        <div data-tech-title class={cn(textHeadingLg, "xl:text-center")}>Tech Stack</div>
 
         <!-- content -->
         <div class={cn("grow", "flex flex-col")}>
           {
             techItems.map((item) => (
               <div
+                data-tech-item
                 class={cn(
-                  "relative w-full",
-                  "px-0 py-5",
-                  "flex flex-[0_0_auto] items-center justify-center gap-2.5 self-stretch",
+                  "relative w-full overflow-hidden",
+                  "flex items-center justify-center",
                   "border-b [border-bottom-style:solid] border-neutral-200"
                 )}
               >
+                {/* inner: revealed when outer splits away */}
                 <div
                   class={cn(
-                    "relative w-fit",
-                    "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900"
+                    "absolute inset-0",
+                    "px-0 py-5",
+                    "bg-neutral-950",
+                    "text-bgColor text-center text-[32px] leading-[normal] font-normal tracking-[0]"
+                  )}
+                >
+                  {item}
+                </div>
+
+                {/* outer top half: clips to top 50%, animates up */}
+                <div
+                  data-tech-outer-top
+                  class={cn(
+                    "absolute inset-0",
+                    "px-0 py-5",
+                    "bg-bgColor",
+                    "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900",
+                    "[clip-path:inset(-1px_-1px_calc(50%-1px)_-1px)]"
+                  )}
+                >
+                  {item}
+                </div>
+
+                {/* outer bottom half: clips to bottom 50%, animates down */}
+                <div
+                  data-tech-outer-bottom
+                  class={cn(
+                    "absolute inset-0",
+                    "px-0 py-5",
+                    "bg-bgColor",
+                    "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900",
+                    "[clip-path:inset(calc(50%-1px)_-1px_-1px_-1px)]"
+                  )}
+                >
+                  {item}
+                </div>
+
+                {/* spacer to maintain height */}
+                <div
+                  class={cn(
+                    "px-0 py-5",
+                    "relative w-full opacity-0",
+                    "text-center text-[32px] leading-[normal] font-normal tracking-[0]"
                   )}
                 >
                   {item}
@@ -511,7 +581,7 @@ const footerItems = [
         <!-- bottom -->
         <div class={cn("absolute bottom-0 left-0 w-full", "pb-10", "flex items-end justify-between")}>
           <!-- paragraph -->
-          <div class={cn("w-[263px]", "hidden", "flex-col items-start gap-5 lg:flex")}>
+          <div class={cn("w-[263px]", "flex-col items-start gap-5 lg:flex")}>
             <p class={cn(textDescSm, "text-neutral-600")}>Alwyas open to chatting to designers and students</p>
             <p class={cn(textDescSm, "text-neutral-600")}>
               I, too was a young and confused student, and havin someone in the industry to talk to would have been

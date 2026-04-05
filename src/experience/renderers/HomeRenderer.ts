@@ -737,6 +737,139 @@ class About {
   }
 }
 
+class TechStack {
+  private _titleSplit: SplitText | null = null
+  private _titleTrigger: ScrollTrigger | null = null
+  private _itemTriggers: ScrollTrigger[] = []
+  private _items: { el: HTMLElement; top: HTMLElement; bottom: HTMLElement; tween: gsap.core.Timeline | null }[] = []
+  private _listContainer: HTMLElement | null = null
+
+  /* ---------------------------------- utils --------------------------------- */
+  private onMouseEnter = (e: Event) => {
+    const item = (e.target as HTMLElement).closest("[data-tech-item]") as HTMLElement | null
+    if (!item) return
+
+    const entry = this._items.find((i) => i.el === item)
+    if (!entry) return
+
+    entry.tween?.kill()
+    entry.tween = gsap.timeline()
+
+    // top half slides up + clips away
+    entry.tween.to(entry.top, {
+      yPercent: -100,
+      clipPath: "inset(0 0 100% 0)",
+      duration: 0.4,
+      ease: "power3.in",
+    })
+
+    // bottom half slides down + clips away
+    entry.tween.to(entry.bottom, { yPercent: 100, clipPath: "inset(100% 0 0 0)", duration: 0.4, ease: "power3.in" }, 0)
+  }
+
+  private onMouseLeave = (e: Event) => {
+    const item = (e.target as HTMLElement).closest("[data-tech-item]") as HTMLElement | null
+    if (!item) return
+
+    const entry = this._items.find((i) => i.el === item)
+    if (!entry) return
+
+    entry.tween?.kill()
+    entry.tween = gsap.timeline()
+
+    // top half slides back
+    entry.tween.to(entry.top, {
+      yPercent: 0,
+      clipPath: "inset(-1px -1px calc(50% - 1px) -1px)",
+      duration: 0.4,
+      ease: "power3.out",
+    })
+
+    // bottom half slides back
+    entry.tween.to(
+      entry.bottom,
+      {
+        yPercent: 0,
+        clipPath: "inset(calc(50% - 1px) -1px -1px -1px)",
+        duration: 0.4,
+        ease: "power3.out",
+      },
+      0
+    )
+  }
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    // title: split by lines, animate in
+    const titleEl = section.querySelector<HTMLElement>("[data-tech-title]")
+    if (titleEl) {
+      this._titleSplit = new SplitText(titleEl, { type: "lines" })
+      gsap.set(this._titleSplit.lines, { yPercent: 110, opacity: 0 })
+
+      gsap.to(this._titleSplit.lines, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: titleEl,
+          start: "top 85%",
+          scroller: Properties.lenis?.options?.wrapper || undefined,
+        },
+      })
+    }
+
+    // items: scroll appear + hover splits outer halves to reveal inner
+    const items = section.querySelectorAll<HTMLElement>("[data-tech-item]")
+    items.forEach((item, i) => {
+      const outerTop = item.querySelector<HTMLElement>("[data-tech-outer-top]")
+      const outerBottom = item.querySelector<HTMLElement>("[data-tech-outer-bottom]")
+      if (!outerTop || !outerBottom) return
+
+      this._items.push({ el: item, top: outerTop, bottom: outerBottom, tween: null })
+
+      // scroll-triggered fade-up appearance
+      gsap.set(item, { opacity: 0, y: 30 })
+
+      const trigger = ScrollTrigger.create({
+        trigger: item,
+        start: "top 90%",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+        onEnter: () => {
+          gsap.to(item, {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            delay: i * 0.05,
+            ease: "power3.out",
+          })
+        },
+        once: true,
+      })
+
+      this._itemTriggers.push(trigger)
+    })
+
+    // event delegation on parent
+    this._listContainer = items[0]?.parentElement ?? null
+    if (this._listContainer) {
+      this._listContainer.addEventListener("mouseenter", this.onMouseEnter, true)
+      this._listContainer.addEventListener("mouseleave", this.onMouseLeave, true)
+    }
+  }
+
+  destroy() {
+    if (this._listContainer) {
+      this._listContainer.removeEventListener("mouseenter", this.onMouseEnter, true)
+      this._listContainer.removeEventListener("mouseleave", this.onMouseLeave, true)
+    }
+    this._itemTriggers.forEach((t) => t.kill())
+    this._titleSplit?.revert()
+    this._titleTrigger?.kill()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                    main                                    */
 /* -------------------------------------------------------------------------- */
@@ -748,6 +881,7 @@ export class HomeRenderer extends DefaultRenderer {
   work: Work
   archives: Archives
   craft: Craft
+  techStack: TechStack
   about: About
 
   // dom
@@ -786,6 +920,9 @@ export class HomeRenderer extends DefaultRenderer {
     const craftSection = document.getElementById("craft")
     if (craftSection) this.craft.buildHtml(craftSection)
 
+    const techStackSection = document.getElementById("tech-stack")
+    if (techStackSection) this.techStack.buildHtml(techStackSection)
+
     const aboutSection = document.getElementById("about")
     if (aboutSection) this.about.buildHtml(aboutSection)
   }
@@ -804,6 +941,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.sceneDisposer.destroy()
     this.archives.destroy()
     this.craft.destroy()
+    this.techStack.destroy()
     this.about.destroy()
     Properties.composer.removePass(this.renderPass)
   }
@@ -828,6 +966,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.work = new Work()
     this.archives = new Archives()
     this.craft = new Craft()
+    this.techStack = new TechStack()
     this.about = new About()
 
     this.setup()
