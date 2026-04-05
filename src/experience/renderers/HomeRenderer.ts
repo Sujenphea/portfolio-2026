@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { SplitText } from "gsap/SplitText"
 import { Mesh, PlaneGeometry, RawShaderMaterial, RepeatWrapping, ShaderMaterial, Texture, Vector2 } from "three"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -9,6 +10,7 @@ import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { DefaultRenderer } from "./DefaultRenderer"
 
+gsap.registerPlugin(SplitText)
 const ASSETS = ["/assets/0.mp4", "/assets/01.png", "/assets/02.png", "/assets/03.png"]
 
 /* -------------------------------------------------------------------------- */
@@ -258,9 +260,23 @@ class Work {
   // html
   el?: HTMLElement
   selectorContainer?: HTMLElement
+  names: HTMLElement[] = []
+  roles: HTMLElement[] = []
+  categories: HTMLElement[] = []
+  years: HTMLElement[] = []
+  selectors: HTMLElement[] = []
+
+  // split text instances
+  nameSplits: SplitText[] = []
+  roleSplits: SplitText[] = []
+  categorySplits: SplitText[] = []
+  yearSplits: SplitText[] = []
 
   // components
   videoShader: VideoShader
+
+  // variables
+  prevActive = 0
 
   /* -------------------------------- selector -------------------------------- */
   onClick = (e: Event) => {
@@ -270,14 +286,62 @@ class Work {
     const index = Number(btn.dataset.videoSelectorItem)
 
     // update active styling
-    const items = Array.from(this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? [])
-    items.forEach((item, i) => {
-      item.classList.toggle("bg-neutral-900", i === index)
-      item.classList.toggle("bg-neutral-400", i !== index)
-    })
+    const tl = gsap.timeline()
+
+    // animate out
+    tl.to(this.nameSplits[this.prevActive].words, { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" }, 0)
+    tl.to(
+      this.roleSplits[this.prevActive].chars,
+      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.1
+    )
+    tl.to(
+      this.categorySplits[this.prevActive].chars,
+      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.2
+    )
+    tl.to(
+      this.yearSplits[this.prevActive].chars,
+      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.3
+    )
+    tl.to(this.selectors[this.prevActive], { opacity: 0.4, duration: 0.3 }, 0) // fade non-active selector
+
+    // animate in
+    tl.fromTo(
+      this.nameSplits[index].words,
+      { y: "100%" },
+      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0
+    )
+    tl.fromTo(
+      this.roleSplits[index].chars,
+      { y: "100%" },
+      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.1
+    )
+    tl.fromTo(
+      this.categorySplits[index].chars,
+      { y: "100%" },
+      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.2
+    )
+    tl.fromTo(
+      this.yearSplits[index].chars,
+      { y: "100%" },
+      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+      0.3
+    )
+    tl.to(this.selectors[index], { opacity: 1, duration: 0.3 }, 0) // fade non-active selector
+
+    // item.classList.toggle("bg-neutral-900", i === index)
+    // item.classList.toggle("bg-neutral-400", i !== index)
 
     // notify renderer
     this.videoShader.selectAsset(index)
+
+    // post update
+    this.prevActive = index
   }
 
   /* ---------------------------------- main ---------------------------------- */
@@ -299,10 +363,45 @@ class Work {
     // selector is a sibling of el, so query from the closest section
     const section = el.closest("section")
     this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
-    if (!this.selectorContainer) return
+    if (this.selectorContainer) {
+      this.onClick = this.onClick.bind(this)
+      this.selectorContainer.addEventListener("click", this.onClick)
+    }
 
-    // onClick is an arrow function, no need to bind
-    this.selectorContainer.addEventListener("click", this.onClick)
+    // find els
+    this.names = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name]") ?? [])
+    this.roles = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-role]") ?? [])
+    this.categories = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-category]") ?? [])
+    this.years = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-year]") ?? [])
+    this.selectors = Array.from(
+      this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? []
+    )
+
+    gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
+    this.nameSplits = this.names.map((el, i) => {
+      const split = new SplitText(el, { type: "words", mask: "words" })
+      if (i !== 0) gsap.set(split.words, { y: "100%" })
+
+      return split
+    })
+    this.roleSplits = this.roles.map((el, i) => {
+      const split = new SplitText(el, { type: "chars" })
+      if (i !== 0) gsap.set(split.chars, { y: "100%" })
+
+      return split
+    })
+    this.categorySplits = this.categories.map((el, i) => {
+      const split = new SplitText(el, { type: "chars" })
+      if (i !== 0) gsap.set(split.chars, { y: "100%" })
+
+      return split
+    })
+    this.yearSplits = this.years.map((el, i) => {
+      const split = new SplitText(el, { type: "chars" })
+      if (i !== 0) gsap.set(split.chars, { y: "100%" })
+
+      return split
+    })
 
     this.videoShader.buildHtml(el)
   }
@@ -319,6 +418,9 @@ class Work {
 
   destroy() {
     this.videoShader.destroy()
+
+    // revert split text
+    ;[...this.nameSplits, ...this.roleSplits, ...this.categorySplits, ...this.yearSplits].forEach((s) => s.revert())
 
     this.selectorContainer?.removeEventListener("click", this.onClick)
   }

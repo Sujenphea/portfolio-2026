@@ -142,8 +142,21 @@ const footerItems = [
         class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}
       >
         <!-- labels -->
-        <div class={cn("xl:absolute xl:top-1/2 xl:left-0 xl:-translate-y-1/2")}>
-          {projects.map((item) => <div class={cn("absolute", textDisplayMd, "text-left")}>{item.name}</div>)}
+        <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
+          {
+            projects.map((item) => (
+              <div
+                data-video-name
+                class={cn(
+                  "absolute -translate-x-1/2 xl:translate-x-0 xl:-translate-y-1/2",
+                  textDisplayMd,
+                  "text-center xl:text-left"
+                )}
+              >
+                {item.name}
+              </div>
+            ))
+          }
         </div>
 
         <!-- diagram -->
@@ -151,29 +164,45 @@ const footerItems = [
           <div data-video-target class={cn("w-full grow xl:w-[90%]")}></div>
 
           <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
-            <div class={cn("relative row-start-1", textSubtitle)}>
-              {projects.map((item, i) => (
-                <div class={i === 0 ? "relative" : "absolute top-0 left-0"}>{item.roles.join(" · ")}</div>
-              ))}
+            <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>
+              {
+                projects.map((item, i) => (
+                  <div data-video-role class={i === 0 ? "relative" : "absolute top-0 left-0"}>
+                    {item.roles.join(" · ")}
+                  </div>
+                ))
+              }
             </div>
 
             <div
               class={cn(
                 "relative row-start-2 xl:row-start-1",
-                "flex justify-center",
+                "flex",
                 textSubtitle,
-                "text-left xl:text-center"
+                "text-left xl:text-center",
+                "overflow-hidden"
               )}
             >
-              {projects.map((item, i) => (
-                <div class={i === 0 ? "relative" : "absolute top-0 left-0"}>{item.categories.join(" · ")}</div>
-              ))}
+              {
+                projects.map((item, i) => (
+                  <div
+                    data-video-category
+                    class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}
+                  >
+                    {item.categories.join(" · ")}
+                  </div>
+                ))
+              }
             </div>
 
-            <div class={cn("relative flex justify-end", textSubtitle, "text-end")}>
-              {projects.map((item, i) => (
-                <div class={i === 0 ? "relative" : "absolute top-0 right-0"}>{item.year}</div>
-              ))}
+            <div class={cn("relative flex justify-end", textSubtitle, "text-end", "overflow-hidden")}>
+              {
+                projects.map((item, i) => (
+                  <div data-video-year class={i === 0 ? "relative" : "absolute top-0 right-0"}>
+                    {item.year}
+                  </div>
+                ))
+              }
             </div>
           </div>
         </div>
@@ -186,14 +215,13 @@ const footerItems = [
           )}
         >
           {
-            Array.from({ length: 4 }).map((_, i) => (
+            projects.map((_, i) => (
               <button
                 data-video-selector-item={i}
                 class={cn(
                   "relative h-[26px] w-[43px] self-stretch",
-                  "cursor-pointer transition-colors duration-200",
-                  i === 0 ? "bg-neutral-900" : "bg-neutral-400",
-                  "hover:bg-neutral-600"
+                  "cursor-pointer transition-transform duration-200",
+                  "bg-neutral-600 opacity-40 hover:scale-105"
                 )}
               />
             ))
