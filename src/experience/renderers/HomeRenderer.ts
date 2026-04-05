@@ -569,6 +569,85 @@ class Archives {
   }
 }
 
+class Craft {
+  private _section: HTMLElement | null = null
+  private _slidesContainer: HTMLElement | null = null
+  private _contentContainer: HTMLElement | null = null
+  private _slides: HTMLElement[] = []
+  private _totalScrollHeight = 0
+  private _scrollHandler: (() => void) | null = null
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    this._section = section
+    this._slidesContainer = section.querySelector<HTMLElement>("[data-craft-slides]")
+    this._contentContainer = section.querySelector<HTMLElement>("[data-craft-content]")
+    this._slides = Array.from(section.querySelectorAll<HTMLElement>("[data-craft-slide]"))
+
+    if (!this._slidesContainer || !this._contentContainer || this._slides.length === 0) return
+
+    // each slide needs 30% of viewport height of scroll distance
+    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
+    section.style.height = `${this._totalScrollHeight}px`
+
+    this._scrollHandler = () => this.onScroll()
+    Properties.lenis.on("scroll", this._scrollHandler)
+  }
+
+  private onScroll() {
+    if (!this._section || !this._slidesContainer || !this._contentContainer) return
+
+    const scroll = Properties.lenis.scroll
+    const rect = this._section.getBoundingClientRect()
+    const sectionTop = rect.top + scroll
+    const scrollStart = sectionTop - 0.5 * window.innerHeight
+    const vh = window.innerHeight
+
+    // animate each slide: fly toward camera, fade in, deblur
+    this._slides.forEach((slide, index) => {
+      const progress = Math.min(1, Math.max(0, (scroll - scrollStart - index * vh * 0.2) / vh))
+
+      // Z translation: -300vh → +100vh
+      const z = 400 * progress - 300
+      slide.style.transform = `translate3d(0, 0, ${z}vh)`
+
+      // fade in during first half
+      slide.style.opacity = String(Math.min(1, 2 * progress))
+
+      // deblur: 20px → 0px during first half
+      const blur = 20 - 20 * Math.min(1, 2 * progress)
+      slide.style.filter = `blur(${blur}px)`
+    })
+
+    // content opacity: fade in then out
+    const scrollInto = scroll - sectionTop
+    const fadeOutThreshold = this._totalScrollHeight - 0.75 * vh
+
+    let opacity = 0
+    if (scrollInto < fadeOutThreshold) {
+      opacity = Math.min(1, Math.max(0, scrollInto / (0.5 * vh)))
+    } else {
+      const fadeOut = scrollInto - fadeOutThreshold
+      opacity = 1 - Math.min(1, Math.max(0, fadeOut / (0.25 * vh)))
+    }
+
+    this._contentContainer.style.opacity = String(opacity)
+    this._contentContainer.style.pointerEvents = opacity > 0 ? "auto" : "none"
+  }
+
+  resize() {
+    if (!this._section || this._slides.length === 0) return
+    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
+    this._section.style.height = `${this._totalScrollHeight}px`
+  }
+
+  destroy() {
+    if (this._scrollHandler) {
+      Properties.lenis.off("scroll", this._scrollHandler)
+    }
+  }
+}
+
 class About {
   private _scrubTl: gsap.core.Timeline | null = null
   private _scrubTrigger: ScrollTrigger | null = null
@@ -668,6 +747,7 @@ export class HomeRenderer extends DefaultRenderer {
   // backgroundShader: BackgroundShader
   work: Work
   archives: Archives
+  craft: Craft
   about: About
 
   // dom
@@ -703,6 +783,9 @@ export class HomeRenderer extends DefaultRenderer {
     const archivesSection = document.getElementById("archives")
     if (archivesSection) this.archives.buildHtml(archivesSection)
 
+    const craftSection = document.getElementById("craft")
+    if (craftSection) this.craft.buildHtml(craftSection)
+
     const aboutSection = document.getElementById("about")
     if (aboutSection) this.about.buildHtml(aboutSection)
   }
@@ -720,6 +803,7 @@ export class HomeRenderer extends DefaultRenderer {
 
     this.sceneDisposer.destroy()
     this.archives.destroy()
+    this.craft.destroy()
     this.about.destroy()
     Properties.composer.removePass(this.renderPass)
   }
@@ -728,6 +812,7 @@ export class HomeRenderer extends DefaultRenderer {
     super.resize(width, height)
 
     this.work.resize(this.viewport)
+    this.craft.resize()
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -742,6 +827,7 @@ export class HomeRenderer extends DefaultRenderer {
     // this.backgroundShader = new BackgroundShader()
     this.work = new Work()
     this.archives = new Archives()
+    this.craft = new Craft()
     this.about = new About()
 
     this.setup()
