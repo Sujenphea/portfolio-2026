@@ -63,24 +63,32 @@ const footerItems = [
         </div>
 
         <!-- right -->
-        <div class="flex flex-col gap-8">
+        <form class="flex flex-col gap-8" novalidate>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input placeholder="Name" class="" />
+            <input name="name" placeholder="Name" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input placeholder="Email" class="" />
+            <input name="email" placeholder="Email" type="email" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input placeholder="Enquiry" class="" />
+            <input name="enquiry" placeholder="Enquiry" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input placeholder="Message" class="" />
+            <textarea name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
           </div>
 
-          <div data-footer-send>
-            <button class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button>
+          <div class="relative w-fit">
+            <button
+              data-footer-send
+              type="submit"
+              class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button
+            >
+
+            <div class={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", "pointer-events-none")}>
+              <img src="/assets/contact/heart.png" class={cn("h-20 w-20 max-w-none", "scale-0")} />
+            </div>
           </div>
-        </div>
+        </form>
       </div>
     </div>
 
@@ -96,3 +104,122 @@ const footerItems = [
     </div>
   </div>
 </section>
+
+<script>
+  import gsap from "gsap"
+  import { Properties } from "../utils/properties"
+
+  const form = document.querySelector("#footer form") as HTMLFormElement | null
+  if (form) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault()
+
+      // clear previous errors
+      form.querySelectorAll("[data-error]").forEach((el) => el.remove())
+      form.querySelectorAll(".border-accent-500").forEach((el) => {
+        el.classList.remove("border-accent-500")
+      })
+
+      const data = new FormData(form)
+      const name = (data.get("name") as string)?.trim()
+      const email = (data.get("email") as string)?.trim()
+      const enquiry = (data.get("enquiry") as string)?.trim()
+      const message = (data.get("message") as string)?.trim()
+
+      let valid = true
+
+      const showError = (input: HTMLElement, msg: string) => {
+        const wrapper = input.closest("[data-footer-form-item]")
+        if (!wrapper) return
+        wrapper.classList.add("border-accent-500")
+        const err = document.createElement("p")
+        err.dataset.error = ""
+        err.className = "text-accent-500 mt-1 text-xs"
+        err.textContent = msg
+        wrapper.appendChild(err)
+        valid = false
+
+        Properties.lenis.resize()
+      }
+
+      const nameInput = form.querySelector("[name='name']") as HTMLInputElement
+      const emailInput = form.querySelector("[name='email']") as HTMLInputElement
+      const enquiryInput = form.querySelector("[name='enquiry']") as HTMLInputElement
+      const messageInput = form.querySelector("[name='message']") as HTMLTextAreaElement
+
+      if (!name) showError(nameInput, "Name is required")
+      if (!email) {
+        showError(emailInput, "Email is required")
+      } else if (!emailRegex.test(email)) {
+        showError(emailInput, "Please enter a valid email")
+      }
+      if (!enquiry) showError(enquiryInput, "Enquiry is required")
+      if (!message) showError(messageInput, "Message is required")
+
+      if (!valid) return
+
+      // TODO: send form data to API
+      const btn = form.querySelector("[data-footer-send]") as HTMLElement
+      const heart = btn?.parentElement?.querySelector("img") as HTMLElement | null
+
+      if (!btn || !heart) return
+
+      // hide heart initially
+      gsap.set(heart.parentElement, { perspective: 800 })
+      gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
+
+      const tl = gsap.timeline()
+
+      // 1. send button shrinks out
+      tl.to(btn, {
+        scale: 0.8,
+        opacity: 0,
+        y: 10,
+        duration: 0.3,
+        ease: "power2.in",
+        onComplete: () => {
+          btn.style.visibility = "hidden"
+        },
+      })
+
+      // 2. heart pops in with 3D rotation
+      tl.to(heart, {
+        scale: 1,
+        opacity: 1,
+        rotateY: 0,
+        duration: 0.5,
+        ease: "back.out(2)",
+      })
+
+      // 4. hold, then reset
+      tl.to(
+        {},
+        {
+          duration: 1.5,
+          onComplete: () => {
+            // heart out
+            gsap.to(heart, {
+              scale: 0,
+              opacity: 0,
+              rotateY: 90,
+              duration: 0.3,
+              ease: "power2.in",
+            })
+
+            // button back in
+            btn.style.visibility = "visible"
+            gsap.fromTo(
+              btn,
+              { scale: 0.8, opacity: 0, y: -10 },
+              { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
+            )
+
+            form.reset()
+          },
+        }
+      )
+    })
+  }
+</script>
