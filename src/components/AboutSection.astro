@@ -1,0 +1,63 @@
+---
+import { textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section id="about" class={cn(sectionCSS, className)}>
+  <div class={cn(sectionInnerCSS, "sticky top-20 h-[calc(100vh-160px)]", "flex flex-col items-center justify-end")}>
+    <!-- top -->
+    <div
+      data-about-top
+      style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));"
+    >
+      <img src="/assets/about/letter-top.svg" alt="Letter Top" />
+    </div>
+
+    <!-- bottom bg -->
+    <div data-about-bottom-bg class={cn("absolute bottom-0 aspect-[760/419] w-full lg:w-[760px]", "bg-neutral-600")}>
+    </div>
+
+    <!-- letter -->
+    <div
+      data-about-letter
+      class={cn(
+        "mx-auto",
+        "absolute bottom-0 left-1/2 -translate-x-1/2",
+        "h-[600px] w-[95%] xl:h-[646px] xl:w-[738px]",
+        "bg-accent-600 px-10",
+        "flex flex-col items-center gap-[40px] xl:gap-[108px]",
+        "translate-y-[230px] [clip-path:inset(0_0_230px_0)]"
+      )}
+    >
+      <p data-about-subtitle class={cn("mt-[39px]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
+        A little teaser about me
+      </p>
+
+      <p
+        data-about-body
+        class={cn("mx-auto max-w-[25em]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}
+      >
+        I'm a frontend developer who cares deeply about how things feel.
+        <br />
+        <br />I enjoy turning ideas into clean, interactive interfaces,
+        <br />
+        balancing visual detail with performance and usability.
+      </p>
+    </div>
+
+    <!-- bottom -->
+    <div
+      data-about-bottom
+      class={cn("relative")}
+      style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));"
+    >
+      <img src="/assets/about/letter-bottom.svg" alt="Letter Bottom" />
+    </div>
+  </div>
+</section>

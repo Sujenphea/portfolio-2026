@@ -1,0 +1,111 @@
+---
+import { textDisplayMd, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const projects = [
+  { year: "2026", name: "BODY ARMOUR", roles: ["Developer", "Designer"], categories: ["Crypto", "Environmental"] },
+  { year: "2025", name: "TIDAL", roles: ["Frontend Developer"], categories: ["Fintech", "SaaS"] },
+  { year: "2025", name: "SOLSTICE", roles: ["Developer", "Creative Tech"], categories: ["Art", "Generative"] },
+  { year: "2024", name: "TERRAFORM", roles: ["Lead Developer"], categories: ["Climate", "Data Viz"] },
+  { year: "2024", name: "ECHO", roles: ["Developer", "Designer"], categories: ["Health", "Mobile"] },
+]
+---
+
+<section id="work" class={cn(sectionCSS, className)}>
+  <div
+    class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}
+  >
+    <!-- labels -->
+    <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
+      {
+        projects.map((item) => (
+          <div
+            data-video-name
+            class={cn(
+              "absolute -translate-x-1/2 xl:translate-x-0 xl:-translate-y-1/2",
+              textDisplayMd,
+              "text-center xl:text-left"
+            )}
+          >
+            {item.name}
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- diagram -->
+    <div class={cn("w-full grow", "flex flex-col items-center")}>
+      <div data-video-target class={cn("w-full grow xl:w-[90%]")}></div>
+
+      <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
+        <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>
+          {
+            projects.map((item, i) => (
+              <div data-video-role class={i === 0 ? "relative" : "absolute top-0 left-0"}>
+                {item.roles.join(" · ")}
+              </div>
+            ))
+          }
+        </div>
+
+        <div
+          class={cn(
+            "relative row-start-2 xl:row-start-1",
+            "flex",
+            textSubtitle,
+            "text-left xl:text-center",
+            "overflow-hidden"
+          )}
+        >
+          {
+            projects.map((item, i) => (
+              <div
+                data-video-category
+                class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}
+              >
+                {item.categories.join(" · ")}
+              </div>
+            ))
+          }
+        </div>
+
+        <div class={cn("relative flex justify-end", textSubtitle, "text-end", "overflow-hidden")}>
+          {
+            projects.map((item, i) => (
+              <div data-video-year class={i === 0 ? "relative" : "absolute top-0 right-0"}>
+                {item.year}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div
+      data-video-selector
+      class={cn(
+        "xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2",
+        "flex gap-[5px] xl:flex-col xl:items-start"
+      )}
+    >
+      {
+        projects.map((_, i) => (
+          <button
+            data-video-selector-item={i}
+            class={cn(
+              "relative h-[26px] w-[43px] self-stretch",
+              "cursor-pointer transition-transform duration-200",
+              "bg-neutral-600 opacity-40 hover:scale-105"
+            )}
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>

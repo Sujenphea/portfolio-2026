@@ -1,0 +1,98 @@
+---
+import { textHeadingLg, textSubtitle, textDesc, textDescSm, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const footerItems = [
+  { label: "Sujen Phea", sublabel: "Web Developer", alignment: "items-start" },
+  { label: "Based in", sublabel: "Auckland, NZ", alignment: "items-center" },
+  { label: "Working", sublabel: "Remotely", alignment: "items-center" },
+  { label: "Currently", sublabel: "Available", alignment: "items-end" },
+]
+---
+
+<section id="footer" class={cn(sectionCSS, className)}>
+  <div class={cn(sectionInnerCSS, "xl:h-screen")}>
+    <!-- desktop top -->
+    <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
+      {
+        footerItems.map((item) => (
+          <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
+            <div class={cn("relative w-fit", textDescSm)}>{item.label}</div>
+            <div class={cn("relative w-fit", textDescSm)}>{item.sublabel}</div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- content -->
+    <div data-footer-content>
+      <div
+        data-footer-heading
+        class={cn(
+          "xl:mt-10",
+          "font-heading text-[40px] leading-[1] tracking-[0] lg:text-[60px] xl:text-[80px]",
+          "text-accent-600"
+        )}
+      >
+        Let's build <br />something together
+      </div>
+
+      <!-- columns -->
+      <div class={cn("mt-6", "grid gap-10 xl:grid-cols-2")}>
+        <!-- left -->
+        <div>
+          <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
+            If you're looking for a frontend developer who values both design and performance — let's talk.
+          </p>
+
+          <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
+            <!-- socials -->
+            <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
+              <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+              <div data-footer-link class={textSubtitle}>Instagram</div>
+              <div data-footer-link class={textSubtitle}>Twitter</div>
+              <div data-footer-link class={textSubtitle}>Github</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- right -->
+        <div class="flex flex-col gap-8">
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input placeholder="Name" class="" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input placeholder="Email" class="" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input placeholder="Enquiry" class="" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input placeholder="Message" class="" />
+          </div>
+
+          <div data-footer-send>
+            <button class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- bottom -->
+    <div data-footer-bottom class="mt-20 xl:hidden">
+      <!-- socials -->
+      <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
+        <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+        <div data-footer-link class={textSubtitle}>Instagram</div>
+        <div data-footer-link class={textSubtitle}>Twitter</div>
+        <div data-footer-link class={textSubtitle}>Github</div>
+      </div>
+    </div>
+  </div>
+</section>

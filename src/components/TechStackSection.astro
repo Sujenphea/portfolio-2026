@@ -1,0 +1,86 @@
+---
+import { textHeadingLg, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const items = ["React", "Next.js", "Typescript", "Tailwind", "Framer Motion", "GSAP", "CMS", "Figma"]
+---
+
+<section id="tech-stack" class={cn(sectionCSS, className)}>
+  <div class={cn(sectionInnerCSS, "flex flex-col gap-10 xl:flex-row xl:gap-20")}>
+    <!-- heading -->
+    <div data-tech-title class={cn(textHeadingLg, "xl:text-center")}>Tech Stack</div>
+
+    <!-- content -->
+    <div class={cn("grow", "flex flex-col")}>
+      {
+        items.map((item) => (
+          <div
+            data-tech-item
+            class={cn(
+              "relative w-full overflow-hidden",
+              "flex items-center justify-center",
+              "border-b [border-bottom-style:solid] border-neutral-200"
+            )}
+          >
+            {/* inner: revealed when outer splits away */}
+            <div
+              class={cn(
+                "absolute inset-0",
+                "px-0 py-5",
+                "bg-neutral-950",
+                "text-bgColor text-center text-[32px] leading-[normal] font-normal tracking-[0]"
+              )}
+            >
+              {item}
+            </div>
+
+            {/* outer top half */}
+            <div
+              data-tech-outer-top
+              class={cn(
+                "absolute inset-0",
+                "px-0 py-5",
+                "bg-bgColor",
+                "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900",
+                "[clip-path:inset(-1px_-1px_calc(50%-1px)_-1px)]"
+              )}
+            >
+              {item}
+            </div>
+
+            {/* outer bottom half */}
+            <div
+              data-tech-outer-bottom
+              class={cn(
+                "absolute inset-0",
+                "px-0 py-5",
+                "bg-bgColor",
+                "text-center text-[32px] leading-[normal] font-normal tracking-[0] text-neutral-900",
+                "[clip-path:inset(calc(50%-1px)_-1px_-1px_-1px)]"
+              )}
+            >
+              {item}
+            </div>
+
+            {/* spacer */}
+            <div
+              class={cn(
+                "px-0 py-5",
+                "relative w-full opacity-0",
+                "text-center text-[32px] leading-[normal] font-normal tracking-[0]"
+              )}
+            >
+              {item}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
