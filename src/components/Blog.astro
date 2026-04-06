@@ -90,12 +90,13 @@ const NOTES = [
 
 <section id="blog" class={cn("relative mt-40")}>
   <!-- content -->
-  <div class={cn("relative h-[140vh]")}>
+  <div class={cn("relative h-[140vh]", "overflow-hidden")}>
     <!-- bg -->
     <div
-      class={cn("absolute inset-0 bg-cover bg-center bg-fixed")}
+      class={cn("absolute inset-0 bg-cover bg-fixed bg-center")}
       style="background-image: url('/assets/blog/blog.png');"
-    />
+    >
+    </div>
 
     <!-- sticky -->
     <div class="absolute inset-0">

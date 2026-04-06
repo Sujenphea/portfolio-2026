@@ -522,22 +522,10 @@ const footerItems = [
     <Blog />
 
     <!-- footer -->
-    <section id="footer" class={cn("mt-40", sectionCSS, "overflow-hidden")}>
-      <div class={cn(sectionInnerCSS, "h-screen")}>
-        <!-- mobile top -->
-        <div
-          data-footer-top
-          class={cn("absolute top-0 left-0 w-full", "py-10", "flex items-center justify-between lg:hidden")}
-        >
-          <p class={cn(textDescSm)}>Sujen Phea</p>
-          <p class={cn(textDescSm)}>Web Developer</p>
-        </div>
-
+    <section id="footer" class={cn("mt-20 xl:mt-40", "pb-10 lg:pb-0", sectionCSS, "overflow-hidden")}>
+      <div class={cn(sectionInnerCSS, "xl:h-screen")}>
         <!-- desktop top -->
-        <div
-          data-footer-top
-          class={cn("absolute top-0 left-0 w-full", "py-10", "hidden items-center justify-between lg:flex")}
-        >
+        <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
           {
             footerItems.map((item) => (
               <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
@@ -549,52 +537,67 @@ const footerItems = [
         </div>
 
         <!-- content -->
-        <div
-          data-footer-content
-          class={cn("absolute inset-0", "flex flex-col items-start justify-center gap-10 lg:items-center")}
-        >
-          <div data-footer-heading class={cn(textHeadingLg, "font-semibold", "lg:text-center")}>
-            LET'S BUILD <br />
-            SOMETHING TOGETHER
-          </div>
-
-          <p data-footer-desc class={cn("max-w-[20em]", textDesc, "lg:text-center")}>
-            If you're looking for a frontend developer who values both design and performance — let's talk.
-          </p>
-
+        <div data-footer-content>
           <div
-            data-footer-cta
+            data-footer-heading
             class={cn(
-              "place-self-end lg:place-self-auto",
-              "inline-flex items-center justify-center gap-2.5",
-              "px-[22px] py-[19px]",
-              "bg-accent-300 rounded-sm"
+              "xl:mt-10",
+              "font-heading text-[40px] leading-[1] tracking-[0] lg:text-[60px] xl:text-[80px]",
+              "text-accent-600"
             )}
           >
-            <div class="relative w-fit text-lg leading-[normal] font-semibold tracking-[-0.18px]">SCHEDULE A CALL</div>
+            Let's build <br />something together
+          </div>
+
+          <!-- columns -->
+          <div class={cn("mt-6", "grid gap-10 xl:grid-cols-2")}>
+            <!-- left -->
+            <div>
+              <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
+                If you're looking for a frontend developer who values both design and performance — let's talk.
+              </p>
+
+              <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
+                <!-- socials -->
+                <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
+                  <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+                  <div data-footer-link class={textSubtitle}>Instagram</div>
+                  <div data-footer-link class={textSubtitle}>Twitter</div>
+                  <div data-footer-link class={textSubtitle}>Github</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- right -->
+            <div class="flex flex-col gap-8">
+              <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+                <input placeholder="Name" class="" />
+              </div>
+              <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+                <input placeholder="Email" class="" />
+              </div>
+              <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+                <input placeholder="Enquiry" class="" />
+              </div>
+              <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+                <input placeholder="Message" class="" />
+              </div>
+
+              <div data-footer-send>
+                <button class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- bottom -->
-        <div
-          data-footer-bottom
-          class={cn("absolute bottom-0 left-0 w-full", "pb-10", "flex items-end justify-between")}
-        >
-          <!-- paragraph -->
-          <div class={cn("w-[263px]", "flex-col items-start gap-5 lg:flex")}>
-            <p class={cn(textDescSm, "text-neutral-600")}>Alwyas open to chatting to designers and students</p>
-            <p class={cn(textDescSm, "text-neutral-600")}>
-              I, too was a young and confused student, and havin someone in the industry to talk to would have been
-              valuable I woudl love to be that person for you.
-            </p>
-          </div>
-
+        <div data-footer-bottom class="mt-20 xl:hidden">
           <!-- socials -->
           <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-            <div class={textSubtitle}>hello@sujen.co</div>
-            <div class={textSubtitle}>Instagram</div>
-            <div class={textSubtitle}>Twitter</div>
-            <div class={textSubtitle}>Github</div>
+            <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+            <div data-footer-link class={textSubtitle}>Instagram</div>
+            <div data-footer-link class={textSubtitle}>Twitter</div>
+            <div data-footer-link class={textSubtitle}>Github</div>
           </div>
         </div>
       </div>

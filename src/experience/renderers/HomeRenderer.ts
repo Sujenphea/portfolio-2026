@@ -941,6 +941,7 @@ class Blog {
 
 class Footer {
   private _headingSplit: SplitText | null = null
+  private _descSplit: SplitText | null = null
   private _trigger: ScrollTrigger | null = null
   private _tl: gsap.core.Timeline | null = null
 
@@ -948,21 +949,28 @@ class Footer {
   buildHtml(section: HTMLElement) {
     const headingEl = section.querySelector<HTMLElement>("[data-footer-heading]")
     const descEl = section.querySelector<HTMLElement>("[data-footer-desc]")
-    const ctaEl = section.querySelector<HTMLElement>("[data-footer-cta]")
     const topEls = section.querySelectorAll<HTMLElement>("[data-footer-top]")
-    const bottomEl = section.querySelector<HTMLElement>("[data-footer-bottom]")
+    const formItems = section.querySelectorAll<HTMLElement>("[data-footer-form-item]")
+    const sendEl = section.querySelector<HTMLElement>("[data-footer-send]")
+    const linkEls = section.querySelectorAll<HTMLElement>("[data-footer-link]")
+    const bottomEls = section.querySelectorAll<HTMLElement>("[data-footer-bottom]")
 
-    // split heading by lines
+    // split heading + desc by lines
     if (headingEl) {
       this._headingSplit = new SplitText(headingEl, { type: "lines" })
     }
+    if (descEl) {
+      this._descSplit = new SplitText(descEl, { type: "lines" })
+    }
 
-    // set initial states
-    if (this._headingSplit) gsap.set(this._headingSplit.lines, { yPercent: 120, opacity: 0 })
-    if (descEl) gsap.set(descEl, { opacity: 0, y: 20 })
-    if (ctaEl) gsap.set(ctaEl, { opacity: 0, y: 20, scale: 0.95 })
-    topEls.forEach((el) => gsap.set(el, { opacity: 0, y: -15 }))
-    if (bottomEl) gsap.set(bottomEl, { opacity: 0, y: 15 })
+    // set initial states — smaller offsets for subtlety
+    if (this._headingSplit) gsap.set(this._headingSplit.lines, { yPercent: 40, opacity: 0 })
+    if (this._descSplit) gsap.set(this._descSplit.lines, { yPercent: 30, opacity: 0 })
+    topEls.forEach((el) => gsap.set(el, { opacity: 0 }))
+    formItems.forEach((el) => gsap.set(el, { opacity: 0 }))
+    if (sendEl) gsap.set(sendEl, { opacity: 0 })
+    linkEls.forEach((el) => gsap.set(el, { opacity: 0 }))
+    bottomEls.forEach((el) => gsap.set(el, { opacity: 0 }))
 
     // animate on scroll
     this._tl = gsap.timeline({
@@ -973,35 +981,61 @@ class Footer {
       },
     })
 
-    // heading lines slide up
+    const t = 0
+
+    // top bar
+    if (topEls.length) {
+      this._tl.to(Array.from(topEls), { opacity: 1, duration: 1.2, ease: "power1.out" }, t)
+    }
+
+    // heading lines
     if (this._headingSplit) {
-      this._tl.to(this._headingSplit.lines, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.8,
-        ease: "power3.out",
-        stagger: 0.1,
-      })
+      this._tl.to(
+        this._headingSplit.lines,
+        { yPercent: 0, opacity: 1, duration: 1.4, ease: "power1.out", stagger: 0.08 },
+        t + 0.3
+      )
     }
 
-    // description fades in
-    if (descEl) {
-      this._tl.to(descEl, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, "-=0.4")
+    // description lines
+    if (this._descSplit) {
+      this._tl.to(
+        this._descSplit.lines,
+        { yPercent: 0, opacity: 1, duration: 1.2, ease: "power1.out", stagger: 0.06 },
+        t + 0.6
+      )
     }
 
-    // CTA fades in
-    if (ctaEl) {
-      this._tl.to(ctaEl, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, "-=0.3")
+    // form items
+    if (formItems.length) {
+      this._tl.to(
+        Array.from(formItems),
+        { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 },
+        t + 0.8
+      )
     }
 
-    // top bar fades in
-    topEls.forEach((el) => {
-      this._tl!.to(el, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.3")
-    })
+    // send button
+    if (sendEl) {
+      this._tl.to(sendEl, { opacity: 1, duration: 0.8, ease: "power1.out" }, t + 1.4)
+    }
 
-    // bottom bar fades in
-    if (bottomEl) {
-      this._tl.to(bottomEl, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.2")
+    // social links
+    if (linkEls.length) {
+      this._tl.to(
+        Array.from(linkEls),
+        { opacity: 1, duration: 0.8, ease: "power1.out", stagger: 0.06 },
+        t + 1.0
+      )
+    }
+
+    // bottom bars (mobile)
+    if (bottomEls.length) {
+      this._tl.to(
+        Array.from(bottomEls),
+        { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 },
+        t + 1.0
+      )
     }
 
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
@@ -1011,6 +1045,7 @@ class Footer {
     this._tl?.kill()
     this._trigger?.kill()
     this._headingSplit?.revert()
+    this._descSplit?.revert()
   }
 }
 
