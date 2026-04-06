@@ -207,9 +207,38 @@ const footerItems = [
       })
     }
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault()
-      if (validate()) animateSuccess()
+      if (!validate()) return
+
+      const submitBtn = btn.querySelector("button") ?? btn
+      ;(submitBtn as HTMLButtonElement).disabled = true
+
+      try {
+        const d = new FormData(form)
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: (d.get("name") as string).trim(),
+            email: (d.get("email") as string).trim(),
+            enquiry: (d.get("enquiry") as string).trim(),
+            message: (d.get("message") as string).trim(),
+          }),
+        })
+
+        if (!res.ok) {
+          const body = await res.json()
+          throw new Error(body.error || "Failed")
+        }
+
+        animateSuccess()
+      } catch {
+        showError(inputs.name, "Something went wrong. Please try again.")
+        Properties.lenis.resize()
+      } finally {
+        ;(submitBtn as HTMLButtonElement).disabled = false
+      }
     })
   }
 </script>
