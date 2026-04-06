@@ -18,9 +18,7 @@ const projects = [
 ---
 
 <section id="work" class={cn(sectionCSS, className)}>
-  <div
-    class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}
-  >
+  <div class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}>
     <!-- labels -->
     <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
       {
@@ -30,7 +28,7 @@ const projects = [
             class={cn(
               "absolute -translate-x-1/2 xl:translate-x-0 xl:-translate-y-1/2",
               textDisplayMd,
-              "text-center xl:text-left"
+              "text-center leading-[100%] xl:text-left"
             )}
           >
             {item.name}
@@ -65,10 +63,7 @@ const projects = [
         >
           {
             projects.map((item, i) => (
-              <div
-                data-video-category
-                class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}
-              >
+              <div data-video-category class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}>
                 {item.categories.join(" · ")}
               </div>
             ))
@@ -89,10 +84,7 @@ const projects = [
 
     <div
       data-video-selector
-      class={cn(
-        "xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2",
-        "flex gap-[5px] xl:flex-col xl:items-start"
-      )}
+      class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[5px] xl:flex-col xl:items-start")}
     >
       {
         projects.map((_, i) => (

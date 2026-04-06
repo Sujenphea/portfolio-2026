@@ -1,7 +1,16 @@
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
-import { Mesh, PlaneGeometry, RawShaderMaterial, RepeatWrapping, ShaderMaterial, Texture, Vector2 } from "three"
+import {
+  Mesh,
+  PlaneGeometry,
+  RawShaderMaterial,
+  RepeatWrapping,
+  ShaderMaterial,
+  Texture,
+  Vector2,
+  Vector3,
+} from "three"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { Viewport } from "../common/ThreeUtils"
@@ -63,6 +72,17 @@ class VideoShader {
     u_time: Properties.globalUniforms.u_time,
     u_resolution: Properties.globalUniforms.u_resolution,
     u_progress: { value: 0 },
+
+    u_edgeWidth: { value: 0.012 },
+    u_edgeTileRepeat: { value: 47.0 },
+    u_edgeColor: { value: new Vector3(1, 1, 1) },
+    u_grainStrength: { value: 0.119 },
+    u_colorShift: { value: new Vector2(0, 0) },
+    u_paintColor: { value: new Vector3(1, 1, 1) },
+    u_shadowStrength: { value: 0.62 },
+    u_distortStrength: { value: 0.48 },
+    u_bumpStrength: { value: 0.12 },
+    u_cornerRadius: { value: 0.0 },
   }
 
   mesh: Mesh | null = null
@@ -121,7 +141,7 @@ class VideoShader {
     // animate progress 0→1 (curr → next)
     this._tween = gsap.to(this.uniforms.u_progress, {
       value: 1,
-      duration: 0.8,
+      duration: 1.3,
       ease: "power2.out",
       onComplete: () => {
         this._currentIndex = index
@@ -274,6 +294,17 @@ class HeroShader {
     u_time: Properties.globalUniforms.u_time,
     u_resolution: Properties.globalUniforms.u_resolution,
     u_progress: { value: 0 },
+
+    u_edgeWidth: { value: 0.012 },
+    u_edgeTileRepeat: { value: 47.0 },
+    u_edgeColor: { value: new Vector3(1, 1, 1) },
+    u_grainStrength: { value: 0.053 },
+    u_colorShift: { value: new Vector2(-0.023, -0.044) },
+    u_paintColor: { value: new Vector3(0.35, 0.95, 0.91) },
+    u_shadowStrength: { value: 0.35 },
+    u_distortStrength: { value: 0.02 },
+    u_bumpStrength: { value: 1 },
+    u_cornerRadius: { value: 0.0 },
   }
 
   mesh: Mesh | null = null

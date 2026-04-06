@@ -46,6 +46,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "globals": "^16.1.0",
     "jsdom": "^27.2.0",
+    "lil-gui": "^0.21.0",
     "prettier": "3.5.3",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.6.11",
