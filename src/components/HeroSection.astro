@@ -15,7 +15,11 @@ const { class: className } = Astro.props
     <div class={cn("order-2 xl:order-1", "grid gap-20 xl:grid-cols-12 xl:gap-10")}>
       <!-- frame  -->
       <div
-        class={cn("h-[550px] xl:col-span-9", "rounded-[23px] bg-red-500 shadow-[inset_0px_0px_11.9px_#ffffff8f]")}
+        data-hero-target
+        class={cn(
+          "h-[550px] xl:col-span-9",
+          "overflow-hidden rounded-[23px]"
+        )}
       >
       </div>
 

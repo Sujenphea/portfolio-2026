@@ -257,6 +257,91 @@ class VideoShader {
   destroy() {}
 }
 
+class HeroShader {
+  // html
+  el?: HTMLElement
+
+  // components
+  uniforms = {
+    u_tCurr: { value: null as Texture | null },
+    u_tNext: { value: null as Texture | null },
+    u_tGrassTile: { value: null as Texture | null },
+    u_tNoiseNormal: { value: null as Texture | null },
+
+    u_aspectCurr: { value: new Vector2(1, 1) },
+    u_aspectNext: { value: new Vector2(1, 1) },
+    u_planeAspect: { value: new Vector2(1, 1) },
+    u_time: Properties.globalUniforms.u_time,
+    u_resolution: Properties.globalUniforms.u_resolution,
+    u_progress: { value: 0 },
+  }
+
+  mesh: Mesh | null = null
+
+  /* ---------------------------------- main ---------------------------------- */
+  load() {
+    Properties.loader.loadTexture("/assets/hero/bg.png", { flipY: true }).then((tex) => {
+      this.uniforms.u_tCurr.value = tex
+      this.uniforms.u_tNext.value = tex
+      const w = (tex.source.data as HTMLImageElement).naturalWidth
+      const h = (tex.source.data as HTMLImageElement).naturalHeight
+      this.uniforms.u_aspectCurr.value.set(w, h)
+      this.uniforms.u_aspectNext.value.set(w, h)
+    })
+
+    Properties.loader
+      .loadTexture("/assets/grass-tile-2.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .then((tex) => {
+        this.uniforms.u_tGrassTile.value = tex
+      })
+
+    Properties.loader
+      .loadTexture("/assets/noise-normal.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .then((tex) => {
+        this.uniforms.u_tNoiseNormal.value = tex
+      })
+  }
+
+  buildScene() {
+    const material = new ShaderMaterial({
+      uniforms: this.uniforms,
+      vertexShader: videoShaderVert,
+      fragmentShader: videoShaderFrag,
+      transparent: true,
+    })
+
+    this.mesh = new Mesh(new PlaneGeometry(1, 1, 128, 128), material)
+    return this.mesh
+  }
+
+  buildHtml(el: HTMLElement) {
+    this.el = el
+  }
+
+  resize(viewport: Viewport) {
+    if (!this.mesh || !this.el) return
+
+    const rect = Properties.domScrollManager.getDomRange(this.el, true)
+    const f = viewport.factor
+
+    const w = rect.width / f
+    const h = rect.height / f
+    this.uniforms.u_planeAspect.value.set(w, h)
+    this.mesh.scale.set(w, h, 1)
+  }
+
+  update(viewport: Viewport) {
+    if (!this.mesh || !this.el) return
+
+    const rect = Properties.domScrollManager.getDomRange(this.el)
+    const f = viewport.factor
+
+    const x = (rect.left + rect.width * 0.5 - Properties.viewportWidth * 0.5) / f
+    const y = -(rect.top - Properties.lenis.scroll + rect.height * 0.5 - Properties.viewportHeight * 0.5) / f
+    this.mesh.position.set(x, y, 0)
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                  sections                                  */
 /* -------------------------------------------------------------------------- */
@@ -1084,6 +1169,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // components
   // backgroundShader: BackgroundShader
+  heroShader: HeroShader
   work: Work
   archives: Archives
   craft: Craft
@@ -1104,12 +1190,14 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   load(): void {
+    this.heroShader.load()
     this.work.load()
   }
 
   buildScene() {
     // init scene
     // this.scene.add(this.backgroundShader.buildScene())
+    this.scene.add(this.heroShader.buildScene())
     this.scene.add(this.work.buildScene())
 
     // post update
@@ -1118,6 +1206,9 @@ export class HomeRenderer extends DefaultRenderer {
 
   buildHtml(): void {
     super.buildHtml()
+
+    const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
+    if (heroEl) this.heroShader.buildHtml(heroEl)
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
     this.work.buildHtml(this._targetEl)
@@ -1165,6 +1256,7 @@ export class HomeRenderer extends DefaultRenderer {
   resize(width: number, height: number): void {
     super.resize(width, height)
 
+    this.heroShader.resize(this.viewport)
     this.work.resize(this.viewport)
     this.craft.resize()
 
@@ -1175,6 +1267,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(_delta: number): void {
+    this.heroShader.update(this.viewport)
     this.work.update(this.viewport)
   }
 
@@ -1183,6 +1276,7 @@ export class HomeRenderer extends DefaultRenderer {
     super(containerId)
 
     // this.backgroundShader = new BackgroundShader()
+    this.heroShader = new HeroShader()
     this.work = new Work()
     this.archives = new Archives()
     this.craft = new Craft()
