@@ -715,19 +715,31 @@ class About {
 
       this._mm = gsap.matchMedia()
 
-      // mobile / tablet
-      this._mm.add("(max-width: 1023px)", () => {
+      // mobile (< 768px)
+      this._mm.add("(max-width: 767px)", () => {
         return this.createScrubTimeline(section, letterEl, envEls, {
-          letterFrom: 300,
-          letterMid: 250,
-          letterEnd: 200,
-          clipFrom: 300,
-          clipMid: 250,
-          envY: 50,
+          letterFrom: 120,
+          letterMid: 50,
+          letterEnd: -40,
+          clipFrom: 120,
+          clipMid: 50,
+          envY: 80,
         })
       })
 
-      // desktop
+      // tablet (768px – 1023px)
+      this._mm.add("(min-width: 768px) and (max-width: 1023px)", () => {
+        return this.createScrubTimeline(section, letterEl, envEls, {
+          letterFrom: 170,
+          letterMid: 70,
+          letterEnd: -70,
+          clipFrom: 170,
+          clipMid: 70,
+          envY: 140,
+        })
+      })
+
+      // desktop (≥ 1024px)
       this._mm.add("(min-width: 1024px)", () => {
         return this.createScrubTimeline(section, letterEl, envEls, {
           letterFrom: 230,

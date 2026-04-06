@@ -20,7 +20,7 @@ const { class: className } = Astro.props
     </div>
 
     <!-- bottom bg -->
-    <div data-about-bottom-bg class={cn("absolute bottom-0 aspect-[760/419] w-full lg:w-[760px]", "bg-neutral-600")}>
+    <div data-about-bottom-bg class={cn("absolute bottom-0 aspect-[760/419] w-full max-w-[760px]", "bg-neutral-600")}>
     </div>
 
     <!-- letter -->
@@ -29,10 +29,12 @@ const { class: className } = Astro.props
       class={cn(
         "mx-auto",
         "absolute bottom-0 left-1/2 -translate-x-1/2",
-        "h-[600px] w-[95%] max-w-[760px] xl:h-[646px] xl:w-[738px]",
+        "h-[500px] w-[95%] max-w-[760px] lg:h-[560px] lg:max-w-[738px] xl:h-[646px] xl:w-[738px]",
         "bg-accent-600 px-10",
         "flex flex-col items-center gap-[40px] xl:gap-[108px]",
-        "translate-y-[230px] [clip-path:inset(0_0_230px_0)]"
+        "translate-y-[120px] [clip-path:inset(0_0_120px_0)]",
+        "lg:translate-y-[170px] lg:[clip-path:inset(0_0_170px_0)]",
+        "xl:translate-y-[230px] xl:[clip-path:inset(0_0_230px_0)]"
       )}
     >
       <p data-about-subtitle class={cn("mt-[39px]", "text-center", textSubtitle, "whitespace-normal text-neutral-100")}>
