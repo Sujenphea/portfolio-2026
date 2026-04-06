@@ -109,117 +109,107 @@ const footerItems = [
   import gsap from "gsap"
   import { Properties } from "../utils/properties"
 
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  const ERR_CLASS = "border-accent-500"
+
   const form = document.querySelector("#footer form") as HTMLFormElement | null
   if (form) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    // cache elements once
+    const inputs = {
+      name: form.querySelector<HTMLInputElement>("[name='name']")!,
+      email: form.querySelector<HTMLInputElement>("[name='email']")!,
+      enquiry: form.querySelector<HTMLInputElement>("[name='enquiry']")!,
+      message: form.querySelector<HTMLTextAreaElement>("[name='message']")!,
+    }
+    const btn = form.querySelector<HTMLElement>("[data-footer-send]")!
+    const heart = btn.parentElement!.querySelector<HTMLElement>("img")!
+
+    // set heart perspective once
+    gsap.set(heart.parentElement, { perspective: 800 })
+    gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
+
+    const clearErrors = () => {
+      form.querySelectorAll("[data-error]").forEach((el) => el.remove())
+      form.querySelectorAll(`.${ERR_CLASS}`).forEach((el) => el.classList.remove(ERR_CLASS))
+    }
+
+    const showError = (input: HTMLElement, msg: string) => {
+      const wrapper = input.closest("[data-footer-form-item]")
+      if (!wrapper) return
+      wrapper.classList.add(ERR_CLASS)
+      const err = document.createElement("p")
+      err.dataset.error = ""
+      err.className = "text-accent-500 mt-1 text-xs"
+      err.textContent = msg
+      wrapper.appendChild(err)
+    }
+
+    const validate = (): boolean => {
+      clearErrors()
+      const d = new FormData(form)
+      let valid = true
+
+      const check = (key: keyof typeof inputs, msg: string) => {
+        if (!(d.get(key) as string)?.trim()) {
+          showError(inputs[key], msg)
+          valid = false
+        }
+      }
+
+      check("name", "Name is required")
+
+      const email = (d.get("email") as string)?.trim()
+      if (!email) {
+        showError(inputs.email, "Email is required")
+        valid = false
+      } else if (!EMAIL_RE.test(email)) {
+        showError(inputs.email, "Please enter a valid email")
+        valid = false
+      }
+
+      check("enquiry", "Enquiry is required")
+      check("message", "Message is required")
+
+      if (!valid) Properties.lenis.resize()
+      return valid
+    }
+
+    const animateSuccess = () => {
+      const tl = gsap.timeline()
+
+      // button out
+      tl.to(btn, {
+        scale: 0.8, opacity: 0, y: 10,
+        duration: 0.3, ease: "power2.in",
+        onComplete: () => { btn.style.visibility = "hidden" },
+      })
+
+      // heart in (3D pop)
+      tl.to(heart, {
+        scale: 1, opacity: 1, rotateY: 0,
+        duration: 0.5, ease: "back.out(2)",
+      })
+
+      // hold then reset
+      tl.to({}, {
+        duration: 1.5,
+        onComplete: () => {
+          gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
+
+          btn.style.visibility = "visible"
+          gsap.fromTo(btn,
+            { scale: 0.8, opacity: 0, y: -10 },
+            { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
+          )
+
+          form.reset()
+        },
+      })
+    }
 
     form.addEventListener("submit", (e) => {
       e.preventDefault()
-
-      // clear previous errors
-      form.querySelectorAll("[data-error]").forEach((el) => el.remove())
-      form.querySelectorAll(".border-accent-500").forEach((el) => {
-        el.classList.remove("border-accent-500")
-      })
-
-      const data = new FormData(form)
-      const name = (data.get("name") as string)?.trim()
-      const email = (data.get("email") as string)?.trim()
-      const enquiry = (data.get("enquiry") as string)?.trim()
-      const message = (data.get("message") as string)?.trim()
-
-      let valid = true
-
-      const showError = (input: HTMLElement, msg: string) => {
-        const wrapper = input.closest("[data-footer-form-item]")
-        if (!wrapper) return
-        wrapper.classList.add("border-accent-500")
-        const err = document.createElement("p")
-        err.dataset.error = ""
-        err.className = "text-accent-500 mt-1 text-xs"
-        err.textContent = msg
-        wrapper.appendChild(err)
-        valid = false
-
-        Properties.lenis.resize()
-      }
-
-      const nameInput = form.querySelector("[name='name']") as HTMLInputElement
-      const emailInput = form.querySelector("[name='email']") as HTMLInputElement
-      const enquiryInput = form.querySelector("[name='enquiry']") as HTMLInputElement
-      const messageInput = form.querySelector("[name='message']") as HTMLTextAreaElement
-
-      if (!name) showError(nameInput, "Name is required")
-      if (!email) {
-        showError(emailInput, "Email is required")
-      } else if (!emailRegex.test(email)) {
-        showError(emailInput, "Please enter a valid email")
-      }
-      if (!enquiry) showError(enquiryInput, "Enquiry is required")
-      if (!message) showError(messageInput, "Message is required")
-
-      if (!valid) return
-
-      // TODO: send form data to API
-      const btn = form.querySelector("[data-footer-send]") as HTMLElement
-      const heart = btn?.parentElement?.querySelector("img") as HTMLElement | null
-
-      if (!btn || !heart) return
-
-      // hide heart initially
-      gsap.set(heart.parentElement, { perspective: 800 })
-      gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
-
-      const tl = gsap.timeline()
-
-      // 1. send button shrinks out
-      tl.to(btn, {
-        scale: 0.8,
-        opacity: 0,
-        y: 10,
-        duration: 0.3,
-        ease: "power2.in",
-        onComplete: () => {
-          btn.style.visibility = "hidden"
-        },
-      })
-
-      // 2. heart pops in with 3D rotation
-      tl.to(heart, {
-        scale: 1,
-        opacity: 1,
-        rotateY: 0,
-        duration: 0.5,
-        ease: "back.out(2)",
-      })
-
-      // 4. hold, then reset
-      tl.to(
-        {},
-        {
-          duration: 1.5,
-          onComplete: () => {
-            // heart out
-            gsap.to(heart, {
-              scale: 0,
-              opacity: 0,
-              rotateY: 90,
-              duration: 0.3,
-              ease: "power2.in",
-            })
-
-            // button back in
-            btn.style.visibility = "visible"
-            gsap.fromTo(
-              btn,
-              { scale: 0.8, opacity: 0, y: -10 },
-              { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
-            )
-
-            form.reset()
-          },
-        }
-      )
+      if (validate()) animateSuccess()
     })
   }
 </script>
