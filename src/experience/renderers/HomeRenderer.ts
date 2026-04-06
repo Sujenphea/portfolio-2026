@@ -649,16 +649,11 @@ class Craft {
 }
 
 class About {
-  private _scrubTl: gsap.core.Timeline | null = null
-  private _scrubTrigger: ScrollTrigger | null = null
+  private _mm: gsap.MatchMedia | null = null
   private _typeTrigger: ScrollTrigger | null = null
   private _typeTl: gsap.core.Timeline | null = null
   private _subtitleSplit: SplitText | null = null
   private _bodySplit: SplitText | null = null
-
-  private letterBottom: HTMLElement | null = null
-  private letterBottomBg: HTMLElement | null = null
-  private letterTop: HTMLElement | null = null
 
   /* ---------------------------------- utils --------------------------------- */
   private animateTypewriter() {
@@ -668,6 +663,41 @@ class About {
     this._typeTl.to(this._bodySplit!.chars, { opacity: 1, duration: 0.03, stagger: 0.02, ease: "none" }, "+=0.2")
   }
 
+  private createScrubTimeline(
+    section: HTMLElement,
+    letterEl: HTMLElement,
+    envEls: HTMLElement[],
+    values: {
+      letterFrom: number
+      letterMid: number
+      letterEnd: number
+      clipFrom: number
+      clipMid: number
+      envY: number
+    }
+  ) {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top 20%",
+        end: "bottom 100%",
+        scrub: true,
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+      },
+    })
+
+    tl.fromTo(
+      letterEl,
+      { y: values.letterFrom, clipPath: `inset(0 0 ${values.clipFrom}px 0)` },
+      { y: values.letterMid, clipPath: `inset(0 0 ${values.clipMid}px 0)`, duration: 0.7, ease: "power1.out" }
+    )
+    tl.fromTo(envEls, { y: 0 }, { y: values.envY, duration: 0.5, ease: "power1.in" }, 0.2)
+    tl.to(letterEl, { y: values.letterEnd, duration: 0.4, ease: "none" })
+    tl.to(envEls, { y: 0, duration: 0.4, ease: "none" }, "<")
+
+    return tl
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
     const letterEl = section.querySelector<HTMLElement>("[data-about-letter]")
@@ -675,41 +705,39 @@ class About {
     const bodyEl = section.querySelector<HTMLElement>("[data-about-body]")
     if (!subtitleEl || !bodyEl) return
 
-    // scrub: animate letter translate-y and clip-path back to normal
+    // scrub with matchMedia for responsive values
     if (letterEl) {
-      this.letterBottom = section.querySelector("[data-about-top]")
-      this.letterBottomBg = section.querySelector("[data-about-bottom-bg]")
-      this.letterTop = section.querySelector("[data-about-bottom]")
+      const envEls = [
+        section.querySelector<HTMLElement>("[data-about-top]"),
+        section.querySelector<HTMLElement>("[data-about-bottom-bg]"),
+        section.querySelector<HTMLElement>("[data-about-bottom]"),
+      ].filter(Boolean) as HTMLElement[]
 
-      this._scrubTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 20%",
-          end: "bottom 100%",
-          scrub: true,
-          scroller: Properties.lenis?.options?.wrapper || undefined,
-        },
+      this._mm = gsap.matchMedia()
+
+      // mobile / tablet
+      this._mm.add("(max-width: 1023px)", () => {
+        return this.createScrubTimeline(section, letterEl, envEls, {
+          letterFrom: 300,
+          letterMid: 250,
+          letterEnd: 200,
+          clipFrom: 300,
+          clipMid: 250,
+          envY: 50,
+        })
       })
 
-      this._scrubTl.fromTo(
-        letterEl,
-        { y: 230, clipPath: "inset(0 0 230px 0)" },
-        { y: 100, clipPath: "inset(0 0 100px 0)", duration: 0.7, ease: "power1.out" }
-      )
-      this._scrubTl.fromTo(
-        [this.letterBottom, this.letterBottomBg, this.letterTop],
-        { y: 0 },
-        { y: 200, duration: 0.5, ease: "power1.in" },
-        0.2
-      )
-      this._scrubTl.to(letterEl, { y: -100, duration: 0.4, ease: "none" })
-      this._scrubTl.to(
-        [this.letterBottom, this.letterBottomBg, this.letterTop],
-        { y: 0, duration: 0.4, ease: "none" },
-        "<"
-      )
-
-      this._scrubTrigger = this._scrubTl.scrollTrigger as ScrollTrigger
+      // desktop
+      this._mm.add("(min-width: 1024px)", () => {
+        return this.createScrubTimeline(section, letterEl, envEls, {
+          letterFrom: 230,
+          letterMid: 100,
+          letterEnd: -100,
+          clipFrom: 230,
+          clipMid: 100,
+          envY: 200,
+        })
+      })
     }
 
     // typewriter: split chars, reveal on scroll
@@ -728,8 +756,7 @@ class About {
   }
 
   destroy() {
-    this._scrubTl?.kill()
-    this._scrubTrigger?.kill()
+    this._mm?.revert()
     this._typeTl?.kill()
     this._typeTrigger?.kill()
     this._subtitleSplit?.revert()
@@ -1008,11 +1035,7 @@ class Footer {
 
     // form items
     if (formItems.length) {
-      this._tl.to(
-        Array.from(formItems),
-        { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 },
-        t + 0.8
-      )
+      this._tl.to(Array.from(formItems), { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 }, t + 0.8)
     }
 
     // send button
@@ -1022,20 +1045,12 @@ class Footer {
 
     // social links
     if (linkEls.length) {
-      this._tl.to(
-        Array.from(linkEls),
-        { opacity: 1, duration: 0.8, ease: "power1.out", stagger: 0.06 },
-        t + 1.0
-      )
+      this._tl.to(Array.from(linkEls), { opacity: 1, duration: 0.8, ease: "power1.out", stagger: 0.06 }, t + 1.0)
     }
 
     // bottom bars (mobile)
     if (bottomEls.length) {
-      this._tl.to(
-        Array.from(bottomEls),
-        { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 },
-        t + 1.0
-      )
+      this._tl.to(Array.from(bottomEls), { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 }, t + 1.0)
     }
 
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
