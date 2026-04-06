@@ -98,8 +98,8 @@ const NOTES = [
     >
     </div>
 
-    <!-- sticky -->
-    <div class="absolute inset-0">
+    <!-- notes -->
+    <div class={cn("absolute inset-0 left-1/2 mx-auto w-[1536px] -translate-x-1/2 overflow-hidden")}>
       {
         NOTES.map((note) => (
           <div
@@ -122,7 +122,6 @@ const NOTES = [
           </div>
         ))
       }
-      <div></div>
     </div>
   </div>
 

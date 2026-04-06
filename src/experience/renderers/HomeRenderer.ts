@@ -383,25 +383,25 @@ class Work {
 
     gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
     this.nameSplits = this.names.map((el, i) => {
-      const split = new SplitText(el, { type: "words", mask: "words" })
+      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
       if (i !== 0) gsap.set(split.words, { y: "100%" })
 
       return split
     })
     this.roleSplits = this.roles.map((el, i) => {
-      const split = new SplitText(el, { type: "chars" })
+      const split = new SplitText(el, { type: "chars", autoSplit: true })
       if (i !== 0) gsap.set(split.chars, { y: "100%" })
 
       return split
     })
     this.categorySplits = this.categories.map((el, i) => {
-      const split = new SplitText(el, { type: "chars" })
+      const split = new SplitText(el, { type: "chars", autoSplit: true })
       if (i !== 0) gsap.set(split.chars, { y: "100%" })
 
       return split
     })
     this.yearSplits = this.years.map((el, i) => {
-      const split = new SplitText(el, { type: "chars" })
+      const split = new SplitText(el, { type: "chars", autoSplit: true })
       if (i !== 0) gsap.set(split.chars, { y: "100%" })
 
       return split
@@ -495,7 +495,7 @@ class Archives {
     if (!titleEl) return
 
     // split title by lines
-    this._titleSplit = new SplitText(titleEl, { type: "lines" })
+    this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
 
     // set initial state
     gsap.set(this._titleSplit.lines, { yPercent: 110, opacity: 0 })
@@ -741,8 +741,8 @@ class About {
     }
 
     // typewriter: split chars, reveal on scroll
-    this._subtitleSplit = new SplitText(subtitleEl, { type: "chars" })
-    this._bodySplit = new SplitText(bodyEl, { type: "chars" })
+    this._subtitleSplit = new SplitText(subtitleEl, { type: "chars", autoSplit: true })
+    this._bodySplit = new SplitText(bodyEl, { type: "chars", autoSplit: true })
 
     gsap.set([...this._subtitleSplit.chars, ...this._bodySplit.chars], { opacity: 0 })
 
@@ -830,7 +830,7 @@ class TechStack {
     // title: split by lines, animate in
     const titleEl = section.querySelector<HTMLElement>("[data-tech-title]")
     if (titleEl) {
-      this._titleSplit = new SplitText(titleEl, { type: "lines" })
+      this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
       gsap.set(this._titleSplit.lines, { yPercent: 110, opacity: 0 })
 
       gsap.to(this._titleSplit.lines, {
@@ -911,13 +911,13 @@ class Blog {
 
     // title: split by lines, animate in
     if (titleEl) {
-      this._titleSplit = new SplitText(titleEl, { type: "lines" })
+      this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
       gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
     }
 
     // description: split by lines, animate in
     if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines" })
+      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
       gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
     }
 
@@ -984,10 +984,10 @@ class Footer {
 
     // split heading + desc by lines
     if (headingEl) {
-      this._headingSplit = new SplitText(headingEl, { type: "lines" })
+      this._headingSplit = new SplitText(headingEl, { type: "lines", autoSplit: true })
     }
     if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines" })
+      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
     }
 
     // set initial states — smaller offsets for subtlety
@@ -1155,6 +1155,10 @@ export class HomeRenderer extends DefaultRenderer {
 
     this.work.resize(this.viewport)
     this.craft.resize()
+
+    // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
+    Properties.lenis?.resize()
+    ScrollTrigger.refresh()
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
