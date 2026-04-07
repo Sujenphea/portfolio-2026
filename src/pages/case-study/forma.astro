@@ -1,6 +1,13 @@
 ---
 import BaseLayout from "../../layouts/baseLayout.astro"
-import { sectionCSS, sectionInnerCSS, textDesc, textDisplayMd, textHeadingLg, textSubheadingLg } from "../../utils/textStyles"
+import {
+  sectionCSS,
+  sectionInnerCSS,
+  textDesc,
+  textDisplayMd,
+  textHeadingLg,
+  textSubheadingLg,
+} from "../../utils/textStyles"
 import { cn } from "../../utils/utils"
 
 const PERF = [
@@ -41,7 +48,7 @@ const PERF = [
     </section>
 
     <!-- meta -->
-    <section class={cn(sectionCSS)}>
+    <section class={cn(sectionCSS, "mt-10")}>
       <div class={cn(sectionInnerCSS, "flex justify-between")}>
         <!-- left: meta -->
         <div class={cn("grid grid-cols-[auto_1fr] gap-x-10 gap-y-4 lg:gap-x-20", textDesc)}>
@@ -71,15 +78,15 @@ const PERF = [
 
     <!-- brief -->
     <section class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-3")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-10")}>
         <!-- left: heading -->
-        <p class={cn(textHeadingLg)}>The User</p>
+        <h2 class={cn(textHeadingLg)}>The User</h2>
 
         <!-- right: description -->
         <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-          Architecture clients browsing studio websites are comparing 3-5 firms. They want to see past work quickly,
-          get a feel for the studio, and reach out if it clicks. They are scanning, not reading. The site needed to
-          reward scanning while encouraging slower exploration for those who stay.
+          Architecture clients browsing studio websites are comparing 3-5 firms. They want to see past work quickly, get
+          a feel for the studio, and reach out if it clicks. They are scanning, not reading. The site needed to reward
+          scanning while encouraging slower exploration for those who stay.
         </p>
       </div>
     </section>
@@ -88,36 +95,45 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>Visual System</p>
+        <h2 class={cn(textHeadingLg)}>Visual System</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-3 gap-y-20")}>
-          <div class="flex flex-col gap-5">
+        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-20")}>
+          <div class="flex flex-col gap-10">
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              <strong>Typography.</strong> Two variable fonts, one role each. CabinetGrotesk for headings with tight
-              letter-spacing, architectural in feel. GeneralSans for body, generous line-height, readable at small
-              sizes. One font per role meant zero visual-direction debates mid-build.
-            </p>
+            <div>
+              <h3 class={textSubheadingLg}>Typography</h3>
+              <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
+                Two variable fonts, one role each. CabinetGrotesk for headings with tight letter-spacing, architectural
+                in feel. GeneralSans for body, generous line-height, readable at small sizes. One font per role meant
+                zero visual-direction debates mid-build.
+              </p>
+            </div>
           </div>
-          <div class="flex flex-col gap-5">
+          <div class="flex flex-col gap-10">
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              <strong>Colour.</strong> Warm earth tones on a cream base. Browns and tans that reflect materiality:
-              concrete, timber, stone, without being literal. Near black for content text. One colour family kept
-              every page cohesive without effort.
-            </p>
+            <div>
+              <h3 class={textSubheadingLg}>Colour</h3>
+              <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
+                Warm earth tones on a cream base. Browns and tans that reflect materiality: concrete, timber, stone,
+                without being literal. Near black for content text. One colour family kept every page cohesive without
+                effort.
+              </p>
+            </div>
           </div>
-          <div class={cn("col-span-2", "grid grid-cols-2 items-center gap-x-3")}>
+          <div class={cn("col-span-2", "grid grid-cols-2 items-center gap-x-10")}>
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              <strong>Spacing.</strong> Three increments: tight within sections, generous between them, and wide
-              desktop margins. The oversized first-line indent in the intro creates a deliberate pause before body text
-              begins, borrowed from editorial print layout.
-            </p>
+            <div>
+              <h3 class={textSubheadingLg}>Spacing</h3>
+              <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
+                Three increments: tight within sections, generous between them, and wide desktop margins. The oversized
+                first-line indent in the intro creates a deliberate pause before body text begins, borrowed from
+                editorial print layout.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -127,36 +143,36 @@ const PERF = [
     <section class="mt-40">
       <!-- heading -->
       <div class={sectionCSS}>
-        <p class={cn(sectionInnerCSS, textHeadingLg)}>Scroll-driven Services Accordion</p>
+        <h2 class={cn(sectionInnerCSS, textHeadingLg)}>Scroll-driven Services Accordion</h2>
       </div>
 
-      <!-- image -->
-      <div class={cn("mt-10", "h-[80vh] w-full bg-neutral-300")}></div>
-
+      <!-- image + content side by side -->
       <div class={cn(sectionCSS, "mt-20")}>
-        <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-3")}>
-          <div class="space-y-6">
-            <p class={textSubheadingLg}>
-              Why
-            </p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force a
-              mode switch: stop scrolling, find the tab bar, click. The scroll approach keeps the user in flow. Each
-              item reveals a description and image as it opens, giving the content pacing rather than dumping
-              everything at once.
-            </p>
-          </div>
+        <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-x-10 gap-y-20")}>
+          <!-- left: image -->
+          <div class="h-[600px] w-full bg-neutral-300"></div>
 
-          <div class="space-y-6">
-            <p class={textSubheadingLg}>
-              How
-            </p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              React wants to re-render the component every time scroll position changes. At 60 frames per second, that
-              means 60 re-renders per second and visible jank. Instead, each accordion item exposes play and pause
-              controls that the scroll handler calls directly, bypassing React entirely. Zero re-renders during the
-              entire interaction.
-            </p>
+          <!-- right: why + how -->
+          <div class="space-y-20">
+            <div class="space-y-6">
+              <h3 class={textSubheadingLg}>Why</h3>
+              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force
+                a mode switch: stop scrolling, find the tab bar, click. The scroll approach keeps the user in flow. Each
+                item reveals a description and image as it opens, giving the content pacing rather than dumping
+                everything at once.
+              </p>
+            </div>
+
+            <div class="space-y-6">
+              <h3 class={textSubheadingLg}>How</h3>
+              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                React wants to re-render the component every time scroll position changes. At 60 frames per second, that
+                means 60 re-renders per second and visible jank. Instead, each accordion item exposes play and pause
+                controls that the scroll handler calls directly, bypassing React entirely. Zero re-renders during the
+                entire interaction.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -166,33 +182,29 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>Parallax as Spatial Design</p>
+        <h2 class={cn(textHeadingLg)}>Parallax as Spatial Design</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-3 gap-y-20")}>
+        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-20")}>
           <!-- left: content -->
           <div class="space-y-20">
             <div class="space-y-6">
-              <p class={textSubheadingLg}>
-                Why
-              </p>
+              <h3 class={textSubheadingLg}>Why</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Static image grids flatten a portfolio into a catalogue. The works section layers images at different
                 scroll speeds. Large images hold still while smaller ones drift past. This creates depth that rewards
-                slow, deliberate scrolling. The effect mirrors walking through a building: things at different
-                distances move at different rates.
+                slow, deliberate scrolling. The effect mirrors walking through a building: things at different distances
+                move at different rates.
               </p>
             </div>
 
             <div class="space-y-6">
-              <p class={textSubheadingLg}>
-                How
-              </p>
+              <h3 class={textSubheadingLg}>How</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Each image has three transform layers: fade for entrance and exit, scroll parallax for depth, and
-                mouse parallax for cursor tracking. Nine images times three layers means 27 concurrent transform
-                calculations per frame. An animation loop handles all of this outside React, and an
-                IntersectionObserver pauses it entirely when the section leaves the viewport.
+                Each image has three transform layers: fade for entrance and exit, scroll parallax for depth, and mouse
+                parallax for cursor tracking. Nine images times three layers means 27 concurrent transform calculations
+                per frame. An animation loop handles all of this outside React, and an IntersectionObserver pauses it
+                entirely when the section leaves the viewport.
               </p>
             </div>
           </div>
@@ -207,29 +219,22 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>The Preloader Transition</p>
+        <h2 class={cn(textHeadingLg)}>The Preloader Transition</h2>
 
         <!-- image -->
-        <div class={cn("mt-10", "mx-auto h-[500px] w-full max-w-[800px] bg-neutral-300")}></div>
+        <div class={cn("mt-20", "mx-auto h-[500px] w-full max-w-[800px] bg-neutral-300")}></div>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-3")}>
-          <div class="space-y-6">
-            <p class={textSubheadingLg}>Why</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              The loading screen is the first moment of the brand. The logo fills in character by character, then
-              slides into its final navbar position in one continuous motion. No cut between loading and loaded.
-            </p>
-          </div>
-
-          <div class="space-y-6">
-            <p class={textSubheadingLg}>How</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              The preloader logo and navbar logo are two separate elements in different parts of the DOM. A FLIP
-              animation bridges them: measure where it is, measure where it needs to go, apply a compensating
-              transform, animate to zero. It looks like one element moving through space.
-            </p>
-          </div>
+        <div class={cn("mt-20", "mx-auto max-w-[720px]", "space-y-10")}>
+          <p class={cn(textDesc, "text-neutral-800")}>
+            The loading screen is the first moment of the brand. The logo fills in character by character, then slides
+            into its final navbar position in one continuous motion. No cut between loading and loaded.
+          </p>
+          <p class={cn(textDesc, "text-neutral-800")}>
+            The preloader logo and navbar logo are two separate elements in different parts of the DOM. A FLIP animation
+            bridges them: measure where it is, measure where it needs to go, apply a compensating transform, animate to
+            zero. It looks like one element moving through space.
+          </p>
         </div>
       </div>
     </section>
@@ -238,15 +243,18 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>Mobile is a different interaction model</p>
+        <h2 class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-3 gap-y-20")}>
-          <!-- left: content -->
-          <div class="space-y-20">
+        <div class={cn("mt-20", "grid grid-cols-3 gap-x-10 gap-y-20")}>
+          <!-- left: image (spans 2 cols) -->
+          <div class="col-span-2 h-[600px] w-full bg-neutral-300"></div>
+
+          <!-- right: content (1 col) -->
+          <div class="flex flex-col justify-end space-y-20">
             <div class="space-y-6">
-              <p class={textSubheadingLg}>Why</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              <h3 class={textSubheadingLg}>Why</h3>
+              <p class={cn(textDesc, "text-neutral-800")}>
                 Desktop rewards cursor exploration: mouse parallax, hover states, scroll-driven accordions. These
                 patterns do not translate to touch. Instead of degrading the desktop experience, I designed separate
                 interaction models for mobile: tap-to-expand accordions, scroll-only parallax, and a full-screen
@@ -255,17 +263,14 @@ const PERF = [
             </div>
 
             <div class="space-y-6">
-              <p class={textSubheadingLg}>How</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              <h3 class={textSubheadingLg}>How</h3>
+              <p class={cn(textDesc, "text-neutral-800")}>
                 A breakpoint hook switches between completely different component implementations, not CSS visibility
                 toggles. Hidden components with active animation loops still consume memory and CPU. Separate
                 implementations mean each device only runs the code it needs.
               </p>
             </div>
           </div>
-
-          <!-- right: image -->
-          <div class="h-[600px] w-full bg-neutral-300"></div>
         </div>
       </div>
     </section>
@@ -274,18 +279,20 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>Performance</p>
+        <h2 class={cn(textHeadingLg)}>Performance</h2>
 
         <!-- grid -->
         <div class={cn("mt-20")}>
-          <p class={cn(textDesc)}>Parallax layers. Scroll-triggered reveals. Text splitting. A 3D testimonial carousel.</p>
-
           <!-- content -->
-          <div class={cn("mt-4", "grid grid-cols-4 gap-3")}>
-            <div class={cn("aspect-square", "bg-neutral-200")}></div>
-            <div class={cn("aspect-square", "bg-neutral-200")}></div>
-            <div class={cn("aspect-square", "bg-neutral-200")}></div>
-            <div class={cn("aspect-square", "bg-neutral-200")}></div>
+          <div class={cn("mt-10", "grid grid-cols-4 gap-3")}>
+            <div class={cn("aspect-square", "flex items-center justify-center", "bg-neutral-200")}>Parallax layers</div>
+            <div class={cn("aspect-square", "flex items-center justify-center", "bg-neutral-200")}>
+              Scroll-triggered reveals
+            </div>
+            <div class={cn("aspect-square", "flex items-center justify-center", "bg-neutral-200")}>Text splitting</div>
+            <div class={cn("aspect-square", "flex items-center justify-center", "bg-neutral-200")}>
+              A 3D testimonial carousel
+            </div>
           </div>
         </div>
 
@@ -298,13 +305,9 @@ const PERF = [
         <div class={cn("mt-20 lg:mt-40", "grid grid-cols-2 gap-x-10 gap-y-20")}>
           {
             PERF.map((item) => (
-              <div class="flex flex-col items-center">
-                <div>
-                  <p class={textSubheadingLg}>
-                    {item.title}
-                  </p>
-                  <p class={cn("mt-4 ml-10 lg:ml-20", textDesc, "max-w-[25em] text-neutral-800")}>{item.desc}</p>
-                </div>
+              <div>
+                <h3 class={textSubheadingLg}>{item.title}</h3>
+                <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>{item.desc}</p>
               </div>
             ))
           }
@@ -319,25 +322,34 @@ const PERF = [
         <p class={cn(textHeadingLg)}>What I learned</p>
 
         <!-- content -->
-        <div class={cn("mt-20", "p-10 lg:p-20 xl:p-40", "grid grid-cols-2 gap-x-10 gap-y-14 lg:gap-x-20", "bg-neutral-200")}>
+        <div
+          class={cn(
+            "mt-20",
+            "p-10 lg:p-20 xl:p-40",
+            "grid grid-cols-2 gap-x-10 gap-y-14 lg:gap-x-20",
+            "bg-neutral-200"
+          )}
+        >
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            The font constraint, colour system, and spacing grid created more quality than any single section. When
-            the system is strong, individual decisions become easier.
+            The font constraint, colour system, and spacing grid created more quality than any single section. When the
+            system is strong, individual decisions become easier.
           </p>
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
             Every animation I built works. Not every animation I built was necessary.
           </p>
-          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Mobile is a design problem, not a scaling problem.</p>
+          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+            Mobile is a design problem, not a scaling problem.
+          </p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
             Separate interaction models for touch and cursor was more work, but the result is better than forcing one
             component to do both.
           </p>
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            A few missing alt tags and one library default dropped the Lighthouse accessibility score by 14 points.
-            The fix took an hour. Audit early, audit often.
+            A few missing alt tags and one library default dropped the Lighthouse accessibility score by 14 points. The
+            fix took an hour. Audit early, audit often.
           </p>
         </div>
       </div>
