@@ -13,21 +13,21 @@ import { cn } from "../../utils/utils"
 const PERF = [
   {
     title: "Animations only run when visible.",
-    desc: "Off-screen sections pause entirely. Every section's animation loop is gated by an IntersectionObserver so the animation loop stops when you scroll away.",
+    desc: "Off-screen sections pause entirely via IntersectionObserver.",
   },
 
   {
     title: "Zero layout thrashing.",
-    desc: "All animations use transform and opacity only, no layout properties, so the browser never repaints the main thread.",
+    desc: "Transform and opacity only. No layout properties, no main-thread repaints.",
   },
   {
     title: "Zero React re-renders during scroll.",
-    desc: "Animation state lives entirely outside React. Scrolling never triggers a re-render.",
+    desc: "Animation state lives outside React. Scrolling never triggers a re-render.",
   },
 
   {
     title: "The trade-off.",
-    desc: "I used native img tags instead of the Next.js Image component for parallax elements because the framework wrapper breaks direct transform control. This means no automatic format conversion or responsive image sizes. For a real client, this would need a custom image pipeline.",
+    desc: "Native img tags instead of Next/Image for parallax. The framework wrapper breaks direct transform control. No responsive images without a custom pipeline.",
   },
 ]
 ---
@@ -84,9 +84,8 @@ const PERF = [
 
         <!-- right: description -->
         <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-          Architecture clients browsing studio websites are comparing 3-5 firms. They want to see past work quickly, get
-          a feel for the studio, and reach out if it clicks. They are scanning, not reading. The site needed to reward
-          scanning while encouraging slower exploration for those who stay.
+          Architecture clients compare 3-5 firms. They scan, not read. The site needed to reward scanning while
+          encouraging slower exploration for those who stay.
         </p>
       </div>
     </section>
@@ -105,9 +104,8 @@ const PERF = [
             <div>
               <h3 class={textSubheadingLg}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Two variable fonts, one role each. CabinetGrotesk for headings with tight letter-spacing, architectural
-                in feel. GeneralSans for body, generous line-height, readable at small sizes. One font per role meant
-                zero visual-direction debates mid-build.
+                Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
+                meant zero visual-direction debates mid-build.
               </p>
             </div>
           </div>
@@ -117,9 +115,8 @@ const PERF = [
             <div>
               <h3 class={textSubheadingLg}>Colour</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Warm earth tones on a cream base. Browns and tans that reflect materiality: concrete, timber, stone,
-                without being literal. Near black for content text. One colour family kept every page cohesive without
-                effort.
+                Warm earth tones on a cream base. Browns and tans that reflect materiality without being literal. One
+                colour family kept every page cohesive without effort.
               </p>
             </div>
           </div>
@@ -129,9 +126,8 @@ const PERF = [
             <div>
               <h3 class={textSubheadingLg}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Three increments: tight within sections, generous between them, and wide desktop margins. The oversized
-                first-line indent in the intro creates a deliberate pause before body text begins, borrowed from
-                editorial print layout.
+                Three increments: tight within sections, generous between them, wide desktop margins. The oversized
+                first-line indent borrows from editorial print layout.
               </p>
             </div>
           </div>
@@ -158,19 +154,16 @@ const PERF = [
               <h3 class={textSubheadingLg}>Why</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force
-                a mode switch: stop scrolling, find the tab bar, click. The scroll approach keeps the user in flow. Each
-                item reveals a description and image as it opens, giving the content pacing rather than dumping
-                everything at once.
+                a mode switch. The scroll approach keeps the user in flow.
               </p>
             </div>
 
             <div class="space-y-6">
               <h3 class={textSubheadingLg}>How</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                React wants to re-render the component every time scroll position changes. At 60 frames per second, that
-                means 60 re-renders per second and visible jank. Instead, each accordion item exposes play and pause
-                controls that the scroll handler calls directly, bypassing React entirely. Zero re-renders during the
-                entire interaction.
+                React wants to re-render every time scroll position changes: 60 re-renders per second. Instead, each
+                accordion item exposes play/pause controls that bypass React entirely. Zero re-renders during the entire
+                interaction.
               </p>
             </div>
           </div>
@@ -191,20 +184,16 @@ const PERF = [
             <div class="space-y-6">
               <h3 class={textSubheadingLg}>Why</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Static image grids flatten a portfolio into a catalogue. The works section layers images at different
-                scroll speeds. Large images hold still while smaller ones drift past. This creates depth that rewards
-                slow, deliberate scrolling. The effect mirrors walking through a building: things at different distances
-                move at different rates.
+                Static image grids flatten a portfolio into a catalogue. Layering images at different scroll speeds
+                creates depth, like walking through a building: things at different distances move at different rates.
               </p>
             </div>
 
             <div class="space-y-6">
               <h3 class={textSubheadingLg}>How</h3>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Each image has three transform layers: fade for entrance and exit, scroll parallax for depth, and mouse
-                parallax for cursor tracking. Nine images times three layers means 27 concurrent transform calculations
-                per frame. An animation loop handles all of this outside React, and an IntersectionObserver pauses it
-                entirely when the section leaves the viewport.
+                Each image has three transform layers: fade, scroll parallax, and mouse parallax. Nine images times
+                three layers means 27 concurrent calculations per frame, all handled outside React.
               </p>
             </div>
           </div>
@@ -219,21 +208,20 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>The Preloader Transition</h2>
+        <h2 class={cn("mx-auto", textHeadingLg, "text-center")}>The Preloader Transition</h2>
 
         <!-- image -->
         <div class={cn("mt-20", "mx-auto h-[500px] w-full max-w-[800px] bg-neutral-300")}></div>
 
         <!-- content -->
         <div class={cn("mt-20", "mx-auto max-w-[720px]", "space-y-10")}>
-          <p class={cn(textDesc, "text-neutral-800")}>
-            The loading screen is the first moment of the brand. The logo fills in character by character, then slides
-            into its final navbar position in one continuous motion. No cut between loading and loaded.
+          <p class={cn(textDesc, "text-center text-neutral-800")}>
+            The logo fills in character by character, then slides into its final navbar position in one continuous
+            motion. No cut between loading and loaded.
           </p>
-          <p class={cn(textDesc, "text-neutral-800")}>
-            The preloader logo and navbar logo are two separate elements in different parts of the DOM. A FLIP animation
-            bridges them: measure where it is, measure where it needs to go, apply a compensating transform, animate to
-            zero. It looks like one element moving through space.
+          <p class={cn(textDesc, "text-center text-neutral-800")}>
+            Two separate DOM elements bridged by a FLIP animation: measure where it is, measure where it needs to go,
+            animate the difference. Looks like one element moving through space.
           </p>
         </div>
       </div>
@@ -255,19 +243,16 @@ const PERF = [
             <div class="space-y-6">
               <h3 class={textSubheadingLg}>Why</h3>
               <p class={cn(textDesc, "text-neutral-800")}>
-                Desktop rewards cursor exploration: mouse parallax, hover states, scroll-driven accordions. These
-                patterns do not translate to touch. Instead of degrading the desktop experience, I designed separate
-                interaction models for mobile: tap-to-expand accordions, scroll-only parallax, and a full-screen
-                navigation overlay.
+                Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
+                touch. Rather than degrade, I built separate mobile interaction models entirely.
               </p>
             </div>
 
             <div class="space-y-6">
               <h3 class={textSubheadingLg}>How</h3>
               <p class={cn(textDesc, "text-neutral-800")}>
-                A breakpoint hook switches between completely different component implementations, not CSS visibility
-                toggles. Hidden components with active animation loops still consume memory and CPU. Separate
-                implementations mean each device only runs the code it needs.
+                A breakpoint hook swaps entire component implementations, not CSS visibility toggles. Each device only
+                runs the code it needs.
               </p>
             </div>
           </div>
@@ -332,8 +317,7 @@ const PERF = [
         >
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            The font constraint, colour system, and spacing grid created more quality than any single section. When the
-            system is strong, individual decisions become easier.
+            When the system is strong, individual decisions become easier.
           </p>
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
@@ -343,13 +327,12 @@ const PERF = [
             Mobile is a design problem, not a scaling problem.
           </p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            Separate interaction models for touch and cursor was more work, but the result is better than forcing one
-            component to do both.
+            Separate interaction models for touch and cursor was more work, but better than forcing one component to do
+            both.
           </p>
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            A few missing alt tags and one library default dropped the Lighthouse accessibility score by 14 points. The
-            fix took an hour. Audit early, audit often.
+            A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
           </p>
         </div>
       </div>
