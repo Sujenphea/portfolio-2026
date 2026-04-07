@@ -70,8 +70,8 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          A portfolio site for a fictional architecture studio. 58 projects. Scroll-driven animations. Built to feel as
-          considered as the buildings it showcases.
+          A portfolio site for an architecture studio. 58 projects. Scroll-driven animations. Built to feel as considered
+          as the buildings it showcases.
         </p>
       </div>
     </section>
@@ -220,8 +220,8 @@ const PERF = [
             motion. No cut between loading and loaded.
           </p>
           <p class={cn(textDesc, "text-center text-neutral-800")}>
-            Two separate DOM elements bridged by a FLIP animation: measure where it is, measure where it needs to go,
-            animate the difference. Looks like one element moving through space.
+            The preloader logo and navbar logo are two separate elements bridged by a FLIP animation: measure where it
+            is, measure where it needs to go, animate the difference. Looks like one element moving through space.
           </p>
         </div>
       </div>
@@ -297,6 +297,36 @@ const PERF = [
             ))
           }
         </div>
+      </div>
+    </section>
+
+    <!-- results -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 class={cn(textHeadingLg)}>Results</h2>
+
+        <!-- scores -->
+        <div class={cn("mt-20", "grid grid-cols-4 gap-10")}>
+          <div>
+            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
+          </div>
+          <div>
+            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
+          </div>
+          <div>
+            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
+          </div>
+          <div>
+            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
+          </div>
+        </div>
+
+        <p class={cn("mt-10", textDesc, "text-neutral-600")}>Desktop Lighthouse scores.</p>
       </div>
     </section>
 
