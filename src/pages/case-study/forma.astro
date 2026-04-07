@@ -37,19 +37,29 @@ const PERF = [
   <div class={cn("page", "lg:pb-40")}>
     <!-- hero -->
     <section class={cn(sectionCSS, "mt-20")}>
-      <div class={cn(sectionInnerCSS, "relative h-screen", "flex flex-col")}>
+      <div class={cn(sectionInnerCSS, "relative h-[80vh]", "flex flex-col")}>
         <!-- image -->
-        <div class={cn("h-[80vh] w-full", "bg-neutral-300")}></div>
+        <div class={cn("relative h-[80vh] w-full overflow-hidden", "z-[1]")}>
+          <img src="/assets/forma/bg.png" class="h-full w-full object-cover" />
 
-        <!-- content -->
-        <div class={cn("absolute bottom-10 left-1/2 -translate-x-1/2")}>
-          <h1 class={"font-heading text-[80px] md:text-[120px] lg:text-[160px] xl:text-[200px]"}>Forma</h1>
+          <!-- content: positioned at the bottom edge so text is half-cut -->
+          <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+            <h1 class={"font-heading text-[80px] text-neutral-300 md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+              Forma
+            </h1>
+          </div>
+        </div>
+
+        <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+          <h1 class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+            Forma
+          </h1>
         </div>
       </div>
     </section>
 
     <!-- meta -->
-    <section class={cn(sectionCSS)}>
+    <section class={cn("mt-[20vh]", sectionCSS)}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <div>
           <p class={cn(textSubtitle)}>Role</p>
@@ -105,18 +115,22 @@ const PERF = [
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <div class="flex flex-col gap-6 lg:gap-10">
-            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+            <div class={cn("aspect-[16/9] w-full bg-neutral-200", "flex items-center justify-center")}>
+              <img src="/assets/forma/spacing.png" class={"object-center object-fit"} />
+            </div>
 
             <div class="pr-6">
-              <h3 class={textSubtitle}>Typography</h3>
+              <h3 class={textSubtitle}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
-                meant zero visual-direction debates mid-build.
+                Three increments: tight within sections, generous between them, wide desktop margins. The oversized
+                first-line indent borrows from editorial print layout.
               </p>
             </div>
           </div>
           <div class="flex flex-col gap-6 lg:gap-10">
-            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+            <div class={cn("aspect-[16/9] w-full bg-neutral-200", "flex items-center justify-center")}>
+              <img src="/assets/forma/color.png" />
+            </div>
 
             <div class="pr-6">
               <h3 class={textSubtitle}>Colour</h3>
@@ -132,13 +146,15 @@ const PERF = [
               "grid grid-cols-1 items-center gap-x-4 gap-y-6 lg:grid-cols-2 lg:gap-y-10 xl:gap-x-10"
             )}
           >
-            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+            <div class={cn("w-full bg-neutral-200", "p-10", "flex items-center justify-center")}>
+              <img src="/assets/forma/typography.png" class={"object-center object-fit"} />
+            </div>
 
             <div class="pr-6">
-              <h3 class={textSubtitle}>Spacing</h3>
+              <h3 class={textSubtitle}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Three increments: tight within sections, generous between them, wide desktop margins. The oversized
-                first-line indent borrows from editorial print layout.
+                Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
+                meant zero visual-direction debates mid-build.
               </p>
             </div>
           </div>
@@ -155,7 +171,9 @@ const PERF = [
         <!-- image + content side by side -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: image -->
-          <div class="h-[300px] w-full bg-neutral-300 lg:h-[600px]"></div>
+          <div class="w-full bg-neutral-100">
+            <img src="/assets/forma/accordion.png" class="h-full w-full object-contain" />
+          </div>
 
           <!-- right: why + how -->
           <div class="space-y-20">
@@ -208,7 +226,9 @@ const PERF = [
           </div>
 
           <!-- right: image -->
-          <div class={cn("order-1 lg:order-2", "h-[300px] w-full bg-neutral-300 lg:h-[600px]")}></div>
+          <div class={cn("order-1 lg:order-2", "w-full bg-neutral-300")}>
+            <img src="/assets/forma/parallax.png" class="h-full w-full object-contain" />
+          </div>
         </div>
       </div>
     </section>
@@ -243,7 +263,16 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
 
         <!-- image -->
-        <div class={cn("mt-10 lg:mt-20", "h-[300px] w-full bg-neutral-300 lg:h-[600px]")}></div>
+        <div
+          class={cn(
+            "mt-10 lg:mt-20",
+            "p-4",
+            "h-[300px] w-full bg-neutral-300 lg:h-[600px]",
+            "flex items-center justify-center"
+          )}
+        >
+          <img src="/assets/forma/mobile.png" class={" object-contain max-h-full"} />
+        </div>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
