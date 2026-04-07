@@ -1,0 +1,86 @@
+---
+import { textHeadingLg, textDesc, sectionCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section id="craft" class={cn(sectionCSS, className)}>
+  <!-- slides container: fixed, perspective for 3D fly-through -->
+  <div
+    data-craft-slides
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 h-dvh w-full"
+    style="perspective: 100dvh;"
+  >
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:7; left:5vmax; top:10vmax; width:25vmax; aspect-ratio:4/5;"
+    >
+      <div class="h-full w-full bg-[#e8e4df]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:6; right:-10vmax; top:15vmax; width:35vmax; aspect-ratio:3/4;"
+    >
+      <div class="h-full w-full bg-[#ddd8d2]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:5; left:-10vmax; top:20vmax; width:35vmax; aspect-ratio:1/1;"
+    >
+      <div class="h-full w-full bg-[#e2ddd7]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:4; left:2vmax; bottom:-5vmax; width:28vmax; aspect-ratio:3/4;"
+    >
+      <div class="h-full w-full bg-[#d8d3cd]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:3; right:-5vmax; top:5vmax; width:38vmax; aspect-ratio:16/11;"
+    >
+      <div class="h-full w-full bg-[#e5e0da]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:2; left:-8vmax; bottom:-8vmax; width:36vmax; aspect-ratio:3/4;"
+    >
+      <div class="h-full w-full bg-[#dbd6d0]"></div>
+    </div>
+    <div
+      data-craft-slide
+      class="absolute overflow-hidden rounded-lg"
+      style="opacity:0; z-index:1; right:-3vmax; top:12vmax; width:22vmax; aspect-ratio:2/3;"
+    >
+      <div class="h-full w-full bg-[#e0dbd5]"></div>
+    </div>
+  </div>
+
+  <!-- content: centered text, fades in/out during scroll -->
+  <div
+    data-craft-content
+    class="pointer-events-none fixed top-0 left-0 flex h-dvh w-full items-center justify-center text-center opacity-0"
+  >
+    <div class="flex flex-col items-center gap-6">
+      <div class={textHeadingLg}>Craft</div>
+
+      <p class={cn(textDesc, "max-w-[20em] text-center")}>
+        Smaller builds, experiments, and interface explorations
+        <br />
+        focused on interaction and detail.
+      </p>
+    </div>
+  </div>
+</section>

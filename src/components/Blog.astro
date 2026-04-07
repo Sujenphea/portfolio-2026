@@ -1,0 +1,138 @@
+---
+import { sectionCSS, sectionInnerCSS, textHeadingLg, textDesc } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+const NOTES = [
+  {
+    title: "Where the Light Stays",
+    description: [
+      "There are places I never returned to, not out of regret, but because they were already complete—perfect in the way they ended.",
+    ],
+    color: "#DDE5D9",
+    top: "20px",
+    left: "710px",
+  },
+
+  {
+    title: "A Quiet Kind of Happiness",
+    description: [
+      "I didn’t notice it at first.",
+      "How gently it arrived.",
+      "No grand moment.",
+      "No sudden change.",
+      "Just small things,",
+      "falling into place",
+      "without asking to be seen.",
+      "And one day—",
+      "I looked back.",
+      "And realized",
+      "I had been happy",
+      "for a while.",
+    ],
+    color: "#DCE3E8",
+    top: "109px",
+    left: "125px",
+  },
+  {
+    title: "Golden Hours That Never Left",
+    description: [
+      "I have learned that not every “what if” aches; some simply sit beside you, like an old friend who chose a different life.",
+    ],
+    color: "#EDE3C7",
+    top: "550px",
+    left: "160px",
+  },
+
+  {
+    title: "The Days That Still Glow",
+    description: [
+      "Some things don’t last.",
+      "But they linger.",
+      "In the way the afternoon softens.",
+      "In the quiet between words.",
+      "I used to think I had to hold on.",
+      "To keep every moment from slipping away,",
+      "as if letting go meant losing it entirely.",
+      "But now—",
+      "I let it pass.",
+      "And somehow,",
+      "it stays.",
+    ],
+    color: "#DDE5D9",
+    top: "103px",
+    left: "1152px",
+  },
+
+  {
+    title: "Light, Even After",
+    description: [
+      "It ended.",
+      "Of course it did.",
+      "All beautiful things",
+      "have a way of folding into memory.",
+      "But it didn’t feel like loss.",
+      "More like",
+      "closing a book",
+      "and sitting there",
+      "for a while.",
+      "Not ready to move on.",
+      "Not needing to.",
+      "Because something",
+      "soft and golden",
+      "was still there.",
+    ],
+    color: "#F0EAE3",
+    top: "550px",
+    left: "1152px",
+  },
+]
+---
+
+<section id="blog" class={cn("relative mt-40")}>
+  <!-- content -->
+  <div class={cn("relative h-[140vh]", "overflow-hidden")}>
+    <!-- bg -->
+    <div
+      class={cn("absolute inset-0 bg-cover bg-fixed bg-center")}
+      style="background-image: url('/assets/blog/blog.png');"
+    >
+    </div>
+
+    <!-- notes -->
+    <div class={cn("absolute inset-0 left-1/2 mx-auto w-[1536px] -translate-x-1/2 overflow-hidden")}>
+      {
+        NOTES.map((note) => (
+          <div
+            data-blog-note
+            class={cn("absolute", "w-[340px]", "px-5 py-10", "flex flex-col gap-8", "rounded-lg", "text-sm")}
+            style={{
+              top: note.top,
+              left: note.left,
+              backgroundColor: note.color,
+              boxShadow: `0 4px 20px #0000000d, 0 2px 4px #00000004, inset 5px 2px 10px rgba(255,255,255,0.4), inset 0 -2px 6px rgba(0,0,0,0.05)`,
+            }}
+          >
+            <div class={cn("text-[20px] font-bold")}>{note.title}</div>
+
+            <div class={cn("pr-6", "flex flex-col gap-1", "text-[14px] leading-[140%] text-neutral-700")}>
+              {note.description.map((line) => (
+                <p>{line}</p>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- label -->
+  <div class={cn(sectionCSS, "absolute inset-0")}>
+    <div class={cn(sectionInnerCSS, "sticky top-0 h-[100vh]", "flex flex-col items-center justify-center gap-6")}>
+      <div data-blog-title class={textHeadingLg}>A glimpse into my thinking</div>
+
+      <p data-blog-desc class={cn(textDesc, "max-w-[20em] text-center")}>
+        Notes, ideas, and explorations around frontend development, design, and building on the web.
+      </p>
+    </div>
+  </div>
+</section>

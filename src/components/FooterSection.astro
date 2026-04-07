@@ -1,0 +1,244 @@
+---
+import { textHeadingLg, textSubtitle, textDesc, textDescSm, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const footerItems = [
+  { label: "Sujen Phea", sublabel: "Web Developer", alignment: "items-start" },
+  { label: "Based in", sublabel: "Auckland, NZ", alignment: "items-center" },
+  { label: "Working", sublabel: "Remotely", alignment: "items-center" },
+  { label: "Currently", sublabel: "Available", alignment: "items-end" },
+]
+---
+
+<section id="footer" class={cn(sectionCSS, className)}>
+  <div class={cn(sectionInnerCSS, "xl:h-screen")}>
+    <!-- desktop top -->
+    <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
+      {
+        footerItems.map((item) => (
+          <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
+            <div class={cn("relative w-fit", textDescSm)}>{item.label}</div>
+            <div class={cn("relative w-fit", textDescSm)}>{item.sublabel}</div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- content -->
+    <div data-footer-content>
+      <div
+        data-footer-heading
+        class={cn(
+          "xl:mt-10",
+          "font-heading text-[40px] leading-[1] tracking-[0] lg:text-[60px] xl:text-[80px]",
+          "text-accent-600"
+        )}
+      >
+        Let's build <br />something together
+      </div>
+
+      <!-- columns -->
+      <div class={cn("mt-6", "grid gap-10 xl:grid-cols-2")}>
+        <!-- left -->
+        <div>
+          <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
+            If you're looking for a frontend developer who values both design and performance — let's talk.
+          </p>
+
+          <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
+            <!-- socials -->
+            <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
+              <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+              <div data-footer-link class={textSubtitle}>Instagram</div>
+              <div data-footer-link class={textSubtitle}>Twitter</div>
+              <div data-footer-link class={textSubtitle}>Github</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- right -->
+        <form class="flex flex-col gap-8" novalidate>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input name="name" placeholder="Name" required class="w-full" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input name="email" placeholder="Email" type="email" required class="w-full" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <input name="enquiry" placeholder="Enquiry" required class="w-full" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <textarea name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
+          </div>
+
+          <div class="relative w-fit">
+            <button
+              data-footer-send
+              type="submit"
+              class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button
+            >
+
+            <div class={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", "pointer-events-none")}>
+              <img src="/assets/contact/heart.png" class={cn("h-20 w-20 max-w-none", "scale-0")} />
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- bottom -->
+    <div data-footer-bottom class="mt-20 xl:hidden">
+      <!-- socials -->
+      <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
+        <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
+        <div data-footer-link class={textSubtitle}>Instagram</div>
+        <div data-footer-link class={textSubtitle}>Twitter</div>
+        <div data-footer-link class={textSubtitle}>Github</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from "gsap"
+  import { Properties } from "../utils/properties"
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  const ERR_CLASS = "border-accent-500"
+
+  const form = document.querySelector("#footer form") as HTMLFormElement | null
+  if (form) {
+    // cache elements once
+    const inputs = {
+      name: form.querySelector<HTMLInputElement>("[name='name']")!,
+      email: form.querySelector<HTMLInputElement>("[name='email']")!,
+      enquiry: form.querySelector<HTMLInputElement>("[name='enquiry']")!,
+      message: form.querySelector<HTMLTextAreaElement>("[name='message']")!,
+    }
+    const btn = form.querySelector<HTMLElement>("[data-footer-send]")!
+    const heart = btn.parentElement!.querySelector<HTMLElement>("img")!
+
+    // set heart perspective once
+    gsap.set(heart.parentElement, { perspective: 800 })
+    gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
+
+    const clearErrors = () => {
+      form.querySelectorAll("[data-error]").forEach((el) => el.remove())
+      form.querySelectorAll(`.${ERR_CLASS}`).forEach((el) => el.classList.remove(ERR_CLASS))
+    }
+
+    const showError = (input: HTMLElement, msg: string) => {
+      const wrapper = input.closest("[data-footer-form-item]")
+      if (!wrapper) return
+      wrapper.classList.add(ERR_CLASS)
+      const err = document.createElement("p")
+      err.dataset.error = ""
+      err.className = "text-accent-500 mt-1 text-xs"
+      err.textContent = msg
+      wrapper.appendChild(err)
+    }
+
+    const validate = (): boolean => {
+      clearErrors()
+      const d = new FormData(form)
+      let valid = true
+
+      const check = (key: keyof typeof inputs, msg: string) => {
+        if (!(d.get(key) as string)?.trim()) {
+          showError(inputs[key], msg)
+          valid = false
+        }
+      }
+
+      check("name", "Name is required")
+
+      const email = (d.get("email") as string)?.trim()
+      if (!email) {
+        showError(inputs.email, "Email is required")
+        valid = false
+      } else if (!EMAIL_RE.test(email)) {
+        showError(inputs.email, "Please enter a valid email")
+        valid = false
+      }
+
+      check("enquiry", "Enquiry is required")
+      check("message", "Message is required")
+
+      if (!valid) Properties.lenis.resize()
+      return valid
+    }
+
+    const animateSuccess = () => {
+      const tl = gsap.timeline()
+
+      // button out
+      tl.to(btn, {
+        scale: 0.8, opacity: 0, y: 10,
+        duration: 0.3, ease: "power2.in",
+        onComplete: () => { btn.style.visibility = "hidden" },
+      })
+
+      // heart in (3D pop)
+      tl.to(heart, {
+        scale: 1, opacity: 1, rotateY: 0,
+        duration: 0.5, ease: "back.out(2)",
+      })
+
+      // hold then reset
+      tl.to({}, {
+        duration: 1.5,
+        onComplete: () => {
+          gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
+
+          btn.style.visibility = "visible"
+          gsap.fromTo(btn,
+            { scale: 0.8, opacity: 0, y: -10 },
+            { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
+          )
+
+          form.reset()
+        },
+      })
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault()
+      if (!validate()) return
+
+      const submitBtn = btn.querySelector("button") ?? btn
+      ;(submitBtn as HTMLButtonElement).disabled = true
+
+      try {
+        const d = new FormData(form)
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: (d.get("name") as string).trim(),
+            email: (d.get("email") as string).trim(),
+            enquiry: (d.get("enquiry") as string).trim(),
+            message: (d.get("message") as string).trim(),
+          }),
+        })
+
+        if (!res.ok) {
+          const body = await res.json()
+          throw new Error(body.error || "Failed")
+        }
+
+        animateSuccess()
+      } catch {
+        showError(inputs.name, "Something went wrong. Please try again.")
+        Properties.lenis.resize()
+      } finally {
+        ;(submitBtn as HTMLButtonElement).disabled = false
+      }
+    })
+  }
+</script>

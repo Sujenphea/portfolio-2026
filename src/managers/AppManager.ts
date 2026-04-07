@@ -1,6 +1,7 @@
 import Lenis from "lenis"
 import { PreloaderManager } from "../components/Preloader/PreloaderManager"
 import { BaseDomManager } from "../domManagers/BaseDomManager"
+import { HomeDomManager } from "../domManagers/HomeDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
 import { Input } from "../utils/input"
@@ -151,6 +152,7 @@ class AppManager {
 
     // Page DOM managers
     this.pageDomController = new PageDomController()
+    this.pageDomController.register("", (root) => new HomeDomManager(root, this.gl.homeRenderer))
 
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()

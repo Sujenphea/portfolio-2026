@@ -1,5 +1,4 @@
 import { BaseDomManager } from "./BaseDomManager"
-import { HomeDomManager } from "./HomeDomManager"
 
 type DomManagerFactory = (root: HTMLElement) => BaseDomManager
 
@@ -8,9 +7,7 @@ type DomManagerFactory = (root: HTMLElement) => BaseDomManager
  * Keeps HTML logic separate from Three.js renderers.
  */
 export class PageDomController {
-  private factories: Record<string, DomManagerFactory> = {
-    "": (root) => new HomeDomManager(root),
-  }
+  private factories: Record<string, DomManagerFactory> = {}
 
   private currentManager: BaseDomManager | null = null
   private currentPath: string | null = null
