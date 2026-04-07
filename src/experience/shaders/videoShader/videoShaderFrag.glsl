@@ -3,8 +3,6 @@ uniform sampler2D u_tCurr;
 uniform sampler2D u_tNext;
 uniform sampler2D u_tGrassTile;
 uniform sampler2D u_tNoiseNormal;
-uniform sampler2D u_tBrush;  // brush hair profile (grey.png)
-uniform sampler2D u_tPaint;  // paint stroke pattern (paint.png)
 
 /* --------------------------------- layout --------------------------------- */
 uniform vec2 u_aspectCurr;
@@ -63,48 +61,79 @@ vec4 sampleWithEffects(sampler2D tex, vec2 uv) {
 /* -------------------------------------------------------------------------- */
 /*                                  paint-on                                 */
 /* -------------------------------------------------------------------------- */
-#define BRUSH_AA(v) smoothstep(0.8, -0.8, v)
+/*                              procedural noise                             */
+/* -------------------------------------------------------------------------- */
+float noise2d(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f); // smoothstep interpolation
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
 
+float fbm(vec2 p, int octaves) {
+  float value = 0.0;
+  float amplitude = 0.5;
+  for (int i = 0; i < 4; i++) {
+    if (i >= octaves) break;
+    value += amplitude * noise2d(p);
+    p *= 2.0;
+    amplitude *= 0.5;
+  }
+  return value;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  paint-on                                 */
+/* -------------------------------------------------------------------------- */
 vec3 paintMask(vec2 uv, float progress) {
-  // serpentine brush: strokes go L→R then R→L, connected by sine curves
-  // uv.y=0 is top (painted first), uv.y=1 is bottom (painted last)
-  float rows = 5.0;                      // number of stroke passes
-  float row = uv.y * rows;               // continuous row position
-  float rowIdx = floor(row);             // which row (0,1,2...)
-  float rowFrac = fract(row);            // vertical position within row
+  // rotate UV 45° so serpentine sweeps from top-left to bottom-right
+  float diagCoord = ((1.0 - uv.x) + uv.y) * 0.5;    // 0 at top-left, 1 at bottom-right
+  float perpCoord = ((1.0 - uv.x) - uv.y) * 0.5;   // perpendicular to diagonal
 
-  // horizontal direction alternates per row
-  float x = mod(rowIdx, 2.0) == 0.0 ? uv.x : 1.0 - uv.x;
+  // serpentine brush: strokes alternate along the perpendicular axis
+  float rows = 5.0;
+  float row = diagCoord * rows;
+  float rowIdx = floor(row);
+  float rowFrac = fract(row);
 
-  // sine wave transition between rows: smooth S-curve at row boundaries
-  // shifts x position near top/bottom of each row to connect strokes
+  // alternate direction per row along the perpendicular
+  float x = mod(rowIdx, 2.0) == 0.0 ? perpCoord + 0.5 : 0.5 - perpCoord;
+
+  // sine wave transitions between rows
   float sineBlend = smoothstep(0.0, 0.15, rowFrac) * smoothstep(1.0, 0.85, rowFrac);
-  float nextX = mod(rowIdx + 1.0, 2.0) == 0.0 ? uv.x : 1.0 - uv.x;
+  float nextX = mod(rowIdx + 1.0, 2.0) == 0.0 ? perpCoord + 0.5 : 0.5 - perpCoord;
   float connectX = mix(nextX, x, sineBlend);
 
-  // the sweep field: each row is one full horizontal pass
-  // row index provides the vertical stacking, connectX the horizontal progress
+  // sweep field: row stacking + horizontal progress
   float sweep = (rowIdx + connectX) / rows;
 
-  // brush hair profile
-  float bristle = texture2D(u_tBrush, vec2(sweep * 3.0, uv.x * 2.0)).r;
+  // bristle streaks in local stroke coordinates
+  // along = progress within stroke, across = position within row height
+  float along = connectX;
+  float across = rowFrac;
 
-  // paint stroke pattern
-  float paintTex = texture2D(u_tPaint, uv * 1.5 + 0.1).r;
+  // high freq across stroke (40x) = thin parallel bristle lines
+  // low freq along stroke (3x) = bristles vary slowly along drag direction
+  // rowIdx offset = each row gets a unique bristle pattern
+  float bristle = fbm(vec2(along * 3.0, across * 40.0) + rowIdx * 7.0, 3) * 0.12;
 
-  // combine
-  float brushField = sweep - bristle * 0.12 - paintTex * 0.08;
+  // coarse edge variation
+  float edgeNoise = noise2d(uv * 8.0 + 1.3) * 0.06;
+
+  float brushField = sweep - bristle - edgeNoise;
 
   // threshold from progress
-  // range: progress=0 → t=1.2 (above max brushField, nothing painted)
-  //        progress=1 → t=-0.4 (below min brushField, fully painted)
   float t = (1.0 - progress) * 1.6 - 0.4;
 
-  // crisp anti-aliased edges using fwidth
-  float fw = fwidth(brushField);
-  float paint  = BRUSH_AA((brushField - t) / max(fw, 0.001));
-  float reveal = BRUSH_AA((brushField - (t + 0.12)) / max(fw, 0.001));
-  float shadow = BRUSH_AA((brushField - (t - 0.08)) / max(fw, 0.001));
+  // smooth edges with fixed-width transitions (no fwidth dependency)
+  float edge = 0.06;
+  float paint  = smoothstep(t + edge, t - edge, brushField);
+  float reveal = smoothstep(t + 0.12 + edge, t + 0.12 - edge, brushField);
+  float shadow = smoothstep(t - 0.08 + edge, t - 0.08 - edge, brushField);
 
   return vec3(paint, reveal, shadow * (1.0 - paint));
 }

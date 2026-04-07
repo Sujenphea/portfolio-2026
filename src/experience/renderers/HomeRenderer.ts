@@ -65,8 +65,6 @@ class VideoShader {
     u_tNext: { value: null as Texture | null },
     u_tGrassTile: { value: null as Texture | null },
     u_tNoiseNormal: { value: null as Texture | null },
-    u_tBrush: { value: null as Texture | null },
-    u_tPaint: { value: null as Texture | null },
 
     u_aspectCurr: { value: new Vector2(1, 1) },
     u_aspectNext: { value: new Vector2(1, 1) },
@@ -230,14 +228,6 @@ class VideoShader {
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
-
-    Properties.loader.loadTexture("/assets/grey.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping }).then((tex) => {
-      this.uniforms.u_tBrush.value = tex
-    })
-
-    Properties.loader.loadTexture("/assets/paint.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping }).then((tex) => {
-      this.uniforms.u_tPaint.value = tex
-    })
   }
 
   buildScene() {
@@ -297,9 +287,6 @@ class HeroShader {
     u_tNext: { value: null as Texture | null },
     u_tGrassTile: { value: null as Texture | null },
     u_tNoiseNormal: { value: null as Texture | null },
-    u_tBrush: { value: null as Texture | null },
-    u_tPaint: { value: null as Texture | null },
-
     u_aspectCurr: { value: new Vector2(1, 1) },
     u_aspectNext: { value: new Vector2(1, 1) },
     u_planeAspect: { value: new Vector2(1, 1) },
@@ -343,14 +330,6 @@ class HeroShader {
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
-
-    Properties.loader.loadTexture("/assets/grey.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping }).then((tex) => {
-      this.uniforms.u_tBrush.value = tex
-    })
-
-    Properties.loader.loadTexture("/assets/paint.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping }).then((tex) => {
-      this.uniforms.u_tPaint.value = tex
-    })
   }
 
   buildScene() {
