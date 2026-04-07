@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/baseLayout.astro"
-import { sectionCSS, sectionInnerCSS, textDesc, textDisplayMd, textHeadingLg } from "../../utils/textStyles"
+import { sectionCSS, sectionInnerCSS, textDesc, textDisplayMd, textHeadingLg, textSubheadingLg } from "../../utils/textStyles"
 import { cn } from "../../utils/utils"
 
 const PERF = [
@@ -35,7 +35,7 @@ const PERF = [
 
         <!-- content -->
         <div class={cn("absolute bottom-10 left-1/2 -translate-x-1/2")}>
-          <h1 class={"font-heading text-[200px]"}>Forma</h1>
+          <h1 class={"font-heading text-[80px] md:text-[120px] lg:text-[160px] xl:text-[200px]"}>Forma</h1>
         </div>
       </div>
     </section>
@@ -136,7 +136,7 @@ const PERF = [
       <div class={cn(sectionCSS, "mt-20")}>
         <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-3")}>
           <div class="space-y-6">
-            <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+            <p class={textSubheadingLg}>
               The Engineering
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
@@ -147,7 +147,7 @@ const PERF = [
           </div>
 
           <div class="space-y-6">
-            <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+            <p class={textSubheadingLg}>
               The Engineering
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
@@ -171,7 +171,7 @@ const PERF = [
           <!-- left: content -->
           <div class="space-y-20">
             <div class="space-y-6">
-              <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+              <p class={textSubheadingLg}>
                 The Engineering
               </p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
@@ -182,7 +182,7 @@ const PERF = [
             </div>
 
             <div class="space-y-6">
-              <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+              <p class={textSubheadingLg}>
                 The Engineering
               </p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
@@ -210,7 +210,7 @@ const PERF = [
           <!-- right: image -->
           <div class="h-[500px] w-[800px] bg-neutral-300"></div>
 
-          <p class={cn("mt-10", textDesc, "max-w-[600px]", "text-center")}>
+          <p class={cn("mt-10", textDesc, "max-w-[25em]", "text-center")}>
             The loading screen logo fills in character by character, then slides seamlessly into its final navbar
             position Even though they're two separate elements in different parts of the DOM. I used a FLIP animation:
             measure where it is, measure where it needs to go, animate the difference. It looks like one element moving
@@ -224,7 +224,7 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <p class={cn(textHeadingLg)}>Mobiel is a different product</p>
+        <p class={cn(textHeadingLg)}>Mobile is a different product</p>
 
         <!-- content -->
         <div class={cn("mt-20", "grid grid-cols-2 items-end gap-x-3 gap-y-20")}>
@@ -272,7 +272,7 @@ const PERF = [
             PERF.map((item) => (
               <div class="flex flex-col items-center">
                 <div>
-                  <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+                  <p class={textSubheadingLg}>
                     {item.title}
                   </p>
                   <p class={cn("mt-4 ml-20", textDesc, "max-w-[25em] text-neutral-800")}>{item.desc}</p>
@@ -291,7 +291,7 @@ const PERF = [
         <p class={cn(textHeadingLg)}>What I learned</p>
 
         <!-- content -->
-        <div class={cn("mt-20", "p-40", "grid grid-cols-2 gap-x-20 gap-y-14", "bg-neutral-200")}>
+        <div class={cn("mt-20", "p-10 lg:p-20 xl:p-40", "grid grid-cols-2 gap-x-20 gap-y-14", "bg-neutral-200")}>
           <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
           <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
             The font constraint, colour system, and spacing grid created more quality than any single section.
