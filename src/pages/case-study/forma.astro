@@ -34,7 +34,7 @@ const PERF = [
 ---
 
 <BaseLayout>
-  <div class={cn("page", "pb-20 lg:pb-40")}>
+  <div class={cn("page", "lg:pb-40")}>
     <!-- hero -->
     <section class={cn(sectionCSS, "mt-20")}>
       <div class={cn(sectionInnerCSS, "relative h-screen", "flex flex-col")}>
@@ -50,12 +50,12 @@ const PERF = [
 
     <!-- meta -->
     <section class={cn(sectionCSS)}>
-      <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-10")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <div>
           <p class={cn(textSubtitle)}>Role</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>Design & Frontend Engineering</p>
         </div>
-        <div class="flex flex-col items-end">
+        <div class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Timeline</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>1 Week</p>
         </div>
@@ -65,7 +65,7 @@ const PERF = [
             Next.js 15 · React · TypeScript · GSAP · Framer Motion · Lenis · Tailwind CSS
           </p>
         </div>
-        <div class="flex flex-col items-end">
+        <div class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Completion</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>2026</p>
         </div>
@@ -84,7 +84,7 @@ const PERF = [
 
     <!-- brief -->
     <section class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-10")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <!-- left: heading -->
         <h2 class={cn(textHeadingLg)}>The User</h2>
 
@@ -103,34 +103,39 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Visual System</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-20")}>
-          <div class="flex flex-col gap-10">
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <div class="flex flex-col gap-6 lg:gap-10">
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <div>
-              <h3 class={textSubheadingLg}>Typography</h3>
+            <div class="pr-6">
+              <h3 class={textSubtitle}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
                 Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
                 meant zero visual-direction debates mid-build.
               </p>
             </div>
           </div>
-          <div class="flex flex-col gap-10">
+          <div class="flex flex-col gap-6 lg:gap-10">
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <div>
-              <h3 class={textSubheadingLg}>Colour</h3>
+            <div class="pr-6">
+              <h3 class={textSubtitle}>Colour</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
                 Warm earth tones on a cream base. Browns and tans that reflect materiality without being literal. One
                 colour family kept every page cohesive without effort.
               </p>
             </div>
           </div>
-          <div class={cn("col-span-2", "grid grid-cols-2 items-center gap-x-10")}>
+          <div
+            class={cn(
+              "lg:col-span-2",
+              "grid grid-cols-1 items-center gap-x-4 gap-y-6 lg:grid-cols-2 lg:gap-y-10 xl:gap-x-10"
+            )}
+          >
             <div class="aspect-[16/9] w-full bg-neutral-300"></div>
 
-            <div>
-              <h3 class={textSubheadingLg}>Spacing</h3>
+            <div class="pr-6">
+              <h3 class={textSubtitle}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
                 Three increments: tight within sections, generous between them, wide desktop margins. The oversized
                 first-line indent borrows from editorial print layout.
@@ -148,13 +153,13 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Scroll-driven Services Accordion</h2>
 
         <!-- image + content side by side -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-20")}>
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: image -->
-          <div class="h-[600px] w-full bg-neutral-300"></div>
+          <div class="h-[300px] w-full bg-neutral-300 lg:h-[600px]"></div>
 
           <!-- right: why + how -->
           <div class="space-y-20">
-            <div class="space-y-6">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force
@@ -162,7 +167,7 @@ const PERF = [
               </p>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 React wants to re-render every time scroll position changes: 60 re-renders per second. Instead, each
@@ -182,10 +187,10 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Parallax as Spatial Design</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-20")}>
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: content -->
-          <div class="space-y-20">
-            <div class="space-y-6">
+          <div class={cn("order-2 lg:order-1", "space-y-20")}>
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Static image grids flatten a portfolio into a catalogue. Layering images at different scroll speeds
@@ -193,7 +198,7 @@ const PERF = [
               </p>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Each image has three transform layers: fade, scroll parallax, and mouse parallax. Nine images times
@@ -203,7 +208,7 @@ const PERF = [
           </div>
 
           <!-- right: image -->
-          <div class="h-[600px] w-full bg-neutral-300"></div>
+          <div class={cn("order-1 lg:order-2", "h-[300px] w-full bg-neutral-300 lg:h-[600px]")}></div>
         </div>
       </div>
     </section>
@@ -215,15 +220,15 @@ const PERF = [
         <h2 class={cn("mx-auto", textHeadingLg, "text-center")}>The Preloader Transition</h2>
 
         <!-- image -->
-        <div class={cn("mt-20", "mx-auto h-[500px] w-full max-w-[800px] bg-neutral-300")}></div>
+        <div class={cn("mt-10 lg:mt-20", "mx-auto h-[250px] w-full max-w-[800px] bg-neutral-300 lg:h-[500px]")}></div>
 
         <!-- content -->
-        <div class={cn("mt-20", "mx-auto max-w-[720px]", "space-y-10")}>
-          <p class={cn(textDesc, "text-center text-neutral-800")}>
+        <div class={cn("mt-10 lg:mt-20", "mx-auto max-w-[720px]", "space-y-10", "flex flex-col items-center")}>
+          <p class={cn(textDesc, "max-w-[30em] text-center text-neutral-800")}>
             The logo fills in character by character, then slides into its final navbar position in one continuous
             motion. No cut between loading and loaded.
           </p>
-          <p class={cn(textDesc, "text-center text-neutral-800")}>
+          <p class={cn(textDesc, "max-w-[30em] text-center text-neutral-800")}>
             The preloader logo and navbar logo are two separate elements bridged by a FLIP animation: measure where it
             is, measure where it needs to go, animate the difference. Looks like one element moving through space.
           </p>
@@ -237,28 +242,25 @@ const PERF = [
         <!-- heading -->
         <h2 class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
 
+        <!-- image -->
+        <div class={cn("mt-10 lg:mt-20", "h-[300px] w-full bg-neutral-300 lg:h-[600px]")}></div>
+
         <!-- content -->
-        <div class={cn("mt-20", "grid grid-cols-3 gap-x-10 gap-y-20")}>
-          <!-- left: image (spans 2 cols) -->
-          <div class="col-span-2 h-[600px] w-full bg-neutral-300"></div>
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+          <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <p class={textSubtitle}>Why</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
+              touch. Rather than degrade, I built separate mobile interaction models entirely.
+            </p>
+          </div>
 
-          <!-- right: content (1 col) -->
-          <div class="flex flex-col justify-end space-y-20">
-            <div class="space-y-6">
-              <p class={textSubtitle}>Why</p>
-              <p class={cn(textDesc, "text-neutral-800")}>
-                Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
-                touch. Rather than degrade, I built separate mobile interaction models entirely.
-              </p>
-            </div>
-
-            <div class="space-y-6">
-              <p class={textSubtitle}>How</p>
-              <p class={cn(textDesc, "text-neutral-800")}>
-                A breakpoint hook swaps entire component implementations, not CSS visibility toggles. Each device only
-                runs the code it needs.
-              </p>
-            </div>
+          <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <p class={textSubtitle}>How</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              A breakpoint hook swaps entire component implementations, not CSS visibility toggles. Each device only
+              runs the code it needs.
+            </p>
           </div>
         </div>
       </div>
@@ -271,7 +273,7 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Performance</h2>
 
         <!-- grid -->
-        <div class={cn("mt-20", "grid grid-cols-4 gap-10")}>
+        <div class={cn("mt-10 lg:mt-20", "grid gap-4 lg:grid-cols-2 xl:grid-cols-4 xl:gap-10")}>
           <div class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
             Parallax layers
           </div>
@@ -292,13 +294,13 @@ const PERF = [
         </p>
 
         <!-- grid -->
-        <div class={cn("mt-20 lg:mt-40", "grid grid-cols-2 gap-x-10 gap-y-20")}>
+        <div class={cn("mt-20 lg:mt-40", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
           {
             PERF.map((item) => (
               <div class="flex justify-center">
                 <div>
-                  <h3 class={textSubheadingLg}>{item.title}</h3>
-                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>{item.desc}</p>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
                 </div>
               </div>
             ))
@@ -314,20 +316,20 @@ const PERF = [
         <h2 class={cn(textHeadingLg)}>Results</h2>
 
         <!-- scores -->
-        <div class={cn("mt-20", "grid grid-cols-4 gap-10")}>
-          <div>
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
+          <div class="flex flex-col items-center">
             <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
             <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
           </div>
-          <div>
+          <div class="flex flex-col items-center">
             <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
             <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
           </div>
-          <div>
+          <div class="flex flex-col items-center">
             <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
             <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
           </div>
-          <div>
+          <div class="flex flex-col items-center">
             <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
             <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
           </div>
@@ -338,32 +340,40 @@ const PERF = [
     </section>
 
     <!-- learn -->
-    <section class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
+    <section class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
+      <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>What I learned</h2>
+        <h2 class={cn("p-4", textHeadingLg)}>What I learned</h2>
 
         <!-- content -->
-        <div class={cn("mt-20", "p-10 lg:p-20 xl:p-40", "grid grid-cols-2 gap-x-10 gap-y-14", "bg-neutral-200")}>
-          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
-          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            When the system is strong, individual decisions become easier.
-          </p>
-          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
-          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            Every animation I built works. Not every animation I built was necessary.
-          </p>
-          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-            Mobile is a design problem, not a scaling problem.
-          </p>
-          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            Separate interaction models for touch and cursor was more work, but better than forcing one component to do
-            both.
-          </p>
-          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
-          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-            A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
-          </p>
+        <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
+          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              When the system is strong, individual decisions become easier.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Every animation I built works. Not every animation I built was necessary.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              Mobile is a design problem, not a scaling problem.
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Separate interaction models for touch and cursor was more work, but better than forcing one component to
+              do both.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
+            </p>
+          </div>
         </div>
       </div>
     </section>
