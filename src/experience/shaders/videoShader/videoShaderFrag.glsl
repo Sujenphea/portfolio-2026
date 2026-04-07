@@ -191,8 +191,8 @@ void main() {
   vec3 mask = paintMask(v_uv, u_progress);
   vec4 result = colorCurr;
   result.rgb *= 1.0 - mask.z * u_shadowStrength;
-  result = mix(result, vec4(u_paintColor, 1.0), mask.x);
-  result = mix(result, vec4(colorNext.rgb, colorNext.a), mask.y);
+  result = mix(vec4(u_paintColor, 1.0), result, mask.x);
+  result = mix(colorNext, result , mask.y);
 
   gl_FragColor = result;
 }
