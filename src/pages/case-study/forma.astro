@@ -1,0 +1,311 @@
+---
+import BaseLayout from "../../layouts/baseLayout.astro"
+import { sectionCSS, sectionInnerCSS, textDesc, textDisplayMd, textHeadingLg } from "../../utils/textStyles"
+import { cn } from "../../utils/utils"
+
+const PERF = [
+  {
+    title: "Animations only run when visible.",
+    desc: "Every section's animation loop is gated by an IntersectionObserver. Scroll off-screen, and the RAF loop pauses entirely (saving ~2ms per frame per section.)",
+  },
+
+  {
+    title: "Zero layout thrashing",
+    desc: "All animations use transform and opacity only. No width, height, or position changes. Every animated element is promoted to its own compositor layer via will-change: transform, so the browser never repaints the main thread.",
+  },
+  {
+    title: "Zero React re-renders during scroll",
+    desc: "Animation state lives entirely outside React — in GSAP timelines and imperative refs. The scroll handler calls play/pause directly without triggering reconciliation.",
+  },
+
+  {
+    title: "Image trade-off",
+    desc: "I used native <img> tags instead of Next/Image for parallax elements — the framework's wrapper breaks direct transform control. This means no automatic format conversion or responsive srcset. For a real client, this would need a custom image pipeline.",
+  },
+]
+---
+
+<BaseLayout>
+  <div class={cn("page", "pb-40")}>
+    <!-- hero -->
+    <section class={cn(sectionCSS, "mt-20")}>
+      <div class={cn(sectionInnerCSS, "relative h-screen", "flex flex-col")}>
+        <!-- image -->
+        <div class={cn("h-[80vh] w-full", "bg-neutral-300")}></div>
+
+        <!-- content -->
+        <div class={cn("absolute bottom-10 left-1/2 -translate-x-1/2")}>
+          <h1 class={"font-heading text-[200px]"}>Forma</h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- meta -->
+    <section class={cn(sectionCSS)}>
+      <div class={cn(sectionInnerCSS, "flex justify-between")}>
+        <!-- left: meta -->
+        <div class={cn("grid grid-cols-[auto_1fr] gap-x-20 gap-y-4", textDesc)}>
+          <p class="text-neutral-600">Role</p>
+          <p class="text-neutral-800">Sole Frontend Engineer</p>
+          <p class="text-neutral-600">Stack</p>
+          <p class="text-neutral-800">Next.js 15 · React · TypeScript · GSAP · Framer Motion · Lenis · Tailwind CSS</p>
+          <p class="text-neutral-600">Timeline</p>
+          <p class="text-neutral-800">1 Week</p>
+          <p class="text-neutral-600">Completion</p>
+          <p class="text-neutral-800">2026</p>
+        </div>
+
+        <!-- right: link -->
+      </div>
+    </section>
+
+    <!-- description -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
+        <p class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
+          A premium portfolio site for a fictional architecture studio. 58 projects. Scroll-driven animations. Built to
+          feel as considered as the buildings it showcases.
+        </p>
+      </div>
+    </section>
+
+    <!-- brief -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-3")}>
+        <!-- left: meta -->
+        <p class={cn(textHeadingLg)}>The Brief</p>
+
+        <!-- right: link -->
+        <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+          Architecture clients browsing studio websites are comparing 3-5 firms. They want to see past work quickly,
+          understand the studio's sensibility, and reach out if it feels right. They're not reading — they're scanning.
+          The site needed to reward scanning while encouraging slower exploration for those who stay.
+        </p>
+      </div>
+    </section>
+
+    <!-- visual system -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>Visual System</p>
+
+        <!-- content -->
+        <div class={cn("mt-20", "grid grid-cols-2 gap-x-3 gap-y-20")}>
+          <div class="flex flex-col gap-5">
+            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+              architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font per
+              role meant zero visual direction debates mid-build.
+            </p>
+          </div>
+          <div class="flex flex-col gap-5">
+            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+              architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font per
+              role meant zero visual direction debates mid-build.
+            </p>
+          </div>
+          <div class={cn("col-span-2", "grid grid-cols-2 items-center gap-x-3")}>
+            <div class="aspect-[16/9] w-full bg-neutral-300"></div>
+
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+              architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font per
+              role meant zero visual direction debates mid-build.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- accordion -->
+    <section class="mt-40">
+      <!-- heading -->
+      <div class={sectionCSS}>
+        <p class={cn(sectionInnerCSS, textHeadingLg)}>Scroll-driven Services Accordion</p>
+      </div>
+
+      <!-- image -->
+      <div class={cn("mt-10", "h-[80vh] w-full bg-neutral-300")}></div>
+
+      <div class={cn(sectionCSS, "mt-20")}>
+        <div class={cn(sectionInnerCSS, "grid grid-cols-2 gap-3")}>
+          <div class="space-y-6">
+            <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+              The Engineering
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+              architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font per
+              role meant zero visual direction debates mid-build.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+              The Engineering
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+              architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font per
+              role meant zero visual direction debates mid-build.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- parallax -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>Parallax as Spatial Design</p>
+
+        <!-- content -->
+        <div class={cn("mt-20", "grid grid-cols-2 gap-x-3 gap-y-20")}>
+          <!-- left: content -->
+          <div class="space-y-20">
+            <div class="space-y-6">
+              <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+                The Engineering
+              </p>
+              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+                architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font
+                per role meant zero visual direction debates mid-build.
+              </p>
+            </div>
+
+            <div class="space-y-6">
+              <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+                The Engineering
+              </p>
+              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Two variable fonts, one role each. CabinetGrotesk for headings — tight letter-spacing, 100% line-height,
+                architectural in feel. GeneralSans for body — generous line-height, readable at small sizes. One font
+                per role meant zero visual direction debates mid-build.
+              </p>
+            </div>
+          </div>
+
+          <!-- right: image -->
+          <div class="h-[600px] w-full bg-neutral-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- preloader -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "flex flex-col items-center")}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>The Preloader Transition</p>
+
+        <!-- content -->
+        <div class={cn("mt-10", "flex flex-col items-center")}>
+          <!-- right: image -->
+          <div class="h-[500px] w-[800px] bg-neutral-300"></div>
+
+          <p class={cn("mt-10", textDesc, "max-w-[600px]", "text-center")}>
+            The loading screen logo fills in character by character, then slides seamlessly into its final navbar
+            position Even though they're two separate elements in different parts of the DOM. I used a FLIP animation:
+            measure where it is, measure where it needs to go, animate the difference. It looks like one element moving
+            through space.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- mobile -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>Mobiel is a different product</p>
+
+        <!-- content -->
+        <div class={cn("mt-20", "grid grid-cols-2 items-end gap-x-3 gap-y-20")}>
+          <!-- left: content -->
+          <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Desktop uses scroll-driven accordions and mouse-tracking parallax. On mobile, these caused jank and felt
+            wrong for touch. Instead of degrading the desktop experience, I built separate mobile components entirely:
+            tap-based accordions, scroll-only parallax, full-screen navigation. A breakpoint hook switches between the
+            two implementations.
+          </p>
+
+          <!-- right: image -->
+          <div class="h-[600px] w-full bg-neutral-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- performance -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>Performance</p>
+
+        <!-- grid -->
+        <div class={cn("mt-20")}>
+          <p class={cn(textDesc)}>The site is animation heavy</p>
+
+          <!-- content -->
+          <div class={cn("mt-4", "grid grid-cols-4 gap-3")}>
+            <div class={cn("aspect-square", "bg-neutral-200")}></div>
+            <div class={cn("aspect-square", "bg-neutral-200")}></div>
+            <div class={cn("aspect-square", "bg-neutral-200")}></div>
+            <div class={cn("aspect-square", "bg-neutral-200")}></div>
+          </div>
+        </div>
+
+        <!-- text -->
+        <p class={cn("mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
+          All of this could easily tank performance if handled naively.
+        </p>
+
+        <!-- grid -->
+        <div class={cn("mt-40", "grid grid-cols-2 gap-x-10 gap-y-20")}>
+          {
+            PERF.map((item) => (
+              <div class="flex flex-col items-center">
+                <div>
+                  <p class={"text-[20px] leading-[normal] font-normal tracking-[0] text-neutral-800 xl:text-[24px]"}>
+                    {item.title}
+                  </p>
+                  <p class={cn("mt-4 ml-20", textDesc, "max-w-[25em] text-neutral-800")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- learn -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <p class={cn(textHeadingLg)}>What I learned</p>
+
+        <!-- content -->
+        <div class={cn("mt-20", "p-40", "grid grid-cols-2 gap-x-20 gap-y-14", "bg-neutral-200")}>
+          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+            The font constraint, colour system, and spacing grid created more quality than any single section.
+          </p>
+          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+            The font constraint, colour system, and spacing grid created more quality than any single section.
+          </p>
+          <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+          <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+            The font constraint, colour system, and spacing grid created more quality than any single section.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
