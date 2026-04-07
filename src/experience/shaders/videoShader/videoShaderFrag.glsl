@@ -187,12 +187,12 @@ void main() {
   colorCurr.a *= alpha;
   colorNext.a *= alpha;
 
-  // paint transition
+  // paint transition (masks are inverted: 1 = untouched, 0 = passed)
+  // pixel lifecycle: curr → paint stroke → next
   vec3 mask = paintMask(v_uv, u_progress);
   vec4 result = colorCurr;
-  result.rgb *= 1.0 - mask.z * u_shadowStrength;
-  result = mix(vec4(u_paintColor, 1.0), result, mask.x);
-  result = mix(colorNext, result , mask.y);
+  result = mix(vec4(u_paintColor, 1.0), result, mask.x); // paint covers curr where brush has passed
+  result = mix(colorNext, result, mask.y);                // next reveals behind paint edge
 
   gl_FragColor = result;
 }

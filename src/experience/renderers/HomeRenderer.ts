@@ -54,6 +54,7 @@ class VideoShader {
   _tween: gsap.core.Tween | null = null
   private _textures: Texture[] = []
   private _currentIndex = 0
+  private _pendingIndex = -1
 
   // html
   el?: HTMLElement
@@ -110,17 +111,23 @@ class VideoShader {
   /** Switch to asset at index: paint over curr with next */
   selectAsset(index: number) {
     if (!this._textures[index]) return
+    if (index === this._currentIndex && this._pendingIndex === -1) return
 
-    // if mid-transition, finalize: promote next→curr
+    // kill any in-flight tween and finalize
     if (this._tween) {
       this._tween.kill()
-      if (this.uniforms.u_tNext.value) {
-        this.setCurrTexture(this.uniforms.u_tNext.value)
-      }
-      this.uniforms.u_progress.value = 0
       this._tween = null
+
+      // promote pending texture to current
+      if (this._pendingIndex >= 0 && this._textures[this._pendingIndex]) {
+        this._currentIndex = this._pendingIndex
+        this.setCurrTexture(this._textures[this._pendingIndex])
+      }
+      this._pendingIndex = -1
+      this.uniforms.u_progress.value = 0
     }
 
+    // after finalization, check again
     if (index === this._currentIndex) return
 
     // pause old video
@@ -130,6 +137,8 @@ class VideoShader {
     }
 
     // set next texture
+    this.uniforms.u_progress.value = 0
+    this._pendingIndex = index
     this.setNextTexture(this._textures[index])
 
     // play new video if needed
@@ -145,6 +154,7 @@ class VideoShader {
       ease: "power2.out",
       onComplete: () => {
         this._currentIndex = index
+        this._pendingIndex = -1
         this.setCurrTexture(this._textures[index])
         this.uniforms.u_progress.value = 0
         this._tween = null
