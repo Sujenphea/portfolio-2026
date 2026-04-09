@@ -50,16 +50,36 @@ const { items } = Astro.props
     aria-controls="mobile-nav-panel"
     aria-label="Open navigation menu"
     class={cn(
-      "relative flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900 xl:hidden"
+      "relative h-12 w-12",
+      "flex items-center justify-center",
+      "xl:hidden",
+      "rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900"
     )}
   >
     <span class="sr-only">Menu</span>
-    <span class="relative h-4 w-5">
-      <span data-main-nav-toggle-line="top" class="absolute top-0 left-0 h-px w-full origin-center bg-current"></span>
-      <span data-main-nav-toggle-line="middle" class="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-current">
-      </span>
-      <span data-main-nav-toggle-line="bottom" class="absolute bottom-0 left-0 h-px w-full origin-center bg-current">
-      </span>
+    <span class="relative" style="width:20px; height:12px;">
+      <!-- dot (cherry on top) -->
+      <span
+        data-main-nav-toggle-dot
+        class="absolute left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-current"
+        style="top:-9px;"></span>
+
+      <!-- three lines (cake layers) -->
+      <div data-main-nav-toggle-lines class="relative h-full w-full">
+        <span
+          data-main-nav-toggle-line="top"
+          class={cn("absolute top-0 left-0 h-[2px] w-full", "origin-center bg-current")}></span>
+        <span
+          data-main-nav-toggle-line="middle"
+          class={cn("absolute top-1/2 left-0 h-[2px] w-full", "-translate-y-1/2 bg-current")}
+        >
+        </span>
+        <span
+          data-main-nav-toggle-line="bottom"
+          class={cn("absolute bottom-0 left-0 h-[2px] w-full", "origin-center bg-current")}
+        >
+        </span>
+      </div>
     </span>
   </button>
 </div>

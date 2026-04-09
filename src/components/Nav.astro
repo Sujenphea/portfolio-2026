@@ -27,6 +27,8 @@ const navItems = [
   const toggle = nav?.querySelector("[data-main-nav-toggle]") as HTMLButtonElement | null
   const panel = nav?.querySelector("[data-mobile-nav-panel]") as HTMLElement | null
   const panelBg = nav?.querySelector("[data-mobile-nav-bg]") as HTMLElement | null
+  const dot = nav?.querySelector("[data-main-nav-toggle-dot]") as HTMLElement | null
+  const lines = nav?.querySelector("[data-main-nav-toggle-lines]") as HTMLElement | null
   const topLine = nav?.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement | null
   const middleLine = nav?.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement | null
   const bottomLine = nav?.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement | null
@@ -52,12 +54,20 @@ const navItems = [
   let isOpen = false
   let lastScrollY = window.scrollY
   let ticking = false
+  let hoverTl: gsap.core.Timeline | null = null
 
   /* ---------------------------------- utils --------------------------------- */
   const openMenu = () => {
     isOpen = true
     setExpanded(true)
     showNav()
+
+    hoverTl?.kill()
+    hoverTl = null
+
+    gsap.set(dot, { y: 0, scaleX: 1, scaleY: 1 })
+    gsap.set([topLine, middleLine, bottomLine], { y: 0 })
+
     menuTl.play()
   }
 
@@ -77,25 +87,13 @@ const navItems = [
   const showNav = () => {
     if (!nav) return
 
-    gsap.to(nav, {
-      y: 0,
-      autoAlpha: 1,
-      duration: 0.35,
-      ease: "power2.out",
-      overwrite: true,
-    })
+    gsap.to(nav, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out", overwrite: true })
   }
 
   const hideNav = () => {
     if (!nav || isOpen) return
 
-    gsap.to(nav, {
-      y: -20,
-      autoAlpha: 0,
-      duration: 0.3,
-      ease: "power2.out",
-      overwrite: true,
-    })
+    gsap.to(nav, { y: -20, autoAlpha: 0, duration: 0.3, ease: "power2.out", overwrite: true })
   }
 
   const updateNavOnScroll = () => {
@@ -173,6 +171,41 @@ const navItems = [
     link.addEventListener("mouseleave", () => animateChars(false))
   })
 
+  /* ------------------------------ toggle hover ------------------------------ */
+  toggle?.addEventListener("mouseenter", () => {
+    if (isOpen) return
+
+    hoverTl?.kill()
+
+    hoverTl = gsap.timeline({})
+    // dot: up with gravity, squash at top, stretch on fall, squash on land
+    hoverTl
+      .to(dot, { y: -5, scaleX: 0.7, scaleY: 1.4, duration: 0.25, ease: "power2.out" })
+      .to(dot, { y: 0, scaleX: 1.3, scaleY: 0.6, duration: 0.25, ease: "power3.in" })
+      .to(dot, { scaleX: 1, scaleY: 1, duration: 0.15, ease: "elastic.out(1, 0.4)" })
+      .to(dot, { duration: 0.15 }) // pause at rest
+
+    // lines stagger-spread (cake rising)
+    // gsap.to(topLine, { y: -2, duration: 0.3, ease: "power2.out" })
+    // gsap.to(middleLine, { y: 0, duration: 0.3, ease: "power2.out" })
+    // gsap.to(bottomLine, { y: 2, duration: 0.3, ease: "power2.out" })
+
+    gsap.to(toggle, { color: "#D6453D", duration: 0.25 })
+  })
+
+  toggle?.addEventListener("mouseleave", () => {
+    if (isOpen) return
+
+    hoverTl?.kill()
+    hoverTl = null
+
+    gsap.to(dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.3, ease: "power2.out" })
+    gsap.to(topLine, { y: 0, duration: 0.3, ease: "power2.out" })
+    gsap.to(middleLine, { y: 0, duration: 0.3, ease: "power2.out" })
+    gsap.to(bottomLine, { y: 0, duration: 0.3, ease: "power2.out" })
+    gsap.to(toggle, { borderColor: "", color: "", duration: 0.25, clearProps: "borderColor,color" })
+  })
+
   /* ---------------------------------- init ---------------------------------- */
   gsap.set(desktopChars, { display: "inline-block" })
   gsap.set(mobileChars, { display: "inline-block", yPercent: 110, autoAlpha: 0 })
@@ -180,7 +213,10 @@ const navItems = [
     [topLine, bottomLine].filter((el): el is HTMLElement => Boolean(el)),
     { transformOrigin: "50% 50%" }
   )
+  gsap.set(dot, { transformOrigin: "50% 50%" })
   gsap.set(panelBg, { clipPath: closedClip })
+
+  gsap.set(lines, { y: 4 })
 
   /* -------------------------------- timeline -------------------------------- */
   const menuTl = gsap.timeline({
@@ -199,8 +235,17 @@ const navItems = [
 
   menuTl
     .to(panelBg, { clipPath: openClip, duration: 0.65, ease: "power3.inOut" }, 0)
-    .to(topLine, { y: 7, rotate: 45, duration: 0.35, ease: "power2.out" }, 0)
-    .to(middleLine, { autoAlpha: 0, duration: 0.2, ease: "power2.out" }, 0)
-    .to(bottomLine, { y: -7, rotate: -45, duration: 0.35, ease: "power2.out" }, 0)
+    // dot drops down like gravity, then fades
+    .to(dot, { y: 14, scale: 0.6, duration: 0.2, ease: "power3.in" }, 0)
+    .to(dot, { autoAlpha: 0, scale: 0, duration: 0.15, ease: "power2.in" }, 0.18)
+
+    // lines morph into cross on "impact" (starts at 0.18)
+    .to(topLine, { y: 5, rotate: 45, duration: 0.3, ease: "back.out(1.4)" }, 0.18)
+    .to(middleLine, { autoAlpha: 0, scaleX: 0, duration: 0.15, ease: "power2.in" }, 0.15)
+    .to(bottomLine, { y: -5, rotate: -45, duration: 0.3, ease: "back.out(1.4)" }, 0.18)
+    .to(lines, { y: 0, duration: 0.2, ease: "power1.inOut" }, 0.1)
+
+    // color shift to accent
+    .to(toggle, { color: "#D6453D", duration: 0.25 }, 0.1)
     .to(mobileChars, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out", stagger: 0.02 }, 0.22)
 </script>
