@@ -1,41 +1,16 @@
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
-import { Properties } from "../utils/properties"
 import { BaseDomManager } from "./BaseDomManager"
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
 export class CraftDomManager extends BaseDomManager {
-  private _titleSplit: SplitText | null = null
-  private _tl: gsap.core.Timeline | null = null
+  private _tooltipSplit: SplitText | null = null
+  private _typewriterTween: gsap.core.Tween | null = null
 
   init(): void {
-    const scroller = Properties.lenis?.options?.wrapper || undefined
-
-    // hide items initially for scroll animation
     const items = this.root.querySelectorAll<HTMLElement>("[data-craft-item]")
-    gsap.set(items, { opacity: 0, y: 30 })
-
-    // split title
-    const title = this.root.querySelector("h1")
-    if (title) {
-      this._titleSplit = new SplitText(title, { type: "lines", autoSplit: true })
-      gsap.set(this._titleSplit.lines, { yPercent: 110 })
-    }
-
-    // scroll-triggered fade-in for items
-    items.forEach((item, i) => {
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top 90%",
-        scroller,
-        onEnter: () => {
-          gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay: (i % 3) * 0.08, ease: "power3.out" })
-        },
-        once: true,
-      })
-    })
 
     // hover-to-play videos
     items.forEach((item) => {
@@ -49,28 +24,33 @@ export class CraftDomManager extends BaseDomManager {
       })
     })
 
-    // tooltip
+    // tooltip with typewriter
     const tooltip = this.root.querySelector<HTMLElement>("[data-craft-tooltip]")
     if (tooltip) {
-      const text = "enter live site"
+      this._tooltipSplit = new SplitText(tooltip, { type: "chars" })
+      gsap.set(this._tooltipSplit.chars, { opacity: 0 })
 
       items.forEach((item) => {
         item.addEventListener("mouseenter", () => {
+          if (!this._tooltipSplit) return
+          this._typewriterTween?.kill()
+          gsap.set(this._tooltipSplit.chars, { opacity: 0 })
           tooltip.style.opacity = "1"
           tooltip.style.transform = "translateY(0)"
-          tooltip.textContent = ""
-          let i = 0
-          const interval = setInterval(() => {
-            if (i >= text.length) { clearInterval(interval); return }
-            tooltip.textContent += text[i]
-            i++
-          }, 40)
-          ;(item as any)._tooltipInterval = interval
+          this._typewriterTween = gsap.to(this._tooltipSplit.chars, {
+            opacity: 1,
+            duration: 0.15,
+            stagger: 0.04,
+            ease: "none",
+          })
         })
 
         item.addEventListener("mouseleave", () => {
-          clearInterval((item as any)._tooltipInterval)
-          tooltip.textContent = ""
+          this._typewriterTween?.kill()
+          this._typewriterTween = null
+          if (this._tooltipSplit) {
+            gsap.set(this._tooltipSplit.chars, { opacity: 0 })
+          }
           tooltip.style.opacity = "0"
           tooltip.style.transform = "translateY(4px)"
         })
@@ -84,18 +64,9 @@ export class CraftDomManager extends BaseDomManager {
     }
   }
 
-  transitionIn(): void {
-    this._tl?.kill()
-    this._tl = gsap.timeline({ defaults: { ease: "power3.out" } })
-
-    if (this._titleSplit) {
-      this._tl.to(this._titleSplit.lines, { yPercent: 0, duration: 0.8, stagger: 0.08 }, 0)
-    }
-  }
-
   destroy(): void {
-    this._tl?.kill()
-    this._titleSplit?.revert()
+    this._typewriterTween?.kill()
+    this._tooltipSplit?.revert()
     ScrollTrigger.getAll().forEach((t) => t.kill())
   }
 }

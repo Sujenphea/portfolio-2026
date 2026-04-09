@@ -7,19 +7,19 @@ import { cn } from "../utils/utils"
 
 <BaseLayout title="Craft" description="Motion studies, rendering experiments, and interface prototypes.">
   <div class="page">
-    <section class={cn(sectionCSS, "mt-28 pb-40")}>
+    <section data-craft-section class={cn(sectionCSS, "mt-28 pb-40 opacity-0")}>
       <div class={cn(sectionInnerCSS)}>
         <div class="flex items-start gap-2">
-          <h1 class={textDisplayLg}>Craft</h1>
-          <p class={textSubtitle}>({CRAFT.length})</p>
+          <h1 data-craft-title class={textDisplayLg}>Craft</h1>
+          <p data-craft-count class={textSubtitle}>({CRAFT.length})</p>
         </div>
 
-        <p class={cn("mt-6 max-w-[34em]", textSubtitle, "whitespace-normal text-neutral-700")}>
+        <p data-craft-desc class={cn("mt-6 max-w-[34em]", textSubtitle, "whitespace-normal text-neutral-700")}>
           A library of smaller builds, motion studies, and rendering experiments. Useful for seeing how I test a single
           idea before it belongs inside a larger case study.
         </p>
 
-        <div class="mt-14 columns-1 gap-6 lg:columns-2 lg:gap-2 xl:columns-3">
+        <div data-craft-items class="mt-14 columns-1 gap-6 lg:columns-2 lg:gap-2 xl:columns-3">
           {
             CRAFT.map((item) => (
               <a
@@ -72,95 +72,9 @@ import { cn } from "../utils/utils"
             "transition-[opacity,transform] duration-150 ease-out"
           )}
         >
-            {[...("enter live site")].map((char) => (
-            <span class="inline-block opacity-0 transition-opacity duration-150" data-typewriter-char>
-              {char === " " ? "\u00A0" : char}
-            </span>
-          ))}
+          enter live site
         </div>
       </div>
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  import gsap from "gsap"
-  import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-  gsap.registerPlugin(ScrollTrigger)
-
-  // --- Scroll-triggered fade-in ---
-  document.querySelectorAll<HTMLElement>("[data-craft-item]").forEach((item, i) => {
-    gsap.set(item, { opacity: 0, y: 30 })
-
-    ScrollTrigger.create({
-      trigger: item,
-      start: "top 90%",
-      onEnter: () => {
-        gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay: (i % 3) * 0.08, ease: "power3.out" })
-      },
-      once: true,
-    })
-  })
-
-  // --- Tooltip ---
-  const tooltip = document.querySelector<HTMLElement>("[data-craft-tooltip]")
-  const text = "enter live site"
-  let typewriterInterval: ReturnType<typeof setInterval> | null = null
-
-  function startTypewriter() {
-    if (!tooltip) return
-    tooltip.textContent = ""
-    let i = 0
-    typewriterInterval = setInterval(() => {
-      if (!tooltip || i >= text.length) {
-        if (typewriterInterval) clearInterval(typewriterInterval)
-        typewriterInterval = null
-        return
-      }
-      tooltip.textContent += text[i]
-      i++
-    }, 40)
-  }
-
-  function stopTypewriter() {
-    if (typewriterInterval) {
-      clearInterval(typewriterInterval)
-      typewriterInterval = null
-    }
-  }
-
-  document.querySelectorAll("[data-craft-item]").forEach((item) => {
-    const video = item.querySelector<HTMLVideoElement>("[data-craft-video]")
-
-    item.addEventListener("mouseenter", () => {
-      if (video) video.play().catch(() => {})
-      if (tooltip) {
-        stopTypewriter()
-        tooltip.style.opacity = "1"
-        tooltip.style.transform = "translateY(0)"
-        startTypewriter()
-      }
-    })
-
-    item.addEventListener("mouseleave", () => {
-      if (video) {
-        video.pause()
-        video.currentTime = 0
-      }
-      if (tooltip) {
-        stopTypewriter()
-        tooltip.textContent = ""
-        tooltip.style.opacity = "0"
-        tooltip.style.transform = "translateY(4px)"
-      }
-    })
-
-    item.addEventListener("mousemove", (e: Event) => {
-      if (!tooltip) return
-      const me = e as MouseEvent
-      tooltip.style.left = `${me.clientX + 16}px`
-      tooltip.style.top = `${me.clientY + 16}px`
-    })
-  })
-</script>

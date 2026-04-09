@@ -1,6 +1,7 @@
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer } from "three"
 import { Properties } from "../utils/properties"
 import { FboHelper } from "./common/FBOHelper"
+import { CraftRenderer } from "./renderers/CraftRenderer"
 import { EmptyRenderer } from "./renderers/EmptyRenderer"
 import gsap from "gsap"
 import { HomeRenderer } from "./renderers/HomeRenderer"
@@ -26,6 +27,7 @@ export class WebglEngine {
 
   // renderers
   homeRenderer: HomeRenderer
+  craftRenderer: CraftRenderer
   defaultRenderer: EmptyRenderer
 
   // passes
@@ -39,6 +41,8 @@ export class WebglEngine {
 
     if (url === "") {
       renderer = this.homeRenderer
+    } else if (url === "craft") {
+      renderer = this.craftRenderer
     } else {
       renderer = this.defaultRenderer
     }
@@ -152,6 +156,7 @@ export class WebglEngine {
 
     // setup renderers
     this.homeRenderer = new HomeRenderer("home")
+    this.craftRenderer = new CraftRenderer()
     this.defaultRenderer = new EmptyRenderer()
   }
 }

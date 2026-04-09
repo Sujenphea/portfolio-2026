@@ -41,7 +41,7 @@ export class PageDomController {
 
     this.currentManager = factory(root)
     this.currentManager.init()
-    this.currentManager?.transitionIn()
+    // this.currentManager?.transitionIn()
     this.currentPath = path
     this.currentRoot = root
     return this.currentManager
