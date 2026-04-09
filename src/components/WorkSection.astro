@@ -53,7 +53,7 @@ const { class: className } = Astro.props
         </div>
       </div>
 
-      <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
+      <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-[1fr_auto] xl:grid-cols-3")}>
         <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>
           {
             WORKS.map((item, i) => (
