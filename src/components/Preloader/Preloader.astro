@@ -3,52 +3,67 @@ import { cn } from "../../utils/utils"
 
 export const preloaderContainerId = "loader-container"
 export const preloaderLoaderProgressId = "loader-progress"
+
+const images = [
+  "/images/image-4odmGDqrQSQUkLmtIO3qisLYdL9DFg.webp",
+  "/images/image-AGLgnwhPy2LmmXVbBR8tXEJ0aYzo5u.webp",
+  "/images/image-EzQNCCV8X3VrL96zWUgjNlxbjPuTiK.webp",
+  "/images/image-gc7Ny5K8bI4ufLMNokakrAy5FBhSum.webp",
+  "/images/image-Gicz9sguzBvs6Kcb5dCJwRUERtXV2T.webp",
+  "/images/image-GQTSZB6MR9TerpFZ3MJ5EiKuJ98LxK.webp",
+  "/images/image-npmUWuLEyeMRcbmYejuVKSVLrIGQpd.webp",
+  "/images/image-xy9uHHP7BPHjl3gy9HLHZ7xxiQbPgl.webp",
+]
 ---
 
-<div id={preloaderContainerId} class={cn("z-2", "fixed inset-0")}>
+<div id={preloaderContainerId} class={cn("z-[20]", "fixed inset-0")}>
   {/* bg */}
-  <div class={cn("absolute inset-0", "pointer-events-none select-none", "bg-black")}></div>
+  <div class={cn("absolute inset-0", "pointer-events-none select-none", "bg-bgColor")}></div>
 
   {/* content */}
-  <div class={cn("relative h-full w-full", "flex flex-col items-center justify-center gap-10 lg:gap-20")}>
-    {/* progress bar */}
-    <div class={cn("h-[2px] w-1/4 max-w-[400px]", "rounded-full", "overflow-hidden")}>
-      <div
-        id={preloaderLoaderProgressId}
-        class={cn("h-full w-full", "rounded-[inherit]", "origin-center")}
-        style={{
-          transform: "scaleX(0%)",
-          background: "linear-gradient(90deg, #fff, #fff)",
-          backgroundSize: "400px 20px",
-          backgroundRepeat: "repeat",
-          backgroundOrigin: "center",
-        }}
-      >
-      </div>
+  <div class={cn("relative h-full w-full", "flex flex-col items-center justify-center gap-10 lg:gap-14")}>
+    {/* image carousel */}
+    <div id="loader-image-wrapper" class={cn("relative cursor-pointer select-none")} style={{ perspective: "800px" }}>
+      {
+        images.map((src, i) => (
+          <img
+            src={src}
+            alt=""
+            data-loader-image={i}
+            class={cn("h-32 w-32 object-contain lg:h-40 lg:w-40", i > 0 && "absolute inset-0")}
+            style={{ scale: "0", opacity: "0", rotateY: "-90deg" }}
+          />
+        ))
+      }
     </div>
 
-    {/* timeout / retry */}
-    <div
-      id="loader-message"
-      class={cn(
-        "flex flex-col items-center gap-3",
-        "text-white text-sm md:text-base",
-        "opacity-0 pointer-events-none transition-opacity duration-200"
-      )}
-      aria-live="polite"
-    >
-      <p id="loader-message-text" class="text-center text-white/80">Loading…</p>
-      <button
-        id="loader-retry"
-        type="button"
-        class={cn(
-          "rounded-full border border-white/30 px-4 py-2",
-          "bg-white/10 text-white/90",
-          "backdrop-blur-sm hover:bg-white/20 focus:outline-none focus:ring focus:ring-white/30"
-        )}
-      >
-        Retry
-      </button>
+    {/* percentage */}
+    <div id="loader-percent" class={cn("text-contentColor/60 font-mono text-[14px] tracking-[0.2em]", "tabular-nums")}>
+      0%
     </div>
+  </div>
+
+  {/* timeout / retry */}
+  <div
+    id="loader-message"
+    class={cn(
+      "flex flex-col items-center gap-3",
+      "text-contentColor text-sm md:text-base",
+      "pointer-events-none opacity-0 transition-opacity duration-200"
+    )}
+    aria-live="polite"
+  >
+    <p id="loader-message-text" class="text-contentColor/80 text-center">Loading…</p>
+    <button
+      id="loader-retry"
+      type="button"
+      class={cn(
+        "rounded-full border border-white/30 px-4 py-2",
+        "text-contentColor/90 bg-white/10",
+        "backdrop-blur-sm hover:bg-white/20 focus:ring focus:ring-white/30 focus:outline-none"
+      )}
+    >
+      Retry
+    </button>
   </div>
 </div>
