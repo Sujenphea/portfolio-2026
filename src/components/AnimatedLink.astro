@@ -6,15 +6,15 @@ interface Props {
   href: string
   label: string
   class?: string
+  external?: boolean
 }
 
-const { href, label, class: className } = Astro.props
+const { href, label, class: className, external = true } = Astro.props
 ---
 
 <a
   href={href}
-  target="_blank"
-  rel="noopener noreferrer"
+  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
   data-animated-link
   class={cn("group relative inline-flex items-center gap-1 no-underline", textSubtitle, className)}
 >
