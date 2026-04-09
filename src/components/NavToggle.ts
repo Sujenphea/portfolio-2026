@@ -2,7 +2,7 @@ import gsap from "gsap"
 
 const ACCENT = "#D6453D"
 
-interface ToggleElements {
+type ToggleElements = {
   toggle: HTMLButtonElement
   dot: HTMLElement
   lines: HTMLElement
@@ -33,7 +33,15 @@ export function initNavToggle(els: ToggleElements, isOpenFn: () => boolean) {
   }
 
   toggle.addEventListener("mouseenter", () => {
-    if (isOpenFn()) return
+    if (isOpenFn()) {
+      // cross state: color pulse
+      killHover()
+      hoverTl = gsap.timeline({})
+      hoverTl
+        .to(toggle, { color: "rgba(63, 59, 55, 1)", duration: 0.3, ease: "power2.out" })
+        .to(toggle, { color: ACCENT, duration: 0.3, ease: "power2.out" })
+      return
+    }
 
     killHover()
     hoverTl = gsap.timeline({})
@@ -47,7 +55,11 @@ export function initNavToggle(els: ToggleElements, isOpenFn: () => boolean) {
   })
 
   toggle.addEventListener("mouseleave", () => {
-    if (isOpenFn()) return
+    if (isOpenFn()) {
+      killHover()
+      gsap.to(toggle, { color: ACCENT, duration: 0.2 })
+      return
+    }
 
     killHover()
     gsap.to(dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.3, ease: "power2.out" })
