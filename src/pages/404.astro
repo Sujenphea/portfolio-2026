@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/baseLayout.astro"
+import { sectionCSS, sectionInnerCSS, textHeadingLg, textDesc } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+---
+
+<BaseLayout title="Page Not Found">
+  <div class="page">
+    <section class={cn(sectionCSS, "flex min-h-[80vh] items-center")}>
+      <div class={cn(sectionInnerCSS, "text-center")}>
+        <h1 class={textHeadingLg}>404</h1>
+        <p class={cn("mt-4", textDesc)}>This page doesn't exist.</p>
+        <a href="/" class={cn("mt-8 inline-block", textDesc, "text-accent-500 underline underline-offset-4")}>
+          Back to home
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

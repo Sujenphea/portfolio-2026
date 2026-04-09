@@ -123,7 +123,7 @@ export const CRAFT = [
     name: "Fluid 02",
     focus: "Surface distortion pass",
     url: "https://fluid02.sujen.co",
-    img: "fliud02.webp",
+    img: "fluid02.webp",
     video: "fluid02",
     aspect: "3/4",
   },

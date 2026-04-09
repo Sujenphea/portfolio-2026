@@ -68,16 +68,20 @@ const footerItems = [
         <!-- right -->
         <form class="flex flex-col gap-8" novalidate>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="name" placeholder="Name" required class="w-full" />
+            <label for="contact-name" class="sr-only">Name</label>
+            <input id="contact-name" name="name" placeholder="Name" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="email" placeholder="Email" type="email" required class="w-full" />
+            <label for="contact-email" class="sr-only">Email</label>
+            <input id="contact-email" name="email" placeholder="Email" type="email" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="enquiry" placeholder="Enquiry" required class="w-full" />
+            <label for="contact-enquiry" class="sr-only">Enquiry</label>
+            <input id="contact-enquiry" name="enquiry" placeholder="Enquiry" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <textarea name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
+            <label for="contact-message" class="sr-only">Message</label>
+            <textarea id="contact-message" name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
           </div>
 
           <div class="relative w-fit">
