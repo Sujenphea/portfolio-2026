@@ -2,33 +2,232 @@
 import { sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
-const navItems = ["Work", "Craft", "Blog", "Contact"]
+const navItems = [
+  { label: "Work", href: "#work" },
+  { label: "Craft", href: "#craft" },
+  { label: "Blog", href: "#blog" },
+  { label: "Contact", href: "#footer" },
+]
 ---
 
-<header data-main-nav class={cn(sectionCSS, "fixed top-0 left-0 h-20 w-full", "opacity-0")}>
-  <div class={cn(sectionInnerCSS, "h-20", "flex items-center justify-between")}>
-    <!-- left: logo -->
+<header data-main-nav class={cn(sectionCSS, "fixed top-0 left-0 z-[10] h-20 w-full", "opacity-0")}>
+  <div class={cn(sectionInnerCSS, "relative z-[1] h-20", "flex items-center justify-between")}>
     <div data-main-nav-brand class="relative">
       <div data-main-nav-logo class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
     </div>
 
-    <!-- right: navigation -->
-    <nav data-main-nav-links class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5">
+    <nav data-main-nav-links class="relative hidden flex-[0_0_auto] items-center justify-center gap-2.5 xl:inline-flex">
       {
         navItems.map((item) => (
           <a
             data-main-nav-item
-            href="#"
-            class={cn("relative gap-2.5", "px-3.5 py-2.5", "inline-flex flex-[0_0_auto] items-center justify-center")}
+            href={item.href}
+            class={cn(
+              "relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5 overflow-hidden px-3.5 py-2.5"
+            )}
           >
             <span
-              class={cn("relative w-fit", "text-sm leading-[normal] font-medium tracking-[0.42px] text-neutral-900")}
+              data-main-nav-label
+              class={cn(
+                "relative block w-fit",
+                "text-sm leading-[normal] font-medium tracking-[0.42px] text-neutral-700"
+              )}
             >
-              {item}
+              {item.label}
             </span>
           </a>
         ))
       }
     </nav>
+
+    <button
+      type="button"
+      data-main-nav-toggle
+      aria-expanded="false"
+      aria-controls="mobile-nav-panel"
+      aria-label="Open navigation menu"
+      class={cn(
+        "relative flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900 xl:hidden"
+      )}
+    >
+      <span class="sr-only">Menu</span>
+      <span class="relative h-4 w-5">
+        <span data-main-nav-toggle-line="top" class="absolute top-0 left-0 h-px w-full origin-center bg-current"></span>
+        <span
+          data-main-nav-toggle-line="middle"
+          class="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-current"
+        >
+        </span>
+        <span data-main-nav-toggle-line="bottom" class="absolute bottom-0 left-0 h-px w-full origin-center bg-current">
+        </span>
+      </span>
+    </button>
+  </div>
+
+  <div
+    id="mobile-nav-panel"
+    data-mobile-nav-panel
+    class="pointer-events-none fixed top-2 right-2 z-[0] w-[300px] xl:hidden"
+    hidden
+  >
+    <div class="relative overflow-hidden rounded-[10px] pt-20">
+      <div data-mobile-nav-bg class="absolute inset-0 bg-neutral-800"></div>
+
+      <div data-mobile-nav-content class={cn(sectionInnerCSS, "relative z-[1] flex flex-col gap-2 px-4 py-4")}>
+        {
+          navItems.map((item) => (
+            <a
+              data-main-nav-mobile-item
+              href={item.href}
+              class={cn("overflow-hidden px-2 py-3", "text-[20px] font-medium tracking-[0.42px] text-neutral-100")}
+            >
+              <span data-main-nav-mobile-label class="block">
+                {item.label}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </header>
+
+<script>
+  import gsap from "gsap"
+  import { SplitText } from "gsap/SplitText"
+
+  gsap.registerPlugin(SplitText)
+
+  const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
+  const toggle = nav?.querySelector("[data-main-nav-toggle]") as HTMLButtonElement | null
+  const panel = nav?.querySelector("[data-mobile-nav-panel]") as HTMLElement | null
+  const panelBg = nav?.querySelector("[data-mobile-nav-bg]") as HTMLElement | null
+  const topLine = nav?.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement | null
+  const middleLine = nav?.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement | null
+  const bottomLine = nav?.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement | null
+  const desktopQuery = window.matchMedia("(min-width: 1024px)")
+
+  const desktopLinks = Array.from(nav?.querySelectorAll("[data-main-nav-item]") ?? []) as HTMLAnchorElement[]
+  const desktopLabels = Array.from(nav?.querySelectorAll("[data-main-nav-label]") ?? []) as HTMLElement[]
+  const mobileLinks = Array.from(nav?.querySelectorAll("[data-main-nav-mobile-item]") ?? []) as HTMLAnchorElement[]
+  const mobileLabels = Array.from(nav?.querySelectorAll("[data-main-nav-mobile-label]") ?? []) as HTMLElement[]
+
+  const desktopSplits = desktopLabels.map((label) => new SplitText(label, { type: "chars" }))
+  const mobileSplits = mobileLabels.map((label) => new SplitText(label, { type: "chars" }))
+
+  const desktopChars = desktopSplits.flatMap((split) => split.chars)
+  const mobileChars = mobileSplits.flatMap((split) => split.chars)
+
+  gsap.set(desktopChars, { display: "inline-block" })
+  gsap.set(mobileChars, { display: "inline-block", yPercent: 110, autoAlpha: 0 })
+  gsap.set(
+    [topLine, bottomLine].filter((el): el is HTMLElement => Boolean(el)),
+    { transformOrigin: "50% 50%" }
+  )
+
+  const textIdleColor = "#6f6760"
+  const textActiveColor = "#1c1c1c"
+
+  desktopLinks.forEach((link, index) => {
+    const split = desktopSplits[index]
+    if (!split) return
+
+    let hoverTween: gsap.core.Tween | null = null
+
+    const animateChars = (isActive: boolean) => {
+      hoverTween?.kill()
+      hoverTween = gsap.to(split.chars, {
+        y: isActive ? -4 : 0,
+        color: isActive ? textActiveColor : textIdleColor,
+        duration: 0.35,
+        ease: "power2.out",
+        stagger: 0.015,
+        overwrite: true,
+      })
+    }
+
+    // link.addEventListener("mouseenter", () => animateChars(true))
+    // link.addEventListener("mouseleave", () => animateChars(false))
+  })
+
+  const setExpanded = (isOpen: boolean) => {
+    if (!toggle) return
+
+    toggle.setAttribute("aria-expanded", String(isOpen))
+    toggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu")
+  }
+
+  const closedClip = "inset(0% 0% 100% 100% round 10px)"
+  const openClip = "inset(0% 0% 0% 0% round 10px)"
+
+  gsap.set(panelBg, { clipPath: closedClip })
+
+  const menuTl = gsap.timeline({
+    paused: true,
+    onStart: () => {
+      if (!panel) return
+      panel.hidden = false
+      panel.classList.remove("pointer-events-none")
+    },
+    onReverseComplete: () => {
+      if (!panel) return
+      panel.hidden = true
+      panel.classList.add("pointer-events-none")
+    },
+  })
+
+  menuTl
+    .to(panelBg, { clipPath: openClip, duration: 0.65, ease: "power3.inOut" }, 0)
+    .to(topLine, { y: 7, rotate: 45, duration: 0.35, ease: "power2.out" }, 0)
+    .to(middleLine, { autoAlpha: 0, duration: 0.2, ease: "power2.out" }, 0)
+    .to(bottomLine, { y: -7, rotate: -45, duration: 0.35, ease: "power2.out" }, 0)
+    .to(
+      mobileChars,
+      {
+        yPercent: 0,
+        autoAlpha: 1,
+        duration: 0.45,
+        ease: "power2.out",
+        stagger: 0.02,
+      },
+      0.22
+    )
+
+  let isOpen = false
+
+  const openMenu = () => {
+    isOpen = true
+    setExpanded(true)
+    menuTl.play()
+  }
+
+  const closeMenu = () => {
+    isOpen = false
+    setExpanded(false)
+    menuTl.reverse()
+  }
+
+  toggle?.addEventListener("click", () => {
+    if (isOpen) {
+      closeMenu()
+    } else {
+      openMenu()
+    }
+  })
+
+  mobileLinks.forEach((link) => {
+    link.addEventListener("click", closeMenu)
+  })
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen) {
+      closeMenu()
+    }
+  })
+
+  desktopQuery.addEventListener("change", (event) => {
+    if (event.matches && isOpen) {
+      closeMenu()
+    }
+  })
+</script>

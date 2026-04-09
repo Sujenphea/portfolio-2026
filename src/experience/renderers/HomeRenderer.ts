@@ -1425,68 +1425,61 @@ export class HomeRenderer extends DefaultRenderer {
 
   transitionIn(): Promise<void> {
     const root = this.element ?? document
+
+    // hero elements
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
     const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
     const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
     const bodyEl = root.querySelector<HTMLElement>("[data-hero-body]")
-    const copyEls = [introEl, bodyEl].filter((el): el is HTMLElement => Boolean(el))
 
+    // nav elements
     const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
     const navBrandEl = document.querySelector<HTMLElement>("[data-main-nav-brand]")
-    const navSubtitleEl = document.querySelector<HTMLElement>("[data-main-nav-subtitle]")
     const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
+
     const heroRevealTween = this.heroShader.animateIn()
 
-    if (!sectionEl && !lineEls.length && !copyEls.length && !navEl) {
-      return Promise.resolve()
-    }
+    if (!sectionEl && !lineEls.length && !navEl) return Promise.resolve()
 
     this._heroIntroTl?.kill()
 
+    // initial states
     if (sectionEl) {
       sectionEl.classList.remove("opacity-0")
       gsap.set(sectionEl, { autoAlpha: 0 })
     }
-
     if (navEl) gsap.set(navEl, { autoAlpha: 0 })
-
-    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%", willChange: "transform" })
-    gsap.set(copyEls, { y: 28, autoAlpha: 0, willChange: "transform, opacity" })
-    gsap.set(
-      [navBrandEl, navSubtitleEl].filter((el): el is HTMLElement => Boolean(el)),
-      {
-        y: -16,
-        autoAlpha: 0,
-        willChange: "transform, opacity",
-      }
-    )
-    gsap.set(navItemEls, {
-      y: -16,
-      autoAlpha: 0,
-      willChange: "transform, opacity",
-    })
+    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
+    gsap.set([introEl, bodyEl].filter(Boolean), { y: 28, autoAlpha: 0 })
+    gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
+    gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
 
     return new Promise((resolve) => {
-      this._heroIntroTl = gsap
-        .timeline({
-          defaults: { ease: "power3.out" },
-          onComplete: () => {
-            this._heroIntroTl = null
-            resolve()
-          },
-        })
-        .to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
-        .to(navEl, { autoAlpha: 1, duration: 0.01 }, 0)
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: () => {
+          this._heroIntroTl = null
+          resolve()
+        },
+      })
 
-      if (heroRevealTween) this._heroIntroTl.add(heroRevealTween, 0)
+      this._heroIntroTl = tl
 
-      this._heroIntroTl
-        .to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08, clearProps: "willChange" }, 0)
-        .to(introEl, { y: 0, autoAlpha: 1, duration: 0.8, clearProps: "willChange" }, 0.6)
-        .to(bodyEl, { y: 0, autoAlpha: 1, duration: 0.9, clearProps: "willChange" }, 1.3)
-        .to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7, clearProps: "willChange" }, 1.4)
-        .to(navSubtitleEl, { y: 0, autoAlpha: 1, duration: 0.7, clearProps: "willChange" }, 1.4)
-        .to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, clearProps: "willChange" }, 1.4)
+      // reveal containers
+      tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
+      tl.to(navEl, { autoAlpha: 1, duration: 0.01 }, 0)
+
+      // hero shader
+      if (heroRevealTween) tl.add(heroRevealTween, 0)
+
+      // hero text
+      tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
+      tl.to(introEl, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.6)
+      tl.to(bodyEl, { y: 0, autoAlpha: 1, duration: 0.9 }, 1.3)
+
+      // nav
+      tl.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 1.4)
+      tl.to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.4)
     })
   }
 
