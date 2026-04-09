@@ -139,10 +139,7 @@ const footerItems = [
 
 <script>
   import gsap from "gsap"
-  import { SplitText } from "gsap/SplitText"
   import { Properties } from "../utils/properties"
-
-  gsap.registerPlugin(SplitText)
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   const ERR_CLASS = "border-accent-500"
@@ -162,39 +159,6 @@ const footerItems = [
     // set heart perspective once
     gsap.set(heart.parentElement, { perspective: 800 })
     gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
-
-    // hover animation
-    const split = new SplitText(btn, { type: "chars" })
-    gsap.set(split.chars, { display: "inline-block" })
-
-    const hoverActiveColor = "rgba(214, 69, 61, 1)"
-    const hoverIdleColor = "#2e2a27"
-
-    let hoverTween: gsap.core.Tween | null = null
-
-    btn.addEventListener("mouseenter", () => {
-      hoverTween?.kill()
-      hoverTween = gsap.to(split.chars, {
-        y: -3,
-        color: hoverActiveColor,
-        duration: 0.35,
-        ease: "power2.out",
-        stagger: 0.015,
-        overwrite: true,
-      })
-    })
-
-    btn.addEventListener("mouseleave", () => {
-      hoverTween?.kill()
-      hoverTween = gsap.to(split.chars, {
-        y: 0,
-        color: hoverIdleColor,
-        duration: 0.35,
-        ease: "power2.out",
-        stagger: 0.015,
-        overwrite: true,
-      })
-    })
 
     const clearErrors = () => {
       form.querySelectorAll("[data-error]").forEach((el) => el.remove())
