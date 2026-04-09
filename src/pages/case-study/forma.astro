@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/baseLayout.astro"
+import ProgressNav from "../../components/ProgressNav.astro"
 import {
   sectionCSS,
   sectionInnerCSS,
@@ -36,7 +37,7 @@ const PERF = [
 <BaseLayout>
   <div class={cn("page", "lg:pb-40")}>
     <!-- hero -->
-    <section class={cn(sectionCSS, "mt-20")}>
+    <section id="hero" class={cn(sectionCSS, "mt-20")}>
       <div class={cn(sectionInnerCSS, "relative h-[80vh]", "flex flex-col")}>
         <!-- image -->
         <div data-hero-image class={cn("relative h-[80vh] w-full overflow-hidden", "z-[1]")}>
@@ -93,7 +94,7 @@ const PERF = [
     </section>
 
     <!-- brief -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="brief" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <!-- left: heading -->
         <h2 data-heading class={cn(textHeadingLg)}>The User</h2>
@@ -107,7 +108,7 @@ const PERF = [
     </section>
 
     <!-- visual system -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="visual-system" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Visual System</h2>
@@ -164,7 +165,7 @@ const PERF = [
     </section>
 
     <!-- accordion -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="accordion" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Scroll-driven Services Accordion</h2>
@@ -200,7 +201,7 @@ const PERF = [
     </section>
 
     <!-- parallax -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="parallax" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Parallax as Spatial Design</h2>
@@ -235,7 +236,7 @@ const PERF = [
     </section>
 
     <!-- mobile -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="mobile" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
@@ -274,23 +275,35 @@ const PERF = [
     </section>
 
     <!-- performance -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="performance" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Performance</h2>
 
         <!-- grid -->
         <div class={cn("mt-10 lg:mt-20", "grid gap-4 lg:grid-cols-2 xl:grid-cols-4 xl:gap-10")}>
-          <div data-fade-up class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Parallax layers
           </div>
-          <div data-fade-up="0.05" class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.05"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Scroll-triggered reveals
           </div>
-          <div data-fade-up="0.1" class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.1"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Text splitting
           </div>
-          <div data-fade-up="0.15" class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.15"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             A 3D testimonial carousel
           </div>
         </div>
@@ -317,7 +330,7 @@ const PERF = [
     </section>
 
     <!-- results -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="results" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
         <h2 data-heading class={cn(textHeadingLg)}>Results</h2>
@@ -347,7 +360,7 @@ const PERF = [
     </section>
 
     <!-- learn -->
-    <section class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
+    <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
       <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
         <!-- heading -->
         <h2 data-heading class={cn("p-4", textHeadingLg)}>What I learned</h2>
@@ -385,6 +398,20 @@ const PERF = [
       </div>
     </section>
   </div>
+
+  <ProgressNav
+    sections={[
+      { id: "hero", label: "Hero" },
+      { id: "brief", label: "The User" },
+      { id: "visual-system", label: "Visual System" },
+      { id: "accordion", label: "Accordion" },
+      { id: "parallax", label: "Parallax" },
+      { id: "mobile", label: "Mobile" },
+      { id: "performance", label: "Performance" },
+      { id: "results", label: "Results" },
+      { id: "learn", label: "Learned" },
+    ]}
+  />
 </BaseLayout>
 
 <script>
@@ -392,6 +419,7 @@ const PERF = [
   import { ScrollTrigger } from "gsap/ScrollTrigger"
   import { SplitText } from "gsap/SplitText"
   import { Properties } from "../../utils/properties"
+  import { initProgressNav } from "../../components/ProgressNav"
 
   gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -613,4 +641,5 @@ const PERF = [
   animatePerfStatement()
   animateResults()
   animateLearned()
+  initProgressNav()
 </script>

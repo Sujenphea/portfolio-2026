@@ -1,0 +1,55 @@
+---
+import { cn } from "../utils/utils"
+
+interface Section {
+  id: string
+  label: string
+}
+
+interface Props {
+  sections: Section[]
+}
+
+const { sections } = Astro.props
+---
+
+<nav data-progress-nav class="fixed top-1/2 right-0 z-50 -translate-y-1/2 cursor-pointer pr-6 pl-40">
+  <div data-progress-pill class={cn("group relative")}>
+    <!-- track -->
+    <div class={cn("relative h-[200px] w-[6px] overflow-hidden rounded", "flex flex-col gap-[2px]")}>
+      {
+        sections.map((section, i) => (
+          <div
+            data-progress-segment
+            data-section={section.id}
+            class={cn("relative flex-1", "rounded-full bg-neutral-300")}
+          >
+            <div
+              data-progress-fill
+              class="absolute inset-x-0 top-0 h-0 rounded-full bg-neutral-800 transition-[height] duration-150"
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- labels -->
+    <div
+      data-progress-labels
+      class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 opacity-0 transition-opacity duration-200"
+    >
+      <div class="flex flex-col gap-2 rounded-lg bg-neutral-100/95 px-4 py-3 shadow-lg backdrop-blur-sm">
+        {
+          sections.map((section) => (
+            <button
+              data-progress-link={section.id}
+              class="text-left font-mono text-[12px] whitespace-nowrap text-neutral-500 transition-colors hover:text-neutral-900"
+            >
+              {section.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</nav>
