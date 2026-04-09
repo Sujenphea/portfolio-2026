@@ -21,7 +21,7 @@ import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { DefaultRenderer } from "./DefaultRenderer"
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
-const ASSETS = ["/assets/0.mp4", "/assets/01.png", "/assets/02.png", "/assets/03.png"]
+const ASSETS = ["/assets/0.mp4", "/assets/01.webp", "/assets/02.webp", "/assets/03.webp"]
 
 /* -------------------------------------------------------------------------- */
 /*                                 components                                 */
@@ -320,7 +320,7 @@ class HeroShader {
 
   /* ---------------------------------- main ---------------------------------- */
   load() {
-    Properties.loader.loadTexture("/assets/hero/bg.png", { flipY: true }).then((tex) => {
+    Properties.loader.loadTexture("/assets/hero/bg.webp", { flipY: true }).then((tex) => {
       this.uniforms.u_tCurr.value = tex
       this.uniforms.u_tNext.value = tex
       const w = (tex.source.data as HTMLImageElement).naturalWidth
