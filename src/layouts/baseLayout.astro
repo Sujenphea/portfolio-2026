@@ -6,6 +6,19 @@ import { cn } from "../utils/utils"
 import "../styles/global.css"
 import "lenis/dist/lenis.css"
 import Nav from "../components/Nav.astro"
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const defaultTitle = "Sujen | Web Developer"
+const defaultDesc =
+  "Creative frontend developer building motion-led websites and interactive interfaces with production-level performance."
+
+const { title = defaultTitle, description = defaultDesc } = Astro.props
+const pageTitle = title === defaultTitle ? title : `${title} - ${defaultTitle}`
+const canonicalUrl = new URL(Astro.url.pathname, "https://sujen.co").href
 ---
 
 <html lang="en">
@@ -13,11 +26,23 @@ import Nav from "../components/Nav.astro"
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
 
-    <title>Sujen Phea</title>
-    <meta property="og:title" content="Sujen Phea" />
-    <meta name="description" content="Sujen Phea's Portfolio" />
-    <meta property="og:description" content="Sujen Phea's Portfolio" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {/* Open Graph */}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content="https://sujen.co/og-img.png" />
+
+    {/* Twitter */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://sujen.co/og-img.png" />
+
     <meta name="theme-color" content="#f3f3f3" />
 
     <link rel="manifest" href="/site.webmanifest" />
@@ -53,9 +78,23 @@ import Nav from "../components/Nav.astro"
     <link rel="icon" type="image/x-icon" href="/favicon-light.ico" media="(prefers-color-scheme: light)" />
   </head>
   <body class={cn("bg-bgColor text-contentColor")}>
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:rounded focus:bg-neutral-900 focus:px-4 focus:py-2 focus:text-white"
+    >
+      Skip to content
+    </a>
+
     <div
       id="sizer"
       class={cn("fixed top-0 left-0 h-[100vh] w-[100vw]", "pointer-events-none select-none", "invisible opacity-0")}
+      aria-hidden="true"
+    >
+    </div>
+
+    <div
+      class="pointer-events-none fixed inset-0 z-[9999] opacity-[0.04]"
+      style="background:url(/assets/noise.png) repeat;animation:grain .3s steps(1) infinite"
       aria-hidden="true"
     >
     </div>
@@ -67,7 +106,7 @@ import Nav from "../components/Nav.astro"
 
     <!-- content -->
     <main id="content" class="relative">
-      <div id="page-container">
+      <div id="page-container" class="opacity-0">
         <slot />
       </div>
     </main>

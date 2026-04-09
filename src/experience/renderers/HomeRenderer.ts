@@ -2,15 +2,20 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import {
+  DataTexture,
   Mesh,
   PlaneGeometry,
+  RGBAFormat,
   RawShaderMaterial,
   RepeatWrapping,
   ShaderMaterial,
   Texture,
+  UnsignedByteType,
   Vector2,
   Vector3,
 } from "three"
+import { BubbleLinkAnim } from "../../components/BubbleLink"
+import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { Viewport } from "../common/ThreeUtils"
@@ -21,7 +26,6 @@ import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { DefaultRenderer } from "./DefaultRenderer"
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
-const ASSETS = ["/assets/0.mp4", "/assets/01.png", "/assets/02.png", "/assets/03.png"]
 
 /* -------------------------------------------------------------------------- */
 /*                                 components                                 */
@@ -84,6 +88,7 @@ class VideoShader {
     u_distortStrength: { value: 0.48 },
     u_bumpStrength: { value: 0.12 },
     u_cornerRadius: { value: 0.0 },
+    u_globalOpacity: { value: 1.0 },
   }
 
   mesh: Mesh | null = null
@@ -205,7 +210,8 @@ class VideoShader {
   /* ---------------------------------- main ---------------------------------- */
   load() {
     // preload all assets (first is video, rest are images)
-    ASSETS.forEach((url, i) => {
+    WORKS.forEach((item, i) => {
+      const url = item.url
       const isVideo = url.endsWith(".mp4")
       const promise = isVideo
         ? Properties.loader.loadVideoTexture(url)
@@ -228,13 +234,13 @@ class VideoShader {
     })
 
     Properties.loader
-      .loadTexture("/assets/grass-tile-2.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/grass-tile-2.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tGrassTile.value = tex
       })
 
     Properties.loader
-      .loadTexture("/assets/noise-normal.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/noise-normal.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
@@ -290,6 +296,9 @@ class VideoShader {
 class HeroShader {
   // html
   el?: HTMLElement
+  private _emptyTexture: Texture | null = null
+  private _heroTexture: Texture | null = null
+  private _introTween: gsap.core.Tween | null = null
 
   // components
   uniforms = {
@@ -308,35 +317,50 @@ class HeroShader {
     u_edgeTileRepeat: { value: 47.0 },
     u_edgeColor: { value: new Vector3(1, 1, 1) },
     u_grainStrength: { value: 0.053 },
-    u_colorShift: { value: new Vector2(-0.023, -0.044) },
-    u_paintColor: { value: new Vector3(0.35, 0.95, 0.91) },
+    u_colorShift: { value: new Vector2(0, 0) },
+    u_paintColor: { value: new Vector3(1, 1, 1) },
     u_shadowStrength: { value: 0.35 },
     u_distortStrength: { value: 0.02 },
     u_bumpStrength: { value: 1 },
     u_cornerRadius: { value: 0.0 },
+    u_globalOpacity: { value: 1.0 },
   }
 
   mesh: Mesh | null = null
 
+  private ensureEmptyTexture() {
+    if (this._emptyTexture) return this._emptyTexture
+
+    const texture = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, RGBAFormat, UnsignedByteType)
+    texture.needsUpdate = true
+
+    this._emptyTexture = texture
+    return texture
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   load() {
-    Properties.loader.loadTexture("/assets/hero/bg.png", { flipY: true }).then((tex) => {
-      this.uniforms.u_tCurr.value = tex
+    const emptyTexture = this.ensureEmptyTexture()
+    this.uniforms.u_tCurr.value = emptyTexture
+    this.uniforms.u_aspectCurr.value.set(1, 1)
+    this.uniforms.u_progress.value = 0
+
+    Properties.loader.loadTexture("/assets/hero/bg.webp", { flipY: true }).then((tex) => {
+      this._heroTexture = tex
       this.uniforms.u_tNext.value = tex
       const w = (tex.source.data as HTMLImageElement).naturalWidth
       const h = (tex.source.data as HTMLImageElement).naturalHeight
-      this.uniforms.u_aspectCurr.value.set(w, h)
       this.uniforms.u_aspectNext.value.set(w, h)
     })
 
     Properties.loader
-      .loadTexture("/assets/grass-tile-2.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/grass-tile-2.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tGrassTile.value = tex
       })
 
     Properties.loader
-      .loadTexture("/assets/noise-normal.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/noise-normal.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
@@ -356,6 +380,32 @@ class HeroShader {
 
   buildHtml(el: HTMLElement) {
     this.el = el
+  }
+
+  animateIn() {
+    if (!this._heroTexture) return null
+
+    this._introTween?.kill()
+    this.uniforms.u_tCurr.value = this.ensureEmptyTexture()
+    this.uniforms.u_aspectCurr.value.set(1, 1)
+    this.uniforms.u_tNext.value = this._heroTexture
+    this.uniforms.u_progress.value = 0
+
+    this._introTween = gsap.to(this.uniforms.u_progress, {
+      value: 1,
+      duration: 2,
+      ease: "power2.out",
+      onComplete: () => {
+        if (!this._heroTexture) return
+
+        this.uniforms.u_tCurr.value = this._heroTexture
+        this.uniforms.u_aspectCurr.value.copy(this.uniforms.u_aspectNext.value)
+        this.uniforms.u_progress.value = 0
+        this._introTween = null
+      },
+    })
+
+    return this._introTween
   }
 
   resize(viewport: Viewport) {
@@ -380,6 +430,11 @@ class HeroShader {
     const y = -(rect.top - Properties.lenis.scroll + rect.height * 0.5 - Properties.viewportHeight * 0.5) / f
     this.mesh.position.set(x, y, 0)
   }
+
+  destroy() {
+    this._introTween?.kill()
+    this._introTween = null
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -389,7 +444,9 @@ class Work {
   // html
   el?: HTMLElement
   selectorContainer?: HTMLElement
+  diagram?: HTMLElement
   names: HTMLElement[] = []
+  namesInner: HTMLElement[] = []
   roles: HTMLElement[] = []
   categories: HTMLElement[] = []
   years: HTMLElement[] = []
@@ -397,6 +454,7 @@ class Work {
 
   // split text instances
   nameSplits: SplitText[] = []
+  nameInnerSplits: SplitText[] = []
   roleSplits: SplitText[] = []
   categorySplits: SplitText[] = []
   yearSplits: SplitText[] = []
@@ -406,6 +464,64 @@ class Work {
 
   // variables
   prevActive = 0
+  private _onMouseMove: ((e: MouseEvent) => void) | null = null
+  private _onMouseLeave: (() => void) | null = null
+
+  // tooltip
+  private _tooltip: HTMLDivElement | null = null
+  private _typewriterInterval: ReturnType<typeof setInterval> | null = null
+  private _tooltipText = "view case study"
+
+  /* --------------------------------- tooltip -------------------------------- */
+  private startTypewriter() {
+    if (!this._tooltip) return
+    this._tooltip.textContent = ""
+
+    let i = 0
+    this._typewriterInterval = setInterval(() => {
+      if (!this._tooltip || i >= this._tooltipText.length) {
+        if (this._typewriterInterval) clearInterval(this._typewriterInterval)
+        this._typewriterInterval = null
+        return
+      }
+      this._tooltip.textContent += this._tooltipText[i]
+      i++
+    }, 40)
+  }
+
+  private stopTypewriter() {
+    if (this._typewriterInterval) {
+      clearInterval(this._typewriterInterval)
+      this._typewriterInterval = null
+    }
+  }
+
+  private onDiagramMouseMove = (e: MouseEvent) => {
+    if (!this._tooltip) return
+    this._tooltip.style.left = `${e.clientX + 16}px`
+    this._tooltip.style.top = `${e.clientY + 16}px`
+  }
+
+  private onDiagramMouseEnter = () => {
+    if (!this._tooltip) return
+    this.stopTypewriter()
+    this._tooltip.style.opacity = "1"
+    this._tooltip.style.transform = "translateY(0)"
+    this.startTypewriter()
+  }
+
+  private onDiagramMouseLeave = () => {
+    if (!this._tooltip) return
+    this.stopTypewriter()
+    this._tooltip.textContent = ""
+    this._tooltip.style.opacity = "0"
+    this._tooltip.style.transform = "translateY(4px)"
+  }
+
+  private onDiagramClick = () => {
+    const slug = WORKS[this.prevActive]?.slug
+    if (slug) Properties.routeManager.push(`case-study/${slug}`)
+  }
 
   /* -------------------------------- selector -------------------------------- */
   onClick = (e: Event) => {
@@ -419,6 +535,13 @@ class Work {
 
     // animate out
     tl.to(this.nameSplits[this.prevActive].words, { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" }, 0)
+    if (this.nameInnerSplits[this.prevActive]) {
+      tl.to(
+        this.nameInnerSplits[this.prevActive].words,
+        { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" },
+        0
+      )
+    }
     tl.to(
       this.roleSplits[this.prevActive].chars,
       { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
@@ -443,6 +566,14 @@ class Work {
       { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
       0
     )
+    if (this.nameInnerSplits[index]) {
+      tl.fromTo(
+        this.nameInnerSplits[index].words,
+        { y: "100%" },
+        { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+        0
+      )
+    }
     tl.fromTo(
       this.roleSplits[index].chars,
       { y: "100%" },
@@ -487,6 +618,8 @@ class Work {
   }
 
   buildHtml(el: HTMLElement) {
+    this.destroy()
+
     this.el = el
 
     // selector is a sibling of el, so query from the closest section
@@ -498,7 +631,9 @@ class Work {
     }
 
     // find els
+    this.diagram = section?.querySelector<HTMLElement>("[data-video-diagram]") ?? undefined
     this.names = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name]") ?? [])
+    this.namesInner = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name-inner]") ?? [])
     this.roles = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-role]") ?? [])
     this.categories = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-category]") ?? [])
     this.years = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-year]") ?? [])
@@ -508,6 +643,12 @@ class Work {
 
     gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
     this.nameSplits = this.names.map((el, i) => {
+      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
+      if (i !== 0) gsap.set(split.words, { y: "100%" })
+
+      return split
+    })
+    this.nameInnerSplits = this.namesInner.map((el, i) => {
       const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
       if (i !== 0) gsap.set(split.words, { y: "100%" })
 
@@ -533,6 +674,44 @@ class Work {
     })
 
     this.videoShader.buildHtml(el)
+
+    // hover tooltip on diagram
+    this._tooltip = section?.querySelector<HTMLDivElement>("[data-work-tooltip]") ?? null
+    if (this.diagram) {
+      this.diagram.addEventListener("mousemove", this.onDiagramMouseMove)
+      this.diagram.addEventListener("mouseenter", this.onDiagramMouseEnter)
+      this.diagram.addEventListener("mouseleave", this.onDiagramMouseLeave)
+      this.diagram.addEventListener("click", this.onDiagramClick)
+      this.diagram.style.cursor = "pointer"
+    }
+
+    // proximity-based scale on selector items
+    if (this.selectorContainer && this.selectors.length > 0) {
+      const RADIUS = 80 // px influence radius
+      const MAX_SCALE = 1.3
+      const MIN_SCALE = 1
+
+      this._onMouseMove = (e: MouseEvent) => {
+        for (const sel of this.selectors) {
+          const rect = sel.getBoundingClientRect()
+          const cx = rect.left + rect.width / 2
+          const cy = rect.top + rect.height / 2
+          const dist = Math.hypot(e.clientX - cx, e.clientY - cy)
+          const t = Math.max(0, 1 - dist / RADIUS)
+          const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t * t
+          sel.style.transform = `scale(${scale})`
+        }
+      }
+
+      this._onMouseLeave = () => {
+        for (const sel of this.selectors) {
+          sel.style.transform = "scale(1)"
+        }
+      }
+
+      this.selectorContainer.addEventListener("mousemove", this._onMouseMove)
+      this.selectorContainer.addEventListener("mouseleave", this._onMouseLeave)
+    }
   }
 
   /** Update mesh size on resize */
@@ -543,15 +722,48 @@ class Work {
   /** Sync mesh position to the DOM element each frame */
   update(viewport: Viewport) {
     this.videoShader.update(viewport)
+    this.syncInnerLabels()
+  }
+
+  /** Position inner labels to match outer labels in screen space, offset by diagram rect */
+  private syncInnerLabels() {
+    if (!this.diagram || this.names.length === 0 || this.namesInner.length === 0) return
+    const dRect = this.diagram.getBoundingClientRect()
+
+    for (let i = 0; i < this.namesInner.length; i++) {
+      const outer = this.names[i]
+      if (!outer) continue
+      const oRect = outer.getBoundingClientRect()
+      this.namesInner[i].style.left = `${oRect.left - dRect.left}px`
+      this.namesInner[i].style.top = `${oRect.top - dRect.top}px`
+      this.namesInner[i].style.width = `${oRect.width}px`
+    }
   }
 
   destroy() {
     this.videoShader.destroy()
 
     // revert split text
-    ;[...this.nameSplits, ...this.roleSplits, ...this.categorySplits, ...this.yearSplits].forEach((s) => s.revert())
+    ;[
+      ...this.nameSplits,
+      ...this.nameInnerSplits,
+      ...this.roleSplits,
+      ...this.categorySplits,
+      ...this.yearSplits,
+    ].forEach((s) => s.revert())
 
     this.selectorContainer?.removeEventListener("click", this.onClick)
+    if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
+    if (this._onMouseLeave) this.selectorContainer?.removeEventListener("mouseleave", this._onMouseLeave)
+
+    // tooltip cleanup
+    this.stopTypewriter()
+    if (this.diagram) {
+      this.diagram.removeEventListener("mousemove", this.onDiagramMouseMove)
+      this.diagram.removeEventListener("mouseenter", this.onDiagramMouseEnter)
+      this.diagram.removeEventListener("mouseleave", this.onDiagramMouseLeave)
+      this.diagram.removeEventListener("click", this.onDiagramClick)
+    }
   }
 }
 
@@ -564,7 +776,7 @@ class Archives {
   private _typewriterInterval: ReturnType<typeof setInterval> | null = null
   private _listContainer: HTMLElement | null = null
 
-  private text = "enter live site"
+  private text = "selected study"
 
   /* --------------------------------- tooltip -------------------------------- */
   private startTypewriter() {
@@ -616,6 +828,8 @@ class Archives {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const titleEl = section.querySelector<HTMLElement>("[data-archive-title]")
     if (!titleEl) return
 
@@ -701,9 +915,12 @@ class Craft {
   private _slides: HTMLElement[] = []
   private _totalScrollHeight = 0
   private _scrollHandler: (() => void) | null = null
+  private _bubble: BubbleLinkAnim | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     this._section = section
     this._slidesContainer = section.querySelector<HTMLElement>("[data-craft-slides]")
     this._contentContainer = section.querySelector<HTMLElement>("[data-craft-content]")
@@ -717,6 +934,9 @@ class Craft {
 
     this._scrollHandler = () => this.onScroll()
     Properties.lenis.on("scroll", this._scrollHandler)
+
+    const bubbleEl = section.querySelector<HTMLElement>("[data-bubble-link]")
+    if (bubbleEl) this._bubble = new BubbleLinkAnim(bubbleEl)
   }
 
   private onScroll() {
@@ -758,6 +978,11 @@ class Craft {
 
     this._contentContainer.style.opacity = String(opacity)
     this._contentContainer.style.pointerEvents = opacity > 0 ? "auto" : "none"
+
+    // trigger bubble animation once when content fades in
+    if (opacity > 0.5 && this._bubble) {
+      this._bubble.trigger()
+    }
   }
 
   resize() {
@@ -825,6 +1050,8 @@ class About {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const letterEl = section.querySelector<HTMLElement>("[data-about-letter]")
     const subtitleEl = section.querySelector<HTMLElement>("[data-about-subtitle]")
     const bodyEl = section.querySelector<HTMLElement>("[data-about-body]")
@@ -964,6 +1191,8 @@ class TechStack {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     // title: split by lines, animate in
     const titleEl = section.querySelector<HTMLElement>("[data-tech-title]")
     if (titleEl) {
@@ -1043,6 +1272,8 @@ class Blog {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const titleEl = section.querySelector<HTMLElement>("[data-blog-title]")
     const descEl = section.querySelector<HTMLElement>("[data-blog-desc]")
 
@@ -1111,6 +1342,8 @@ class Footer {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const headingEl = section.querySelector<HTMLElement>("[data-footer-heading]")
     const descEl = section.querySelector<HTMLElement>("[data-footer-desc]")
     const topEls = section.querySelectorAll<HTMLElement>("[data-footer-top]")
@@ -1121,10 +1354,12 @@ class Footer {
 
     // split heading + desc by lines
     if (headingEl) {
-      this._headingSplit = new SplitText(headingEl, { type: "lines", autoSplit: true })
+      this._headingSplit?.revert()
+      this._headingSplit = new SplitText(headingEl, { type: "lines" })
     }
     if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+      this._descSplit?.revert()
+      this._descSplit = new SplitText(descEl, { type: "lines" })
     }
 
     // set initial states — smaller offsets for subtlety
@@ -1190,6 +1425,19 @@ class Footer {
       this._tl.to(Array.from(bottomEls), { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 }, t + 1.0)
     }
 
+    this._tl.eventCallback("onComplete", () => {
+      // clear inline opacity so CSS defaults take over on resize
+      const els = [...Array.from(topEls), ...Array.from(formItems), ...Array.from(linkEls), ...Array.from(bottomEls)]
+      if (sendEl) els.push(sendEl)
+      els.forEach((el) => gsap.set(el, { clearProps: "opacity" }))
+
+      // revert splits to restore original DOM (no stale line wrappers on resize)
+      this._headingSplit?.revert()
+      this._headingSplit = null
+      this._descSplit?.revert()
+      this._descSplit = null
+    })
+
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
   }
 
@@ -1217,9 +1465,12 @@ export class HomeRenderer extends DefaultRenderer {
   about: About
   blog: Blog
   footer: Footer
+  // private _sceneBuilt = false
 
   // dom
   private _targetEl: HTMLElement | null = null
+  private _heroIntroTl: gsap.core.Timeline | null = null
+  private _heroBodySplit: SplitText | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1235,7 +1486,6 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   buildScene() {
-    // init scene
     // this.scene.add(this.backgroundShader.buildScene())
     this.scene.add(this.heroShader.buildScene())
     this.scene.add(this.work.buildScene())
@@ -1251,7 +1501,7 @@ export class HomeRenderer extends DefaultRenderer {
     if (heroEl) this.heroShader.buildHtml(heroEl)
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
-    this.work.buildHtml(this._targetEl)
+    if (this._targetEl) this.work.buildHtml(this._targetEl)
 
     const archivesSection = document.getElementById("archives")
     if (archivesSection) this.archives.buildHtml(archivesSection)
@@ -1275,6 +1525,13 @@ export class HomeRenderer extends DefaultRenderer {
   enable(): void {
     super.enable()
 
+    this.buildHtml()
+    this.resize(Properties.viewportWidth, Properties.viewportHeight)
+
+    // reset shader opacities (may have been zeroed by transitionOut)
+    this.heroShader.uniforms.u_globalOpacity.value = 1.0
+    this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
+
     Properties.composer.addPass(this.renderPass, 0)
     Properties.lenis.scrollTo(0, { immediate: true })
     Properties.lenis.stop()
@@ -1283,6 +1540,11 @@ export class HomeRenderer extends DefaultRenderer {
   destroy(): void {
     super.destroy()
 
+    this._heroIntroTl?.kill()
+    this._heroIntroTl = null
+    this._heroBodySplit?.revert()
+    this._heroBodySplit = null
+    this.heroShader.destroy()
     this.sceneDisposer.destroy()
     this.archives.destroy()
     this.craft.destroy()
@@ -1309,6 +1571,95 @@ export class HomeRenderer extends DefaultRenderer {
   update(_delta: number): void {
     this.heroShader.update(this.viewport)
     this.work.update(this.viewport)
+  }
+
+  /* ------------------------------- transition ------------------------------- */
+  transitionIn(): Promise<void> {
+    // reset elements hidden by a previous transitionOut
+    gsap.killTweensOf(Properties.routeManager.domContainer)
+    gsap.set(Properties.routeManager.domContainer, { autoAlpha: 1 })
+
+    const root = this.element ?? document
+    const pageEl = root.querySelector<HTMLElement>(".page") ?? (root as HTMLElement)
+    gsap.set(pageEl, { autoAlpha: 1 })
+
+    // hero elements
+    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
+    const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
+    const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
+    const bodyEl = root.querySelectorAll<HTMLElement>("[data-hero-body]")
+
+    const heroRevealTween = this.heroShader.animateIn()
+
+    if (!sectionEl && !lineEls.length) return Promise.resolve()
+
+    this._heroIntroTl?.kill()
+
+    // initial states
+    if (sectionEl) {
+      sectionEl.classList.remove("opacity-0")
+      gsap.set(sectionEl, { autoAlpha: 0 })
+    }
+    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
+    gsap.set([introEl].filter(Boolean), { y: 28, autoAlpha: 0 })
+
+    // split body into lines
+    this._heroBodySplit?.revert()
+    this._heroBodySplit = null
+    let bodyLines: Element[] = []
+    if (bodyEl) {
+      this._heroBodySplit = new SplitText(bodyEl, { type: "lines", autoSplit: true })
+      bodyLines = this._heroBodySplit.lines
+      gsap.set(bodyLines, { yPercent: 40, autoAlpha: 0 })
+    }
+
+    return new Promise((resolve) => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onStart: () => {
+          resolve()
+        },
+        onComplete: () => {
+          this._heroIntroTl = null
+        },
+      })
+
+      this._heroIntroTl = tl
+
+      // reveal container
+      tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
+
+      // hero shader
+      if (heroRevealTween) tl.add(heroRevealTween, 0)
+
+      // hero text
+      tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
+      tl.to(introEl, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.6)
+      if (bodyLines.length) {
+        tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
+      }
+    })
+  }
+
+  transitionOut(): Promise<void> {
+    const root = this.element ?? document
+    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
+    const pageEl = root.querySelector<HTMLElement>(".page") ?? (root as HTMLElement)
+
+    return new Promise((resolve) => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.in" },
+        onComplete: resolve,
+      })
+
+      // DOM fade out
+      tl.to(pageEl, { autoAlpha: 0, duration: 0.4 }, 0)
+      if (sectionEl) tl.to(sectionEl, { autoAlpha: 0, duration: 0.3 }, 0)
+
+      // WebGL shader fade out via uniform
+      tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+    })
   }
 
   /* --------------------------------- public --------------------------------- */

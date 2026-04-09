@@ -1,0 +1,80 @@
+---
+import { CRAFT } from "../constants/Craft"
+import BaseLayout from "../layouts/baseLayout.astro"
+import { sectionCSS, sectionInnerCSS, textDisplayLg, textSubtitle } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+---
+
+<BaseLayout title="Craft" description="Motion studies, rendering experiments, and interface prototypes.">
+  <div class="page">
+    <section data-craft-section class={cn(sectionCSS, "mt-28 pb-40 opacity-0")}>
+      <div class={cn(sectionInnerCSS)}>
+        <div class="flex items-start gap-2">
+          <h1 data-craft-title class={textDisplayLg}>Craft</h1>
+          <p data-craft-count class={textSubtitle}>({CRAFT.length})</p>
+        </div>
+
+        <p data-craft-desc class={cn("mt-6 max-w-[34em]", textSubtitle, "whitespace-normal text-neutral-700")}>
+          A library of smaller builds, motion studies, and rendering experiments. Useful for seeing how I test a single
+          idea before it belongs inside a larger case study.
+        </p>
+
+        <div data-craft-items class="mt-14 columns-1 gap-6 lg:columns-2 lg:gap-2 xl:columns-3">
+          {
+            CRAFT.map((item) => (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-craft-item
+                class="group mb-6 block break-inside-avoid lg:mb-2"
+              >
+                <div class="relative overflow-hidden rounded-[8px]" style={`aspect-ratio: ${item.aspect};`}>
+                  <img
+                    src={`/assets/craft/${item.img}`}
+                    alt=""
+                    class={cn(
+                      "h-full w-full object-cover",
+                      "transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                    )}
+                    loading="lazy"
+                  />
+                  <video
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    class={cn(
+                      "absolute inset-0 h-full w-full object-cover",
+                      "opacity-0",
+                      "transition-opacity duration-500 ease-out group-hover:opacity-100"
+                    )}
+                    data-craft-video
+                  >
+                    <source src={`/assets/craft/${item.video}.mp4`} type="video/mp4" />
+                  </video>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+
+        <!-- tooltip -->
+        <div
+          data-craft-tooltip
+          class={cn(
+            "fixed z-[100]",
+            "pointer-events-none whitespace-nowrap",
+            "rounded px-3 py-1.5",
+            "bg-neutral-900/90 text-neutral-100",
+            "font-mono text-xs tracking-[0.02em]",
+            "translate-y-1 opacity-0",
+            "transition-[opacity,transform] duration-150 ease-out"
+          )}
+        >
+          enter live site
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

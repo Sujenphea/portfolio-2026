@@ -1,0 +1,40 @@
+---
+import { sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface NavItem {
+  label: string
+  href: string
+}
+
+interface Props {
+  items: NavItem[]
+}
+
+const { items } = Astro.props
+---
+
+<div
+  id="mobile-nav-panel"
+  data-mobile-nav-panel
+  class="pointer-events-none fixed top-2 right-2 z-[0] w-[300px] xl:hidden"
+  hidden
+>
+  <div class="relative overflow-hidden rounded-[10px] pt-20">
+    <div data-mobile-nav-bg class="absolute inset-0 bg-neutral-800"></div>
+
+    <div data-mobile-nav-content class={cn(sectionInnerCSS, "relative z-[1] flex flex-col gap-2 px-4 py-4")}>
+      {
+        items.map((item) => (
+          <a
+            data-main-nav-mobile-item
+            href={item.href}
+            class={cn("overflow-hidden px-2 py-3", "text-[20px] font-medium tracking-[0.42px] text-neutral-100")}
+          >
+            <p data-main-nav-mobile-label>{item.label}</p>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>

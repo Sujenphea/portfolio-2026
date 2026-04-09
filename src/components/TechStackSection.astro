@@ -8,13 +8,13 @@ interface Props {
 
 const { class: className } = Astro.props
 
-const items = ["React", "Next.js", "Typescript", "Tailwind", "Framer Motion", "GSAP", "CMS", "Figma"]
+const items = ["React", "Next.js", "Astro", "TypeScript", "GSAP", "Three.js", "Tailwind CSS", "Playwright"]
 ---
 
 <section id="tech-stack" class={cn(sectionCSS, className)}>
   <div class={cn(sectionInnerCSS, "flex flex-col gap-10 xl:flex-row xl:gap-20")}>
     <!-- heading -->
-    <div data-tech-title class={cn(textHeadingLg, "xl:text-center")}>Tech Stack</div>
+    <div data-tech-title class={cn(textHeadingLg, "xl:text-center")}>Tools I Reach For</div>
 
     <!-- content -->
     <div class={cn("grow", "flex flex-col")}>

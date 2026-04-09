@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/baseLayout.astro"
+import ProgressNav from "../../components/ProgressNav.astro"
 import {
   sectionCSS,
   sectionInnerCSS,
@@ -13,45 +14,61 @@ import { cn } from "../../utils/utils"
 
 const PERF = [
   {
-    title: "Animations only run when visible.",
-    desc: "Off-screen sections pause entirely via IntersectionObserver.",
+    title: "Motion supports reading instead of distracting from it.",
+    desc: "Scroll position, parallax offsets, and accordion progress live in refs and update imperatively. React never re-renders during scroll, so the page keeps its calm, premium feel instead of fighting the visitor.",
   },
 
   {
-    title: "Zero layout thrashing.",
-    desc: "Transform and opacity only. No layout properties, no main-thread repaints.",
+    title: "Only cheap properties animate.",
+    desc: "Every animation stays on transform and opacity. No width, height, top, or left changes, so motion stays smooth on mid-range hardware instead of degrading into jank.",
   },
   {
-    title: "Zero React re-renders during scroll.",
-    desc: "Animation state lives outside React. Scrolling never triggers a re-render.",
+    title: "Heavy sections go quiet off-screen.",
+    desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. The heavier visual moments only run when they are helping the visitor, not all the time.",
   },
+]
 
+const TRADEOFFS = [
   {
-    title: "The trade-off.",
-    desc: "Native img tags instead of Next/Image for parallax. The framework wrapper breaks direct transform control. No responsive images without a custom pipeline.",
+    title: "Raw image control over framework convenience.",
+    desc: "Next/Image makes responsive delivery easier, but its wrapper gets in the way of direct transform control. I used native img elements to keep the motion system simple, then would add a custom image pipeline in production to recover srcset and lazy-loading gains.",
+  },
+  {
+    title: "This is concept work, not commercial proof.",
+    desc: "There was no live client, no stakeholder feedback loop, and no analytics. The decisions are reasoned, but a real engagement would need session recordings, scroll-depth tracking, and enquiry metrics to prove the experience helps conversion rather than just perception.",
+  },
+  {
+    title: "Some motion should earn its keep more aggressively.",
+    desc: "The accordion and content reveals support scanning. Some of the denser parallax treatment is closer to brand expression than proven UX lift. On a client project, I would trim anything that does not clearly strengthen comprehension, trust, or enquiry intent.",
   },
 ]
 ---
 
-<BaseLayout>
+<BaseLayout title="Forma Case Study" description="Architecture studio portfolio with scroll-driven parallax, accordion content, and motion design. Built in React with GSAP and Lenis.">
   <div class={cn("page", "lg:pb-40")}>
     <!-- hero -->
-    <section class={cn(sectionCSS, "mt-20")}>
+    <section id="hero" class={cn(sectionCSS, "mt-20")}>
       <div class={cn(sectionInnerCSS, "relative h-[80vh]", "flex flex-col")}>
         <!-- image -->
-        <div class={cn("relative h-[80vh] w-full overflow-hidden", "z-[1]")}>
-          <img src="/assets/forma/bg.png" class="h-full w-full object-cover" />
+        <div data-hero-image class={cn("relative h-[80vh] w-full overflow-hidden", "z-[1]")}>
+          <img src="/assets/forma/bg.webp" class="h-full w-full object-cover" />
 
           <!-- content: positioned at the bottom edge so text is half-cut -->
           <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
-            <h1 class={"font-heading text-[80px] text-neutral-300 md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+            <h1
+              data-hero-title-inner
+              class={"font-heading text-[80px] text-neutral-300 md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+            >
               Forma
             </h1>
           </div>
         </div>
 
         <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
-          <h1 class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+          <h1
+            data-hero-title-outer
+            class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+          >
             Forma
           </h1>
         </div>
@@ -61,23 +78,31 @@ const PERF = [
     <!-- meta -->
     <section class={cn("mt-[20vh]", sectionCSS)}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
-        <div>
+        <div data-meta-item>
           <p class={cn(textSubtitle)}>Role</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>Design & Frontend Engineering</p>
         </div>
-        <div class="lg:flex lg:flex-col lg:items-end">
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Type</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Self-initiated case study</p>
+        </div>
+        <div data-meta-item>
           <p class={cn(textSubtitle)}>Timeline</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>1 Week</p>
         </div>
-        <div>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Stack</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>
-            Next.js 15 · React · TypeScript · GSAP · Framer Motion · Lenis · Tailwind CSS
+            Next.js 15 · React · TypeScript · GSAP · Lenis · Tailwind CSS
           </p>
         </div>
-        <div class="lg:flex lg:flex-col lg:items-end">
-          <p class={cn(textSubtitle)}>Completion</p>
-          <p class={cn("mt-2", textDesc, "text-neutral-800")}>2026</p>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Brief</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Premium architecture studio site</p>
+        </div>
+        <div data-meta-item>
+          <p class={cn(textSubtitle)}>Live</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>forma.sujen.co</p>
         </div>
       </div>
     </section>
@@ -85,76 +110,136 @@ const PERF = [
     <!-- description -->
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
-        <p class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          A portfolio site for an architecture studio. 58 projects. Scroll-driven animations. Built to feel as
-          considered as the buildings it showcases.
+        <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
+          Forma started as a simple question I kept coming back to: how do you make a studio feel calm, premium, and
+          trustworthy before a visitor has even read much? I used a fictional architecture studio to explore that
+          problem without the usual client constraints.
         </p>
       </div>
     </section>
 
     <!-- brief -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="brief" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <!-- left: heading -->
-        <h2 class={cn(textHeadingLg)}>The User</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>The Brief</h2>
 
         <!-- right: description -->
-        <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-          Architecture clients compare 3-5 firms. They scan, not read. The site needed to reward scanning while
-          encouraging slower exploration for those who stay.
+        <div class="space-y-6">
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Architecture studios are judged very quickly. People scan for taste, clarity, and a feeling that the work is
+            worth a conversation. If that first impression feels generic, the enquiry is probably gone before services
+            or process matter.
+          </p>
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            I did not want it to become another image grid with better typography. The challenge was to make it feel
+            spacious and considered, explain services without breaking the reading flow, and keep the motion controlled
+            enough that it still felt credible on slower devices.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- results -->
+    <section id="results" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>What This Case Study Proves</h2>
+
+        <!-- scores -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
+          <div data-result="0" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
+          </div>
+          <div data-result="0.1" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
+          </div>
+          <div data-result="0.2" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
+          </div>
+          <div data-result="0.3" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
+          </div>
+        </div>
+
+        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>
+          Desktop Lighthouse snapshot on the production build.
+        </p>
+
+        <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
+          The first useful signal is technical: the visual direction did not have to come at the cost of a sluggish
+          experience. The expensive part is bundle size, not runtime behaviour. Scrolling and animation do not block the
+          main thread.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          The second useful signal is process. Accessibility dropped to 96 because of a third-party library and a few
+          contrast misses on secondary text. The fixes were straightforward once surfaced, which is exactly why they
+          should be caught earlier and backed by automation.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          What it does not prove is business lift. On a real engagement, the next layer would be scroll-depth tracking,
+          session recordings, and enquiry attribution to learn which moments actually strengthen intent instead of just
+          improving perception.
         </p>
       </div>
     </section>
 
     <!-- visual system -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="visual-system" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Visual System</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>What I Changed</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
-          <div class="flex flex-col gap-6 lg:gap-10">
+          <div data-fade-up class="flex flex-col gap-6 lg:gap-10">
             <div class={cn("aspect-[16/9] w-full bg-neutral-200", "flex items-center justify-center")}>
-              <img src="/assets/forma/spacing.png" class={"object-center object-fit"} />
+              <img src="/assets/forma/spacing.webp" class={"object-center object-fit"} />
             </div>
 
             <div class="pr-6">
               <h3 class={textSubtitle}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Three increments: tight within sections, generous between them, wide desktop margins. The oversized
-                first-line indent borrows from editorial print layout.
+                I reduced the system to three spacing modes: tight inside modules, generous between sections, and wide
+                desktop margins. That simplicity does most of the work. The page feels curated instead of crowded.
               </p>
             </div>
           </div>
-          <div class="flex flex-col gap-6 lg:gap-10">
+          <div data-fade-up="0.1" class="flex flex-col gap-6 lg:gap-10">
             <div class={cn("aspect-[16/9] w-full bg-neutral-200", "flex items-center justify-center")}>
-              <img src="/assets/forma/color.png" />
+              <img src="/assets/forma/color.webp" />
             </div>
 
             <div class="pr-6">
               <h3 class={textSubtitle}>Colour</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Warm earth tones on a cream base. Browns and tans that reflect materiality without being literal. One
-                colour family kept every page cohesive without effort.
+                Warm earth tones on a cream base let the work feel tactile without becoming decorative for its own sake.
+                One restrained colour family kept the site coherent and expensive-looking.
               </p>
             </div>
           </div>
           <div
+            data-fade-up
             class={cn(
               "lg:col-span-2",
               "grid grid-cols-1 items-center gap-x-4 gap-y-6 lg:grid-cols-2 lg:gap-y-10 xl:gap-x-10"
             )}
           >
             <div class={cn("w-full bg-neutral-200", "p-10", "flex items-center justify-center")}>
-              <img src="/assets/forma/typography.png" class={"object-center object-fit"} />
+              <img src="/assets/forma/typography.webp" class={"object-center object-fit"} />
             </div>
 
             <div class="pr-6">
               <h3 class={textSubtitle}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
-                meant zero visual-direction debates mid-build.
+                Two fonts, one role each. CabinetGrotesk carries tone and hierarchy. GeneralSans handles longer reading.
+                That split kept the visual language clear and sped up implementation decisions.
               </p>
             </div>
           </div>
@@ -163,34 +248,35 @@ const PERF = [
     </section>
 
     <!-- accordion -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="accordion" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Scroll-driven Services Accordion</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>A Better Way To Explain Services</h2>
 
         <!-- image + content side by side -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: image -->
-          <div class="w-full bg-neutral-100">
-            <img src="/assets/forma/accordion.png" class="h-full w-full object-contain" />
+          <div data-fade-up class="w-full bg-neutral-100">
+            <img src="/assets/forma/accordion.webp" class="h-full w-full object-contain" />
           </div>
 
           <!-- right: why + how -->
-          <div class="space-y-20">
+          <div data-fade-up="0.1" class="space-y-20">
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force
-                a mode switch. The scroll approach keeps the user in flow.
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                I tested tabs first. They worked, but they interrupted the scan. The visitor had to stop, choose, and
+                reorient. The scroll-driven version keeps service information moving at the pace the visitor already
+                set, which makes the page feel easier to understand.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                React wants to re-render every time scroll position changes: 60 re-renders per second. Instead, each
-                accordion item exposes play/pause controls that bypass React entirely. Zero re-renders during the entire
-                interaction.
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Under the hood, each accordion item keeps its GSAP timeline in a ref and exposes imperative play and
+                pause methods. ScrollTrigger talks to those directly, so the interaction stays smooth without React
+                trying to re-render on every scroll tick.
               </p>
             </div>
           </div>
@@ -199,68 +285,47 @@ const PERF = [
     </section>
 
     <!-- parallax -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="parallax" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Parallax as Spatial Design</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Depth Without A Gallery Feel</h2>
 
         <!-- content -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 xl:gap-x-10")}>
+          <!-- right: image -->
+          <div data-fade-up class={cn("w-full bg-neutral-300")}>
+            <img src="/assets/forma/parallax.webp" class="h-full w-full object-contain" />
+          </div>
+
           <!-- left: content -->
-          <div class={cn("order-2 lg:order-1", "space-y-20")}>
+          <div data-fade-up="0.1" class={cn("space-y-20", "grid lg:grid-cols-2")}>
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Static image grids flatten a portfolio into a catalogue. Layering images at different scroll speeds
-                creates depth, like walking through a building: things at different distances move at different rates.
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Static image grids can make premium work feel interchangeable. Layering images at different scroll
+                speeds gave the site a sense of depth, so browsing it feels closer to moving through a space than
+                flipping through a catalogue.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
-              <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Each image has three transform layers: fade, scroll parallax, and mouse parallax. Nine images times
-                three layers means 27 concurrent calculations per frame, all handled outside React.
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Each image combines scroll-driven depth, subtle cursor offset, and viewport-tied opacity. That is a lot
+                of moving parts, but keeping the values in refs and writing styles directly meant the effect stayed
+                lightweight enough to feel intentional rather than fragile.
               </p>
             </div>
           </div>
-
-          <!-- right: image -->
-          <div class={cn("order-1 lg:order-2", "w-full bg-neutral-300")}>
-            <img src="/assets/forma/parallax.png" class="h-full w-full object-contain" />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- preloader -->
-    <section class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 class={cn("mx-auto", textHeadingLg, "text-center")}>The Preloader Transition</h2>
-
-        <!-- image -->
-        <div class={cn("mt-10 lg:mt-20", "mx-auto h-[250px] w-full max-w-[800px] bg-neutral-300 lg:h-[500px]")}></div>
-
-        <!-- content -->
-        <div class={cn("mt-10 lg:mt-20", "mx-auto max-w-[720px]", "space-y-10", "flex flex-col items-center")}>
-          <p class={cn(textDesc, "max-w-[30em] text-center text-neutral-800")}>
-            The logo fills in character by character, then slides into its final navbar position in one continuous
-            motion. No cut between loading and loaded.
-          </p>
-          <p class={cn(textDesc, "max-w-[30em] text-center text-neutral-800")}>
-            The preloader logo and navbar logo are two separate elements bridged by a FLIP animation: measure where it
-            is, measure where it needs to go, animate the difference. Looks like one element moving through space.
-          </p>
         </div>
       </div>
     </section>
 
     <!-- mobile -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="mobile" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Mobile Needed Its Own Experience</h2>
 
         <!-- image -->
         <div
@@ -271,24 +336,25 @@ const PERF = [
             "flex items-center justify-center"
           )}
         >
-          <img src="/assets/forma/mobile.png" class={" object-contain max-h-full"} />
+          <img data-fade-up src="/assets/forma/mobile.webp" class={" object-contain max-h-full"} />
         </div>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
-          <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+          <div data-fade-up class="space-y-2 lg:space-y-4 xl:space-y-6">
             <p class={textSubtitle}>Why</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
-              touch. Rather than degrade, I built separate mobile interaction models entirely.
+            <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              Desktop relies on hover, cursor parallax, and scroll-linked interaction. None of that maps cleanly to
+              touch. Shrinking the desktop site would have created a compromised mobile version instead of a good one.
             </p>
           </div>
 
-          <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+          <div data-fade-up="0.1" class="space-y-2 lg:space-y-4 xl:space-y-6">
             <p class={textSubtitle}>How</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              A breakpoint hook swaps entire component implementations, not CSS visibility toggles. Each device only
-              runs the code it needs.
+            <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+              A breakpoint hook swaps whole component implementations, not just visibility. Mobile never mounts the
+              desktop listeners or timelines. It gets simpler motion, larger tap targets, and only the code it actually
+              needs.
             </p>
           </div>
         </div>
@@ -296,37 +362,50 @@ const PERF = [
     </section>
 
     <!-- performance -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <section id="performance" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Performance</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Why It Still Feels Fast</h2>
 
         <!-- grid -->
         <div class={cn("mt-10 lg:mt-20", "grid gap-4 lg:grid-cols-2 xl:grid-cols-4 xl:gap-10")}>
-          <div class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Parallax layers
           </div>
-          <div class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.05"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Scroll-triggered reveals
           </div>
-          <div class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.1"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             Text splitting
           </div>
-          <div class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}>
+          <div
+            data-fade-up="0.15"
+            class={cn("aspect-square", "flex items-center justify-center", textSubtitle, "bg-neutral-200")}
+          >
             A 3D testimonial carousel
           </div>
         </div>
 
         <!-- text -->
-        <p class={cn("mt-20 lg:mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
-          All of this could tank performance if handled carelessly.
+        <p data-perf-statement class={cn("mt-20 lg:mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
+          Premium motion only helps if the site still feels easy to use. Every technical choice here was made to protect
+          that feeling.
         </p>
 
         <!-- grid -->
         <div class={cn("mt-20 lg:mt-40", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
           {
             PERF.map((item) => (
-              <div class="flex justify-center">
+              <div data-fade-up class="flex justify-center">
                 <div>
                   <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
                   <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
@@ -338,73 +417,320 @@ const PERF = [
       </div>
     </section>
 
-    <!-- results -->
-    <section class={cn(sectionCSS, "mt-40")}>
+    <!-- trade-offs -->
+    <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 class={cn(textHeadingLg)}>Results</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Honest Trade-offs</h2>
 
-        <!-- scores -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
-          <div class="flex flex-col items-center">
-            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
-          </div>
-          <div class="flex flex-col items-center">
-            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
-          </div>
-          <div class="flex flex-col items-center">
-            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
-          </div>
-          <div class="flex flex-col items-center">
-            <p class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
-          </div>
+        <!-- grid -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
+          {
+            TRADEOFFS.map((item) => (
+              <div data-fade-up class="flex justify-center">
+                <div>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
         </div>
-
-        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores.</p>
       </div>
     </section>
 
     <!-- learn -->
-    <section class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
+    <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
       <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
         <!-- heading -->
-        <h2 class={cn("p-4", textHeadingLg)}>What I learned</h2>
+        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I'd Do In Production</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
-          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Keep the system work early.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              When the system is strong, individual decisions become easier.
+              Two fonts, one colour family, and three spacing increments made the whole build faster and more
+              consistent. On a client engagement, I would formalize that system even sooner to make reviews and future
+              pages cheaper.
             </p>
           </div>
-          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Every animation I built works. Not every animation I built was necessary.
-            </p>
-          </div>
-          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              Mobile is a design problem, not a scaling problem.
+              Trim anything that does not earn trust.
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Separate interaction models for touch and cursor was more work, but better than forcing one component to
-              do both.
+              The parallax and accordion support how the page is read. The 3D testimonial carousel adds less business
+              value than complexity. In production, I would cut or simplify any effect that does not clearly improve
+              perception or understanding.
             </p>
           </div>
-          <div class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Start mobile as its own brief.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
+              Treating touch as a separate interaction model took more time, but produced a better result. I would make
+              that split explicit in planning rather than discovering it mid-build.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Audit accessibility earlier.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              A few small misses created a measurable Lighthouse drop. That is exactly the kind of issue that should be
+              caught by process, not by cleanup at the end.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Keep the framework boundary clean.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Keeping animation state out of React was not a workaround. It was the reason the page stayed smooth. I
+              would keep that boundary on any build where motion quality matters.
             </p>
           </div>
         </div>
       </div>
     </section>
   </div>
+
+  <ProgressNav
+    sections={[
+      { id: "hero", label: "Hero" },
+      { id: "brief", label: "Problem" },
+      { id: "results", label: "Proof" },
+      { id: "visual-system", label: "Changes" },
+      { id: "accordion", label: "Services" },
+      { id: "parallax", label: "Depth" },
+      { id: "mobile", label: "Mobile" },
+      { id: "performance", label: "Speed" },
+      { id: "tradeoffs", label: "Trade-offs" },
+      { id: "learn", label: "Production" },
+    ]}
+  />
 </BaseLayout>
+
+<script>
+  import gsap from "gsap"
+  import { ScrollTrigger } from "gsap/ScrollTrigger"
+  import { SplitText } from "gsap/SplitText"
+  import { Properties } from "../../utils/properties"
+  import { initProgressNav } from "../../components/ProgressNav"
+
+  gsap.registerPlugin(ScrollTrigger, SplitText)
+
+  const scroller = Properties.lenis?.options?.wrapper || undefined
+
+  // --- Hero: scale-in image + slide-up titles ---
+  function animateHero() {
+    const heroImage = document.querySelector("[data-hero-image]") as HTMLElement
+    const heroTitleInner = document.querySelector("[data-hero-title-inner]") as HTMLElement
+    const heroTitleOuter = document.querySelector("[data-hero-title-outer]") as HTMLElement
+    if (!heroImage || !heroTitleInner || !heroTitleOuter) return
+
+    gsap.set(heroImage, { opacity: 0, scale: 1.05 })
+    gsap.set([heroTitleInner, heroTitleOuter], { opacity: 0, y: 30 })
+
+    setTimeout(() => {
+      gsap.to(heroImage, { opacity: 1, scale: 1, duration: 1.4, ease: "power3.out" })
+      gsap.to([heroTitleInner, heroTitleOuter], {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: "power3.out",
+        delay: 0.4,
+      })
+    }, 3500)
+  }
+
+  // --- Meta: staggered fade-in ---
+  function animateMeta() {
+    const items = document.querySelectorAll("[data-meta-item]")
+    if (!items.length) return
+
+    gsap.set(items, { opacity: 0 })
+
+    ScrollTrigger.create({
+      trigger: items[0]?.parentElement,
+      start: "top 90%",
+      scroller,
+      onEnter: () => {
+        gsap.to(items, { opacity: 1, duration: 0.8, ease: "power1.out", stagger: 0.1 })
+      },
+      once: true,
+    })
+  }
+
+  // --- Description: line-by-line reveal ---
+  function animateDescription() {
+    const el = document.querySelector("[data-description]") as HTMLElement
+    if (!el) return
+
+    const split = new SplitText(el, { type: "lines", autoSplit: true })
+    gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 85%",
+      scroller,
+      onEnter: () => {
+        gsap.to(split.lines, {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          stagger: 0.1,
+        })
+      },
+      once: true,
+    })
+  }
+
+  // --- Section headings: line split reveal ---
+  function animateHeadings() {
+    document.querySelectorAll("[data-heading]").forEach((heading) => {
+      const split = new SplitText(heading, { type: "lines", autoSplit: true })
+      gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+      ScrollTrigger.create({
+        trigger: heading,
+        start: "top 85%",
+        scroller,
+        onEnter: () => {
+          gsap.to(split.lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.1,
+          })
+        },
+        once: true,
+      })
+    })
+  }
+
+  // --- Fade-up elements (images, text blocks, grid items) ---
+  function animateFadeUp() {
+    document.querySelectorAll("[data-fade-up]").forEach((item) => {
+      gsap.set(item, { opacity: 0, y: 30 })
+
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 90%",
+        scroller,
+        onEnter: () => {
+          const delay = parseFloat((item as HTMLElement).dataset.fadeUp || "0")
+          gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay, ease: "power3.out" })
+        },
+        once: true,
+      })
+    })
+  }
+
+  // --- Performance statement: line reveal ---
+  function animatePerfStatement() {
+    const el = document.querySelector("[data-perf-statement]") as HTMLElement
+    if (!el) return
+
+    const split = new SplitText(el, { type: "lines", autoSplit: true })
+    gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 80%",
+      scroller,
+      onEnter: () => {
+        gsap.to(split.lines, {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1,
+          ease: "power3.out",
+          stagger: 0.1,
+        })
+      },
+      once: true,
+    })
+  }
+
+  // --- Results: count-up numbers ---
+  function animateResults() {
+    document.querySelectorAll("[data-result]").forEach((item) => {
+      const numEl = item.querySelector("[data-result-number]") as HTMLElement
+      if (!numEl) return
+
+      const target = parseInt(numEl.textContent || "0")
+      gsap.set(item, { opacity: 0, y: 20 })
+
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 90%",
+        scroller,
+        onEnter: () => {
+          const delay = parseFloat((item as HTMLElement).dataset.result || "0")
+          gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay, ease: "power3.out" })
+          const counter = { val: 0 }
+          gsap.to(counter, {
+            val: target,
+            duration: 1.2,
+            delay: delay + 0.2,
+            ease: "power2.out",
+            onUpdate: () => {
+              numEl.textContent = Math.round(counter.val).toString()
+            },
+          })
+        },
+        once: true,
+      })
+    })
+  }
+
+  // --- Learned section: staggered items ---
+  function animateLearned() {
+    document.querySelectorAll("[data-learned]").forEach((item, i) => {
+      gsap.set(item, { opacity: 0, y: 20 })
+
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 90%",
+        scroller,
+        onEnter: () => {
+          gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power3.out" })
+        },
+        once: true,
+      })
+    })
+  }
+
+  // --- Split lines: body paragraphs reveal line by line ---
+  function animateSplitLines() {
+    document.querySelectorAll("[data-split-lines]").forEach((el) => {
+      const split = new SplitText(el, { type: "lines", autoSplit: true })
+      gsap.set(split.lines, { yPercent: 30, opacity: 0 })
+
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 90%",
+        scroller,
+        onEnter: () => {
+          gsap.to(split.lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.08,
+          })
+        },
+        once: true,
+      })
+    })
+  }
+
+  animateHero()
+  animateMeta()
+  animateDescription()
+  animateHeadings()
+  animateSplitLines()
+  animateFadeUp()
+  animatePerfStatement()
+  animateResults()
+  animateLearned()
+  initProgressNav()
+</script>

@@ -1,6 +1,8 @@
 import Lenis from "lenis"
 import { PreloaderManager } from "../components/Preloader/PreloaderManager"
 import { BaseDomManager } from "../domManagers/BaseDomManager"
+import { CaseStudyDomManager } from "../domManagers/CaseStudyDomManager"
+import { CraftDomManager } from "../domManagers/CraftDomManager"
 import { HomeDomManager } from "../domManagers/HomeDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
@@ -152,7 +154,10 @@ class AppManager {
 
     // Page DOM managers
     this.pageDomController = new PageDomController()
-    this.pageDomController.register("", (root) => new HomeDomManager(root, this.gl.homeRenderer))
+    this.pageDomController.register("", (root) => new HomeDomManager(root))
+    this.pageDomController.register("craft", (root) => new CraftDomManager(root))
+    this.pageDomController.register("case-study/forma", (root) => new CaseStudyDomManager(root))
+    this.pageDomController.register("case-study/atlas", (root) => new CaseStudyDomManager(root))
 
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()

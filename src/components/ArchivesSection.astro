@@ -1,5 +1,5 @@
 ---
-import { textHeadingLg, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { textDesc, textHeadingLg, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
 interface Props {
@@ -9,31 +9,35 @@ interface Props {
 const { class: className } = Astro.props
 
 const archives = [
-  { year: "2026", name: "Conflux", tags: ["FRONTEND DEVELOPMENT", "UI IMPLEMENTATION"], thumbnail: "/images/archive-01.jpg" },
-  { year: "2025", name: "Meridian", tags: ["CREATIVE DEVELOPMENT", "WEBGL"], thumbnail: "/images/archive-02.jpg" },
-  { year: "2025", name: "Prism", tags: ["UI DESIGN", "MOTION"], thumbnail: "/images/archive-03.jpg" },
-  { year: "2024", name: "Drift", tags: ["FRONTEND DEVELOPMENT", "INTERACTIVE"], thumbnail: "/images/archive-04.jpg" },
-  { year: "2024", name: "Atlas", tags: ["DATA VIZ", "DASHBOARD"], thumbnail: "/images/archive-05.jpg" },
+  { year: "2026", name: "Petal", tags: ["MOTION STUDY", "INTERACTION SYSTEM"] },
+  { year: "2026", name: "Shards", tags: ["WEBGL EXPERIMENT", "TRANSITION DESIGN"] },
+  { year: "2026", name: "Luminis", tags: ["LANDING PAGE", "ATMOSPHERIC MOTION"] },
+  { year: "2025", name: "Orb", tags: ["3D PLAYGROUND", "POINTER INTERACTION"] },
+  { year: "2025", name: "Shizen", tags: ["VISUAL EXPLORATION", "MICRO-SITE"] },
 ]
 ---
 
 <section id="archives" class={cn(sectionCSS, className)}>
   <div class={cn(sectionInnerCSS)}>
     <!-- heading -->
-    <div data-archive-title class={cn(textHeadingLg)}>Dug from the archives</div>
+    <div data-archive-title class={cn(textHeadingLg)}>Smaller Experiments</div>
+
+    <p class={cn("mt-4 max-w-[28em]", textDesc, "text-neutral-700")}>
+      Shorter builds where I test motion, rendering, and interaction ideas before they earn a place in larger case-study
+      work.
+    </p>
 
     <!-- content -->
-    <div class={cn("mt-8", "flex flex-col items-start")}>
+    <ul class={cn("mt-8", "flex flex-col items-start")} role="list">
       {
         archives.map((project) => (
-          <div
+          <li
             data-archive-item
             class={cn(
               "py-4",
               "relative w-full self-stretch",
               "grid grid-cols-6 items-center gap-5 lg:grid-cols-12",
-              "border-b [border-bottom-style:solid] border-neutral-300",
-              "cursor-pointer"
+              "border-b [border-bottom-style:solid] border-neutral-300"
             )}
           >
             <div class={cn("col-span-1 lg:col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
@@ -65,17 +69,19 @@ const archives = [
                   "text-center font-mono text-[14px] leading-[normal] font-normal tracking-[0] text-neutral-900"
                 )}
               >
-                VIEW
+                STUDY
               </div>
             </div>
-          </div>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 
   <div
     data-archive-tooltip
+    role="tooltip"
+    aria-hidden="true"
     class={cn(
       "fixed z-[100]",
       "pointer-events-none whitespace-nowrap",
@@ -86,6 +92,6 @@ const archives = [
       "transition-[opacity,transform] duration-150 ease-out"
     )}
   >
-    enter live site
+    selected study
   </div>
 </section>

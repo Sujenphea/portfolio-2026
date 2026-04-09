@@ -1,0 +1,95 @@
+---
+import { sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface NavItem {
+  label: string
+  href: string
+}
+
+interface Props {
+  items: NavItem[]
+}
+
+const { items } = Astro.props
+---
+
+<div class={cn(sectionInnerCSS, "relative z-[1] h-20", "flex items-center justify-between")}>
+  <a href="/" data-main-nav-brand class="relative">
+    <div data-main-nav-logo class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
+  </a>
+
+  <nav data-main-nav-links class="relative hidden flex-[0_0_auto] items-center justify-center gap-2.5 xl:inline-flex">
+    {
+      items.map((item) => (
+        <a
+          data-main-nav-item
+          href={item.href}
+          class={cn(
+            "relative inline-flex flex-[0_0_auto] flex-col items-center justify-center overflow-hidden px-3.5 py-2.5"
+          )}
+        >
+          <span
+            data-main-nav-dot
+            class={cn(
+              "mb-1",
+              "absolute left-1/2 -translate-x-1/2",
+              "h-[4px] w-[4px]",
+              "rounded-full bg-neutral-700 opacity-0"
+            )}
+          />
+
+          <span
+            data-main-nav-label
+            class={cn(
+              "relative block w-fit",
+              "text-sm leading-[normal] font-medium tracking-[0.42px] text-neutral-700"
+            )}
+          >
+            {item.label}
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <button
+    type="button"
+    data-main-nav-toggle
+    aria-expanded="false"
+    aria-controls="mobile-nav-panel"
+    aria-label="Open navigation menu"
+    class={cn(
+      "relative h-12 w-12",
+      "flex items-center justify-center",
+      "xl:hidden",
+      "rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900"
+    )}
+  >
+    <span class="sr-only">Menu</span>
+    <span class="relative" style="width:20px; height:12px;">
+      <!-- dot (cherry on top) -->
+      <span
+        data-main-nav-toggle-dot
+        class="absolute left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-current"
+        style="top:-9px;"></span>
+
+      <!-- three lines (cake layers) -->
+      <div data-main-nav-toggle-lines class="relative h-full w-full">
+        <span
+          data-main-nav-toggle-line="top"
+          class={cn("absolute top-0 left-0 h-[2px] w-full", "origin-center bg-current")}></span>
+        <span
+          data-main-nav-toggle-line="middle"
+          class={cn("absolute top-1/2 left-0 h-[2px] w-full", "-translate-y-1/2 bg-current")}
+        >
+        </span>
+        <span
+          data-main-nav-toggle-line="bottom"
+          class={cn("absolute bottom-0 left-0 h-[2px] w-full", "origin-center bg-current")}
+        >
+        </span>
+      </div>
+    </span>
+  </button>
+</div>

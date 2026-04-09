@@ -1,40 +1,75 @@
 ---
-import { sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import NavMenu from "./NavMenu.astro"
+import Navbar from "./Navbar.astro"
+import { sectionCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
-const navItems = ["Work", "Craft", "Blog", "Contact"]
+const navItems = [
+  { label: "Work", href: "/#work" },
+  { label: "Craft", href: "/craft" },
+  { label: "Blog", href: "/#blog" },
+  { label: "Contact", href: "/#footer" },
+]
 ---
 
-<header class={cn(sectionCSS, "fixed top-0 left-0 h-20 w-full")}>
-  <div class={cn(sectionInnerCSS, "h-20", "flex items-center justify-between")}>
-    <!-- left: logo -->
-    <div class="relative">
-      <div class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
-
-      <div
-        class={cn(
-          "absolute top-8 left-0",
-          "text-sm leading-[normal] font-normal tracking-[0.42px] whitespace-nowrap text-neutral-600"
-        )}
-      >
-        Frontend Developer
-      </div>
-    </div>
-
-    <!-- right: navigation -->
-    <nav class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5">
-      {
-        navItems.map((item) => (
-          <a
-            href="#"
-            class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5 px-3.5 py-2.5 no-underline"
-          >
-            <span class="relative mt-[-1.00px] w-fit text-sm leading-[normal] font-normal tracking-[0.42px] text-neutral-900">
-              {item}
-            </span>
-          </a>
-        ))
-      }
-    </nav>
-  </div>
+<header data-main-nav class={cn(sectionCSS, "fixed top-0 left-0 z-[10] h-20 w-full", "opacity-0")}>
+  <Navbar items={navItems} />
+  <NavMenu items={navItems} />
 </header>
+
+<script>
+  import { initNavScroll, initDesktopLinkHovers } from "./NavScroll"
+  import { initNavToggle, buildToggleTimeline } from "./NavToggle"
+  import { initNavMenu, buildMenuTimeline } from "./NavMenu"
+
+  const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
+  if (nav) {
+    const toggle = nav.querySelector("[data-main-nav-toggle]") as HTMLButtonElement
+    const panel = nav.querySelector("[data-mobile-nav-panel]") as HTMLElement
+    const panelBg = nav.querySelector("[data-mobile-nav-bg]") as HTMLElement
+    const dot = nav.querySelector("[data-main-nav-toggle-dot]") as HTMLElement
+    const lines = nav.querySelector("[data-main-nav-toggle-lines]") as HTMLElement
+    const topLine = nav.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement
+    const middleLine = nav.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement
+    const bottomLine = nav.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement
+
+    let isOpen = false
+    const isOpenFn = () => isOpen
+
+    /* ----- scroll show/hide + desktop link hovers ----- */
+    const scroll = initNavScroll(nav, isOpenFn)
+    initDesktopLinkHovers(nav)
+
+    /* ----- hamburger toggle ----- */
+    const toggleEls = { toggle, dot, lines, topLine, middleLine, bottomLine }
+    const { resetToggle, setExpanded } = initNavToggle(toggleEls, isOpenFn)
+    const toggleTl = buildToggleTimeline(toggleEls)
+
+    /* ----- mobile menu ----- */
+    const { mobileLinks, chars } = initNavMenu(nav, { panel, panelBg })
+    const menuTl = buildMenuTimeline({ panel, panelBg }, chars)
+
+    /* ----- open / close ----- */
+    const openMenu = () => {
+      isOpen = true
+      setExpanded(true)
+      scroll.show()
+      resetToggle()
+      toggleTl.play()
+      menuTl.play()
+    }
+
+    const closeMenu = () => {
+      isOpen = false
+      setExpanded(false)
+      toggleTl.reverse()
+      menuTl.reverse()
+    }
+
+    /* ----- events ----- */
+    toggle.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()))
+    document.addEventListener("keydown", (e) => e.key === "Escape" && isOpen && closeMenu())
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && isOpen && closeMenu())
+    mobileLinks.forEach((link) => link.addEventListener("click", closeMenu))
+  }
+</script>

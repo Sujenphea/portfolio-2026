@@ -1,6 +1,8 @@
 ---
-import { textHeadingLg, textSubtitle, textDesc, textDescSm, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { EmailLink, GithubLink, TwitterLink } from "../constants/Links"
+import { sectionCSS, sectionInnerCSS, textDesc, textDescSm } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import AnimatedLink from "./AnimatedLink.astro"
 
 interface Props {
   class?: string
@@ -9,7 +11,7 @@ interface Props {
 const { class: className } = Astro.props
 
 const footerItems = [
-  { label: "Sujen Phea", sublabel: "Web Developer", alignment: "items-start" },
+  { label: "Sujen Phea", sublabel: "Creative Frontend Engineer", alignment: "items-start" },
   { label: "Based in", sublabel: "Auckland, NZ", alignment: "items-center" },
   { label: "Working", sublabel: "Remotely", alignment: "items-center" },
   { label: "Currently", sublabel: "Available", alignment: "items-end" },
@@ -17,14 +19,14 @@ const footerItems = [
 ---
 
 <section id="footer" class={cn(sectionCSS, className)}>
-  <div class={cn(sectionInnerCSS, "xl:h-screen")}>
+  <div class={cn(sectionInnerCSS, "xl:min-h-screen")}>
     <!-- desktop top -->
     <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
       {
         footerItems.map((item) => (
           <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
-            <div class={cn("relative w-fit", textDescSm)}>{item.label}</div>
-            <div class={cn("relative w-fit", textDescSm)}>{item.sublabel}</div>
+            <div class={cn("relative w-fit", textDescSm, "text-neutral-600")}>{item.label}</div>
+            <div class={cn("relative w-fit", textDescSm, "text-medium")}>{item.sublabel}</div>
           </div>
         ))
       }
@@ -48,33 +50,42 @@ const footerItems = [
         <!-- left -->
         <div>
           <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
-            If you're looking for a frontend developer who values both design and performance — let's talk.
+            I am usually at my best on marketing sites, portfolios, and product surfaces that need a strong visual
+            sense, thoughtful motion, and frontend work that still holds up in production.
           </p>
 
           <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
             <!-- socials -->
-            <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-              <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
-              <div data-footer-link class={textSubtitle}>Instagram</div>
-              <div data-footer-link class={textSubtitle}>Twitter</div>
-              <div data-footer-link class={textSubtitle}>Github</div>
+            <div class={cn("flex flex-col items-start gap-[13px]")}>
+              <AnimatedLink href={EmailLink} label="hello@sujen.co" />
+              <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
+              <AnimatedLink href={TwitterLink} label="Twitter" />
+              <AnimatedLink href={GithubLink} label="Github" />
             </div>
           </div>
         </div>
 
         <!-- right -->
         <form class="flex flex-col gap-8" novalidate>
-          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="name" placeholder="Name" required class="w-full" />
+          {/* honeypot - hidden from users, catches bots */}
+          <div class="absolute -left-[9999px]" aria-hidden="true">
+            <input type="text" name="website" tabindex={-1} autocomplete="off" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="email" placeholder="Email" type="email" required class="w-full" />
+            <label for="contact-name" class="sr-only">Name</label>
+            <input id="contact-name" name="name" placeholder="Name" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <input name="enquiry" placeholder="Enquiry" required class="w-full" />
+            <label for="contact-email" class="sr-only">Email</label>
+            <input id="contact-email" name="email" placeholder="Email" type="email" required class="w-full" />
           </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
-            <textarea name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
+            <label for="contact-enquiry" class="sr-only">Enquiry</label>
+            <input id="contact-enquiry" name="enquiry" placeholder="Enquiry" required class="w-full" />
+          </div>
+          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+            <label for="contact-message" class="sr-only">Message</label>
+            <textarea id="contact-message" name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
           </div>
 
           <div class="relative w-fit">
@@ -85,21 +96,22 @@ const footerItems = [
             >
 
             <div class={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", "pointer-events-none")}>
-              <img src="/assets/contact/heart.png" class={cn("h-20 w-20 max-w-none", "scale-0")} />
+              <img src="/assets/contact/heart.webp" class={cn("h-20 w-20 max-w-none", "scale-0")} />
             </div>
           </div>
         </form>
+        <p data-form-status class="sr-only" aria-live="polite"></p>
       </div>
     </div>
 
     <!-- bottom -->
     <div data-footer-bottom class="mt-20 xl:hidden">
       <!-- socials -->
-      <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-        <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
-        <div data-footer-link class={textSubtitle}>Instagram</div>
-        <div data-footer-link class={textSubtitle}>Twitter</div>
-        <div data-footer-link class={textSubtitle}>Github</div>
+      <div class={cn("flex flex-col items-start gap-[13px]")}>
+        <AnimatedLink href={EmailLink} label="hello@sujen.co" />
+        <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
+        <AnimatedLink href={TwitterLink} label="Twitter" />
+        <AnimatedLink href={GithubLink} label="Github" />
       </div>
     </div>
   </div>
@@ -131,17 +143,24 @@ const footerItems = [
     const clearErrors = () => {
       form.querySelectorAll("[data-error]").forEach((el) => el.remove())
       form.querySelectorAll(`.${ERR_CLASS}`).forEach((el) => el.classList.remove(ERR_CLASS))
+      form.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"))
+      form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"))
     }
 
     const showError = (input: HTMLElement, msg: string) => {
       const wrapper = input.closest("[data-footer-form-item]")
       if (!wrapper) return
       wrapper.classList.add(ERR_CLASS)
+      const errId = `err-${input.getAttribute("name") || Math.random().toString(36).slice(2)}`
       const err = document.createElement("p")
+      err.id = errId
       err.dataset.error = ""
       err.className = "text-accent-500 mt-1 text-xs"
+      err.setAttribute("role", "alert")
       err.textContent = msg
       wrapper.appendChild(err)
+      input.setAttribute("aria-describedby", errId)
+      input.setAttribute("aria-invalid", "true")
     }
 
     const validate = (): boolean => {
@@ -170,41 +189,56 @@ const footerItems = [
       check("enquiry", "Enquiry is required")
       check("message", "Message is required")
 
-      if (!valid) Properties.lenis.resize()
+      if (!valid) requestAnimationFrame(() => Properties.lenis.resize())
       return valid
     }
 
+    const statusEl = document.querySelector("[data-form-status]")
+
     const animateSuccess = () => {
+      if (statusEl) statusEl.textContent = "Message sent successfully."
       const tl = gsap.timeline()
 
       // button out
       tl.to(btn, {
-        scale: 0.8, opacity: 0, y: 10,
-        duration: 0.3, ease: "power2.in",
-        onComplete: () => { btn.style.visibility = "hidden" },
+        scale: 0.8,
+        opacity: 0,
+        y: 10,
+        duration: 0.3,
+        ease: "power2.in",
+        onComplete: () => {
+          btn.style.visibility = "hidden"
+        },
       })
 
       // heart in (3D pop)
       tl.to(heart, {
-        scale: 1, opacity: 1, rotateY: 0,
-        duration: 0.5, ease: "back.out(2)",
+        scale: 1,
+        opacity: 1,
+        rotateY: 0,
+        duration: 0.5,
+        ease: "back.out(2)",
       })
 
       // hold then reset
-      tl.to({}, {
-        duration: 1.5,
-        onComplete: () => {
-          gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
+      tl.to(
+        {},
+        {
+          duration: 1.5,
+          onComplete: () => {
+            gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
 
-          btn.style.visibility = "visible"
-          gsap.fromTo(btn,
-            { scale: 0.8, opacity: 0, y: -10 },
-            { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
-          )
+            btn.style.visibility = "visible"
+            gsap.fromTo(
+              btn,
+              { scale: 0.8, opacity: 0, y: -10 },
+              { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
+            )
 
-          form.reset()
-        },
-      })
+            form.reset()
+          },
+        }
+      )
     }
 
     form.addEventListener("submit", async (e) => {
@@ -224,6 +258,7 @@ const footerItems = [
             email: (d.get("email") as string).trim(),
             enquiry: (d.get("enquiry") as string).trim(),
             message: (d.get("message") as string).trim(),
+            website: (d.get("website") as string) ?? "",
           }),
         })
 
@@ -235,7 +270,7 @@ const footerItems = [
         animateSuccess()
       } catch {
         showError(inputs.name, "Something went wrong. Please try again.")
-        Properties.lenis.resize()
+        requestAnimationFrame(() => Properties.lenis.resize())
       } finally {
         ;(submitBtn as HTMLButtonElement).disabled = false
       }

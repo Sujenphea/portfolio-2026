@@ -1,4 +1,5 @@
 ---
+import { WORKS } from "../constants/Works"
 import { textDisplayMd, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
@@ -7,22 +8,14 @@ interface Props {
 }
 
 const { class: className } = Astro.props
-
-const projects = [
-  { year: "2026", name: "BODY ARMOUR", roles: ["Developer", "Designer"], categories: ["Crypto", "Environmental"] },
-  { year: "2025", name: "TIDAL", roles: ["Frontend Developer"], categories: ["Fintech", "SaaS"] },
-  { year: "2025", name: "SOLSTICE", roles: ["Developer", "Creative Tech"], categories: ["Art", "Generative"] },
-  { year: "2024", name: "TERRAFORM", roles: ["Lead Developer"], categories: ["Climate", "Data Viz"] },
-  { year: "2024", name: "ECHO", roles: ["Developer", "Designer"], categories: ["Health", "Mobile"] },
-]
 ---
 
 <section id="work" class={cn(sectionCSS, className)}>
   <div class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}>
-    <!-- labels -->
+    <!-- outer labels (dark, visible outside diagram) -->
     <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
       {
-        projects.map((item) => (
+        WORKS.map((item) => (
           <div
             data-video-name
             class={cn(
@@ -39,12 +32,31 @@ const projects = [
 
     <!-- diagram -->
     <div class={cn("w-full grow", "flex flex-col items-center")}>
-      <div data-video-target class={cn("w-full grow xl:w-[90%]")}></div>
+      <div data-video-diagram class={cn("relative w-full grow overflow-hidden xl:w-[90%]")}>
+        <div data-video-target class={cn("h-full w-full")}></div>
+
+        <!-- inner labels (light, clipped by diagram overflow-hidden) -->
+        <div data-video-names-inner class={cn("pointer-events-none absolute inset-0")}>
+          {
+            WORKS.map((item) => (
+              <div
+                data-video-name-inner
+                class={cn("absolute", textDisplayMd, "leading-[100%] xl:text-left")}
+                style={{
+                  color: item.color,
+                }}
+              >
+                {item.name}
+              </div>
+            ))
+          }
+        </div>
+      </div>
 
       <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
         <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>
           {
-            projects.map((item, i) => (
+            WORKS.map((item, i) => (
               <div data-video-role class={i === 0 ? "relative" : "absolute top-0 left-0"}>
                 {item.roles.join(" · ")}
               </div>
@@ -62,7 +74,7 @@ const projects = [
           )}
         >
           {
-            projects.map((item, i) => (
+            WORKS.map((item, i) => (
               <div data-video-category class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}>
                 {item.categories.join(" · ")}
               </div>
@@ -72,7 +84,7 @@ const projects = [
 
         <div class={cn("relative flex justify-end", textSubtitle, "text-end", "overflow-hidden")}>
           {
-            projects.map((item, i) => (
+            WORKS.map((item, i) => (
               <div data-video-year class={i === 0 ? "relative" : "absolute top-0 right-0"}>
                 {item.year}
               </div>
@@ -84,20 +96,39 @@ const projects = [
 
     <div
       data-video-selector
-      class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[5px] xl:flex-col xl:items-start")}
+      class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[8px] xl:flex-col xl:items-start")}
     >
       {
-        projects.map((_, i) => (
+        WORKS.map((work, i) => (
           <button
             data-video-selector-item={i}
+            aria-label={`Select project: ${work.name}`}
             class={cn(
-              "relative h-[26px] w-[43px] self-stretch",
-              "cursor-pointer transition-transform duration-200",
-              "bg-neutral-600 opacity-40 hover:scale-105"
+              "relative h-[20px] w-[34px] self-stretch",
+              "cursor-pointer",
+              "bg-neutral-600 opacity-40",
+              "transition-transform duration-150 ease-out"
             )}
           />
         ))
       }
     </div>
+  </div>
+
+  <div
+    data-work-tooltip
+    role="tooltip"
+    aria-hidden="true"
+    class={cn(
+      "fixed z-[100]",
+      "pointer-events-none whitespace-nowrap",
+      "rounded px-3 py-1.5",
+      "bg-neutral-900/90 text-neutral-100",
+      "font-mono text-xs tracking-[0.02em]",
+      "translate-y-1 opacity-0",
+      "transition-[opacity,transform] duration-150 ease-out"
+    )}
+  >
+    view case study
   </div>
 </section>

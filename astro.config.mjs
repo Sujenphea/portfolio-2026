@@ -1,13 +1,16 @@
 // @ts-check
 import tailwindcss from "@tailwindcss/vite"
 import vercel from "@astrojs/vercel"
+import sitemap from "@astrojs/sitemap"
 import { defineConfig } from "astro/config"
 import glsl from "vite-plugin-glsl"
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://sujen.co",
   output: "server",
   adapter: vercel(),
+  integrations: [sitemap()],
   vite: {
     plugins: [
       tailwindcss(),

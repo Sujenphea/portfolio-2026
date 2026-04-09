@@ -1,4 +1,6 @@
 import MinSignal from "min-signal"
+
+const __DEV__ = import.meta.env.DEV
 import {
   AudioListener,
   AudioLoader,
@@ -115,7 +117,7 @@ export class Loader {
         if (settled) return
         settled = true
         const message = context ? `Asset load timeout: ${context}` : "Asset load timeout"
-        console.warn(`[Loader] ${message}`)
+        if (__DEV__) console.warn(`[Loader] ${message}`)
         this.onTimeout.dispatch({ context, timeoutMs: this.timeoutMs })
 
         if (this.failOnTimeout) {
@@ -215,7 +217,7 @@ export class Loader {
       // start load
       el.load()
       el.play().catch((e) => {
-        console.error(e)
+        if (__DEV__) console.error(e)
         resolve(getValue())
       })
     })
@@ -354,7 +356,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -461,7 +463,7 @@ export class Loader {
         el.load()
 
         el.play().catch((e) => {
-          console.error(e)
+          if (__DEV__) console.error(e)
           finalizeTexture()
         })
       })
@@ -509,7 +511,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -553,7 +555,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -578,7 +580,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -603,7 +605,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -628,7 +630,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -658,7 +660,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
@@ -707,7 +709,7 @@ export class Loader {
           },
           undefined,
           (err) => {
-            console.error(err, url)
+            if (__DEV__) console.error(err, url)
             error(err)
           }
         )
