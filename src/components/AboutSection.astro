@@ -60,10 +60,11 @@ const { class: className } = Astro.props
     <!-- bottom -->
     <div
       data-about-bottom
-      class={cn("relative")}
-      style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08));"
+      class={cn("relative aspect-[760/419] w-full max-w-[760px]")}
+      style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)) drop-shadow(0 12px 24px rgba(0,0,0,0.08)); clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 0, 50.23% 52.40%);"
     >
-      <img src="/assets/about/letter-bottom.svg" alt="Letter Bottom" />
+      <div class="absolute inset-0 bg-[#F0EAE3]"></div>
+      <div class="absolute inset-0 opacity-[0.03]" style="background: url(/assets/noise.png) repeat;"></div>
     </div>
   </div>
 </section>
