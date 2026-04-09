@@ -17,7 +17,7 @@ const footerItems = [
 ---
 
 <section id="footer" class={cn(sectionCSS, className)}>
-  <div class={cn(sectionInnerCSS, "xl:h-screen")}>
+  <div class={cn(sectionInnerCSS, "xl:min-h-screen")}>
     <!-- desktop top -->
     <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
       {
@@ -170,7 +170,7 @@ const footerItems = [
       check("enquiry", "Enquiry is required")
       check("message", "Message is required")
 
-      if (!valid) Properties.lenis.resize()
+      if (!valid) requestAnimationFrame(() => Properties.lenis.resize())
       return valid
     }
 
@@ -179,32 +179,44 @@ const footerItems = [
 
       // button out
       tl.to(btn, {
-        scale: 0.8, opacity: 0, y: 10,
-        duration: 0.3, ease: "power2.in",
-        onComplete: () => { btn.style.visibility = "hidden" },
+        scale: 0.8,
+        opacity: 0,
+        y: 10,
+        duration: 0.3,
+        ease: "power2.in",
+        onComplete: () => {
+          btn.style.visibility = "hidden"
+        },
       })
 
       // heart in (3D pop)
       tl.to(heart, {
-        scale: 1, opacity: 1, rotateY: 0,
-        duration: 0.5, ease: "back.out(2)",
+        scale: 1,
+        opacity: 1,
+        rotateY: 0,
+        duration: 0.5,
+        ease: "back.out(2)",
       })
 
       // hold then reset
-      tl.to({}, {
-        duration: 1.5,
-        onComplete: () => {
-          gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
+      tl.to(
+        {},
+        {
+          duration: 1.5,
+          onComplete: () => {
+            gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
 
-          btn.style.visibility = "visible"
-          gsap.fromTo(btn,
-            { scale: 0.8, opacity: 0, y: -10 },
-            { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
-          )
+            btn.style.visibility = "visible"
+            gsap.fromTo(
+              btn,
+              { scale: 0.8, opacity: 0, y: -10 },
+              { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
+            )
 
-          form.reset()
-        },
-      })
+            form.reset()
+          },
+        }
+      )
     }
 
     form.addEventListener("submit", async (e) => {
@@ -235,7 +247,7 @@ const footerItems = [
         animateSuccess()
       } catch {
         showError(inputs.name, "Something went wrong. Please try again.")
-        Properties.lenis.resize()
+        requestAnimationFrame(() => Properties.lenis.resize())
       } finally {
         ;(submitBtn as HTMLButtonElement).disabled = false
       }
