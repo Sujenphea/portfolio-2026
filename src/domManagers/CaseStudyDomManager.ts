@@ -135,7 +135,7 @@ export class CaseStudyDomManager extends BaseDomManager {
               duration: 1.2,
               delay: delay + 0.2,
               ease: "power2.out",
-              onUpdate: function () {
+              onUpdate() {
                 numEl.textContent = Math.round(this.targets()[0].val).toString()
               },
             }

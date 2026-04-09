@@ -1105,8 +1105,8 @@ class About {
     }
 
     // typewriter: split chars, reveal on scroll
-    this._subtitleSplit = new SplitText(subtitleEl, { type: "chars", autoSplit: true })
-    this._bodySplit = new SplitText(bodyEl, { type: "chars", autoSplit: true })
+    this._subtitleSplit = new SplitText(subtitleEl, { type: "words,chars", autoSplit: true })
+    this._bodySplit = new SplitText(bodyEl, { type: "words,chars", autoSplit: true })
 
     gsap.set([...this._subtitleSplit.chars, ...this._bodySplit.chars], { opacity: 0 })
 

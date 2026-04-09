@@ -14,7 +14,7 @@ export default [
   js.configs.recommended,
 
   {
-    ignores: ["**/node_modules/**", "**/.astro/**", "**/public/**", "**/dist/**", "**/**.d.ts"],
+    ignores: ["**/node_modules/**", "**/.astro/**", "**/public/**", "**/dist/**", "**/.vercel/**", "**/**.d.ts"],
   },
   {
     languageOptions: {
@@ -216,6 +216,16 @@ export default [
     },
     rules: {
       "no-param-reassign": "error",
+    },
+  },
+
+  // Node.js files (server-side API routes, config files)
+  {
+    files: ["src/pages/api/**/*.ts", "playwright.config.ts"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
   },
 ]
