@@ -152,7 +152,7 @@ class AppManager {
 
     // Page DOM managers
     this.pageDomController = new PageDomController()
-    this.pageDomController.register("", (root) => new HomeDomManager(root, this.gl.homeRenderer))
+    this.pageDomController.register("", (root) => new HomeDomManager(root))
 
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()

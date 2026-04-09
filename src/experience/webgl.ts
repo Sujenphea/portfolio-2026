@@ -1,7 +1,7 @@
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer } from "three"
 import { Properties } from "../utils/properties"
 import { FboHelper } from "./common/FBOHelper"
-import { DefaultRenderer } from "./renderers/DefaultRenderer"
+import { EmptyRenderer } from "./renderers/EmptyRenderer"
 import { HomeRenderer } from "./renderers/HomeRenderer"
 
 export class WebglEngine {
@@ -9,7 +9,7 @@ export class WebglEngine {
 
   // renderers
   homeRenderer: HomeRenderer
-  defaultRenderer: DefaultRenderer
+  defaultRenderer: EmptyRenderer
 
   // passes
 
@@ -122,6 +122,6 @@ export class WebglEngine {
 
     // setup renderers
     this.homeRenderer = new HomeRenderer("home")
-    this.defaultRenderer = new DefaultRenderer()
+    this.defaultRenderer = new EmptyRenderer()
   }
 }
