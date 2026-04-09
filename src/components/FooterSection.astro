@@ -67,6 +67,10 @@ const footerItems = [
 
         <!-- right -->
         <form class="flex flex-col gap-8" novalidate>
+          {/* honeypot - hidden from users, catches bots */}
+          <div class="absolute -left-[9999px]" aria-hidden="true">
+            <input type="text" name="website" tabindex={-1} autocomplete="off" />
+          </div>
           <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
             <label for="contact-name" class="sr-only">Name</label>
             <input id="contact-name" name="name" placeholder="Name" required class="w-full" />
@@ -96,6 +100,7 @@ const footerItems = [
             </div>
           </div>
         </form>
+        <p data-form-status class="sr-only" aria-live="polite"></p>
       </div>
     </div>
 
@@ -138,17 +143,24 @@ const footerItems = [
     const clearErrors = () => {
       form.querySelectorAll("[data-error]").forEach((el) => el.remove())
       form.querySelectorAll(`.${ERR_CLASS}`).forEach((el) => el.classList.remove(ERR_CLASS))
+      form.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"))
+      form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"))
     }
 
     const showError = (input: HTMLElement, msg: string) => {
       const wrapper = input.closest("[data-footer-form-item]")
       if (!wrapper) return
       wrapper.classList.add(ERR_CLASS)
+      const errId = `err-${input.getAttribute("name") || Math.random().toString(36).slice(2)}`
       const err = document.createElement("p")
+      err.id = errId
       err.dataset.error = ""
       err.className = "text-accent-500 mt-1 text-xs"
+      err.setAttribute("role", "alert")
       err.textContent = msg
       wrapper.appendChild(err)
+      input.setAttribute("aria-describedby", errId)
+      input.setAttribute("aria-invalid", "true")
     }
 
     const validate = (): boolean => {
@@ -181,7 +193,10 @@ const footerItems = [
       return valid
     }
 
+    const statusEl = document.querySelector("[data-form-status]")
+
     const animateSuccess = () => {
+      if (statusEl) statusEl.textContent = "Message sent successfully."
       const tl = gsap.timeline()
 
       // button out
@@ -243,6 +258,7 @@ const footerItems = [
             email: (d.get("email") as string).trim(),
             enquiry: (d.get("enquiry") as string).trim(),
             message: (d.get("message") as string).trim(),
+            website: (d.get("website") as string) ?? "",
           }),
         })
 

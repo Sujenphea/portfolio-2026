@@ -99,9 +99,10 @@ const { class: className } = Astro.props
       class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[8px] xl:flex-col xl:items-start")}
     >
       {
-        WORKS.map((_, i) => (
+        WORKS.map((work, i) => (
           <button
             data-video-selector-item={i}
+            aria-label={`Select project: ${work.name}`}
             class={cn(
               "relative h-[20px] w-[34px] self-stretch",
               "cursor-pointer",
@@ -116,6 +117,8 @@ const { class: className } = Astro.props
 
   <div
     data-work-tooltip
+    role="tooltip"
+    aria-hidden="true"
     class={cn(
       "fixed z-[100]",
       "pointer-events-none whitespace-nowrap",

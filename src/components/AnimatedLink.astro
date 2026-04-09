@@ -19,6 +19,7 @@ const { href, label, class: className } = Astro.props
   class={cn("group relative inline-flex items-center gap-1 no-underline", textSubtitle, className)}
 >
   <span data-animated-link-label class="relative block">{label}</span>
+  <span class="sr-only">(opens in new tab)</span>
 
   <svg
     data-animated-link-arrow

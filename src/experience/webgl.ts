@@ -5,6 +5,22 @@ import { EmptyRenderer } from "./renderers/EmptyRenderer"
 import gsap from "gsap"
 import { HomeRenderer } from "./renderers/HomeRenderer"
 
+// Gate GSAP animations on reduced-motion preference
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+if (reducedMotion.matches) {
+  gsap.globalTimeline.timeScale(0)
+  gsap.defaults({ duration: 0 })
+}
+reducedMotion.addEventListener("change", (e) => {
+  if (e.matches) {
+    gsap.globalTimeline.timeScale(0)
+    gsap.defaults({ duration: 0 })
+  } else {
+    gsap.globalTimeline.timeScale(1)
+    gsap.defaults({ duration: 0.5 })
+  }
+})
+
 export class WebglEngine {
   gl: WebGLRenderer
 

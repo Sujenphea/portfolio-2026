@@ -13,7 +13,7 @@ interface Props {
 const { sections } = Astro.props
 ---
 
-<nav data-progress-nav class="fixed top-1/2 right-0 z-[1] -translate-y-1/2 cursor-pointer pr-6 pl-40">
+<nav data-progress-nav aria-label="Page progress" class="fixed top-1/2 right-0 z-[1] -translate-y-1/2 cursor-pointer pr-6 pl-40">
   <div data-progress-pill class={cn("group relative")}>
     <!-- track -->
     <div class={cn("relative h-[200px] w-[6px] overflow-hidden rounded", "flex flex-col gap-[2px]")}>
@@ -36,7 +36,7 @@ const { sections } = Astro.props
     <!-- labels -->
     <div
       data-progress-labels
-      class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 opacity-0 transition-opacity duration-200"
+      class="absolute top-1/2 right-4 -translate-y-1/2 opacity-0 transition-opacity duration-200"
     >
       <div class="flex flex-col gap-2 rounded-lg bg-neutral-100/95 px-4 py-3 shadow-lg backdrop-blur-sm">
         {

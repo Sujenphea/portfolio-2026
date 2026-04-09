@@ -28,17 +28,16 @@ const archives = [
     </p>
 
     <!-- content -->
-    <div class={cn("mt-8", "flex flex-col items-start")}>
+    <ul class={cn("mt-8", "flex flex-col items-start")} role="list">
       {
         archives.map((project) => (
-          <div
+          <li
             data-archive-item
             class={cn(
               "py-4",
               "relative w-full self-stretch",
               "grid grid-cols-6 items-center gap-5 lg:grid-cols-12",
-              "border-b [border-bottom-style:solid] border-neutral-300",
-              "cursor-default"
+              "border-b [border-bottom-style:solid] border-neutral-300"
             )}
           >
             <div class={cn("col-span-1 lg:col-span-2", textSubtitle, "text-neutral-600")}>{project.year}</div>
@@ -73,14 +72,16 @@ const archives = [
                 STUDY
               </div>
             </div>
-          </div>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 
   <div
     data-archive-tooltip
+    role="tooltip"
+    aria-hidden="true"
     class={cn(
       "fixed z-[100]",
       "pointer-events-none whitespace-nowrap",
