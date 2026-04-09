@@ -25,8 +25,8 @@ const footerItems = [
       {
         footerItems.map((item) => (
           <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
-            <div class={cn("relative w-fit", textDescSm)}>{item.label}</div>
-            <div class={cn("relative w-fit", textDescSm)}>{item.sublabel}</div>
+            <div class={cn("relative w-fit", textDescSm, "text-neutral-600")}>{item.label}</div>
+            <div class={cn("relative w-fit", textDescSm, "text-medium")}>{item.sublabel}</div>
           </div>
         ))
       }
