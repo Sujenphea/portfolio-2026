@@ -1409,26 +1409,6 @@ class Footer {
       this._tl.to(Array.from(bottomEls), { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 }, t + 1.0)
     }
 
-    this._tl.eventCallback("onComplete", () => {
-      // clear inline opacity so CSS defaults take over on resize
-      const allEls = [
-        ...Array.from(topEls),
-        ...Array.from(formItems),
-        ...Array.from(linkEls),
-        ...Array.from(bottomEls),
-      ]
-      if (sendEl) allEls.push(sendEl)
-      allEls.forEach((el) => gsap.set(el, { clearProps: "opacity" }))
-
-      // revert splits so autoSplit resize won't recreate invisible elements
-      if (headingEl) gsap.set(headingEl, { clearProps: "opacity" })
-      if (descEl) gsap.set(descEl, { clearProps: "opacity" })
-      this._headingSplit?.revert()
-      this._headingSplit = null
-      this._descSplit?.revert()
-      this._descSplit = null
-    })
-
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
   }
 

@@ -18,234 +18,58 @@ const navItems = [
 </header>
 
 <script>
-  import gsap from "gsap"
-  import { SplitText } from "gsap/SplitText"
-
-  gsap.registerPlugin(SplitText)
+  import { initNavScroll, initDesktopLinkHovers } from "./NavScroll"
+  import { initNavToggle, buildToggleTimeline } from "./NavToggle"
+  import { initNavMenu, buildMenuTimeline } from "./NavMenu"
 
   const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
-  const toggle = nav?.querySelector("[data-main-nav-toggle]") as HTMLButtonElement | null
-  const panel = nav?.querySelector("[data-mobile-nav-panel]") as HTMLElement | null
-  const panelBg = nav?.querySelector("[data-mobile-nav-bg]") as HTMLElement | null
-  const dot = nav?.querySelector("[data-main-nav-toggle-dot]") as HTMLElement | null
-  const lines = nav?.querySelector("[data-main-nav-toggle-lines]") as HTMLElement | null
-  const topLine = nav?.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement | null
-  const middleLine = nav?.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement | null
-  const bottomLine = nav?.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement | null
-  const desktopQuery = window.matchMedia("(min-width: 1024px)")
+  if (nav) {
+    const toggle = nav.querySelector("[data-main-nav-toggle]") as HTMLButtonElement
+    const panel = nav.querySelector("[data-mobile-nav-panel]") as HTMLElement
+    const panelBg = nav.querySelector("[data-mobile-nav-bg]") as HTMLElement
+    const dot = nav.querySelector("[data-main-nav-toggle-dot]") as HTMLElement
+    const lines = nav.querySelector("[data-main-nav-toggle-lines]") as HTMLElement
+    const topLine = nav.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement
+    const middleLine = nav.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement
+    const bottomLine = nav.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement
 
-  const desktopLinks = Array.from(nav?.querySelectorAll("[data-main-nav-item]") ?? []) as HTMLAnchorElement[]
-  const desktopLabels = Array.from(nav?.querySelectorAll("[data-main-nav-label]") ?? []) as HTMLElement[]
-  const mobileLinks = Array.from(nav?.querySelectorAll("[data-main-nav-mobile-item]") ?? []) as HTMLAnchorElement[]
-  const mobileLabels = Array.from(nav?.querySelectorAll("[data-main-nav-mobile-label]") ?? []) as HTMLElement[]
+    let isOpen = false
+    const isOpenFn = () => isOpen
 
-  const desktopSplits = desktopLabels.map((label) => new SplitText(label, { type: "chars" }))
-  const mobileSplits = mobileLabels.map((label) => new SplitText(label, { type: "chars" }))
+    /* ----- scroll show/hide + desktop link hovers ----- */
+    const scroll = initNavScroll(nav, isOpenFn)
+    initDesktopLinkHovers(nav)
 
-  const desktopChars = desktopSplits.flatMap((split) => split.chars)
-  const mobileChars = mobileSplits.flatMap((split) => split.chars)
+    /* ----- hamburger toggle ----- */
+    const toggleEls = { toggle, dot, lines, topLine, middleLine, bottomLine }
+    const { resetToggle, setExpanded } = initNavToggle(toggleEls, isOpenFn)
+    const toggleTl = buildToggleTimeline(toggleEls)
 
-  const textIdleColor = "#6f6760"
-  const textActiveColor = "#1c1c1c"
+    /* ----- mobile menu ----- */
+    const { mobileLinks, chars } = initNavMenu(nav, { panel, panelBg })
+    const menuTl = buildMenuTimeline({ panel, panelBg }, chars)
 
-  const closedClip = "inset(0% 0% 100% 100% round 10px)"
-  const openClip = "inset(0% 0% 0% 0% round 10px)"
-
-  let isOpen = false
-  let lastScrollY = window.scrollY
-  let ticking = false
-  let hoverTl: gsap.core.Timeline | null = null
-
-  /* ---------------------------------- utils --------------------------------- */
-  const openMenu = () => {
-    isOpen = true
-    setExpanded(true)
-    showNav()
-
-    hoverTl?.kill()
-    hoverTl = null
-
-    gsap.set(dot, { y: 0, scaleX: 1, scaleY: 1 })
-    gsap.set([topLine, middleLine, bottomLine], { y: 0 })
-
-    menuTl.play()
-  }
-
-  const closeMenu = () => {
-    isOpen = false
-    setExpanded(false)
-    menuTl.reverse()
-  }
-
-  const setExpanded = (isOpen: boolean) => {
-    if (!toggle) return
-
-    toggle.setAttribute("aria-expanded", String(isOpen))
-    toggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu")
-  }
-
-  const showNav = () => {
-    if (!nav) return
-
-    gsap.to(nav, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out", overwrite: true })
-  }
-
-  const hideNav = () => {
-    if (!nav || isOpen) return
-
-    gsap.to(nav, { y: -20, autoAlpha: 0, duration: 0.3, ease: "power2.out", overwrite: true })
-  }
-
-  const updateNavOnScroll = () => {
-    ticking = false
-
-    const currentScrollY = window.scrollY
-    const delta = currentScrollY - lastScrollY
-
-    if (currentScrollY <= 8 || delta < -6) {
-      showNav()
-    } else if (delta > 6) {
-      hideNav()
+    /* ----- open / close ----- */
+    const openMenu = () => {
+      isOpen = true
+      setExpanded(true)
+      scroll.show()
+      resetToggle()
+      toggleTl.play()
+      menuTl.play()
     }
 
-    lastScrollY = currentScrollY
+    const closeMenu = () => {
+      isOpen = false
+      setExpanded(false)
+      toggleTl.reverse()
+      menuTl.reverse()
+    }
+
+    /* ----- events ----- */
+    toggle.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()))
+    document.addEventListener("keydown", (e) => e.key === "Escape" && isOpen && closeMenu())
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && isOpen && closeMenu())
+    mobileLinks.forEach((link) => link.addEventListener("click", closeMenu))
   }
-
-  /* --------------------------------- events --------------------------------- */
-  toggle?.addEventListener("click", () => {
-    if (isOpen) {
-      closeMenu()
-    } else {
-      openMenu()
-    }
-  })
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isOpen) {
-      closeMenu()
-    }
-  })
-
-  desktopQuery.addEventListener("change", (event) => {
-    if (event.matches && isOpen) {
-      closeMenu()
-    }
-  })
-
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (ticking) return
-      ticking = true
-      window.requestAnimationFrame(updateNavOnScroll)
-    },
-    { passive: true }
-  )
-
-  mobileLinks.forEach((link) => {
-    link.addEventListener("click", closeMenu)
-  })
-
-  // ensure nav is visible if page starts at top
-  // if (window.scrollY <= 8) showNav()
-
-  desktopLinks.forEach((link, index) => {
-    const split = desktopSplits[index]
-    if (!split) return
-
-    let hoverTween: gsap.core.Tween | null = null
-
-    const animateChars = (isActive: boolean) => {
-      hoverTween?.kill()
-      hoverTween = gsap.to(split.chars, {
-        y: isActive ? -4 : 0,
-        color: isActive ? textActiveColor : textIdleColor,
-        duration: 0.35,
-        ease: "power2.out",
-        stagger: 0.015,
-        overwrite: true,
-      })
-    }
-
-    link.addEventListener("mouseenter", () => animateChars(true))
-    link.addEventListener("mouseleave", () => animateChars(false))
-  })
-
-  /* ------------------------------ toggle hover ------------------------------ */
-  toggle?.addEventListener("mouseenter", () => {
-    if (isOpen) return
-
-    hoverTl?.kill()
-
-    hoverTl = gsap.timeline({})
-    // dot: up with gravity, squash at top, stretch on fall, squash on land
-    hoverTl
-      .to(dot, { y: -5, scaleX: 0.7, scaleY: 1.4, duration: 0.25, ease: "power2.out" })
-      .to(dot, { y: 0, scaleX: 1.3, scaleY: 0.6, duration: 0.25, ease: "power3.in" })
-      .to(dot, { scaleX: 1, scaleY: 1, duration: 0.15, ease: "elastic.out(1, 0.4)" })
-      .to(dot, { duration: 0.15 }) // pause at rest
-
-    // lines stagger-spread (cake rising)
-    // gsap.to(topLine, { y: -2, duration: 0.3, ease: "power2.out" })
-    // gsap.to(middleLine, { y: 0, duration: 0.3, ease: "power2.out" })
-    // gsap.to(bottomLine, { y: 2, duration: 0.3, ease: "power2.out" })
-
-    gsap.to(toggle, { color: "#D6453D", duration: 0.25 })
-  })
-
-  toggle?.addEventListener("mouseleave", () => {
-    if (isOpen) return
-
-    hoverTl?.kill()
-    hoverTl = null
-
-    gsap.to(dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.3, ease: "power2.out" })
-    gsap.to(topLine, { y: 0, duration: 0.3, ease: "power2.out" })
-    gsap.to(middleLine, { y: 0, duration: 0.3, ease: "power2.out" })
-    gsap.to(bottomLine, { y: 0, duration: 0.3, ease: "power2.out" })
-    gsap.to(toggle, { borderColor: "", color: "", duration: 0.25, clearProps: "borderColor,color" })
-  })
-
-  /* ---------------------------------- init ---------------------------------- */
-  gsap.set(desktopChars, { display: "inline-block" })
-  gsap.set(mobileChars, { display: "inline-block", yPercent: 110, autoAlpha: 0 })
-  gsap.set(
-    [topLine, bottomLine].filter((el): el is HTMLElement => Boolean(el)),
-    { transformOrigin: "50% 50%" }
-  )
-  gsap.set(dot, { transformOrigin: "50% 50%" })
-  gsap.set(panelBg, { clipPath: closedClip })
-
-  gsap.set(lines, { y: 4 })
-
-  /* -------------------------------- timeline -------------------------------- */
-  const menuTl = gsap.timeline({
-    paused: true,
-    onStart: () => {
-      if (!panel) return
-      panel.hidden = false
-      panel.classList.remove("pointer-events-none")
-    },
-    onReverseComplete: () => {
-      if (!panel) return
-      panel.hidden = true
-      panel.classList.add("pointer-events-none")
-    },
-  })
-
-  menuTl
-    .to(panelBg, { clipPath: openClip, duration: 0.65, ease: "power3.inOut" }, 0)
-    // dot drops down like gravity, then fades
-    .to(dot, { y: 14, scale: 0.6, duration: 0.2, ease: "power3.in" }, 0)
-    .to(dot, { autoAlpha: 0, scale: 0, duration: 0.15, ease: "power2.in" }, 0.18)
-
-    // lines morph into cross on "impact" (starts at 0.18)
-    .to(topLine, { y: 5, rotate: 45, duration: 0.3, ease: "back.out(1.4)" }, 0.18)
-    .to(middleLine, { autoAlpha: 0, scaleX: 0, duration: 0.15, ease: "power2.in" }, 0.15)
-    .to(bottomLine, { y: -5, rotate: -45, duration: 0.3, ease: "back.out(1.4)" }, 0.18)
-    .to(lines, { y: 0, duration: 0.2, ease: "power1.inOut" }, 0.1)
-
-    // color shift to accent
-    .to(toggle, { color: "#D6453D", duration: 0.25 }, 0.1)
-    .to(mobileChars, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out", stagger: 0.02 }, 0.22)
 </script>
