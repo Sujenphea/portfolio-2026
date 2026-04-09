@@ -1,0 +1,72 @@
+---
+import { CRAFT } from "../constants/Craft"
+import BaseLayout from "../layouts/baseLayout.astro"
+import { sectionCSS, sectionInnerCSS, textDisplayLg } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+---
+
+<BaseLayout>
+  <div class="page">
+    <section class={cn(sectionCSS, "mt-20 pb-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <h1 class={textDisplayLg}>Craft</h1>
+
+        <div class="mt-20 columns-1 gap-6 lg:columns-2 lg:gap-2 xl:columns-3">
+          {
+            CRAFT.map((item) => (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-craft-item
+                class="group mb-6 block break-inside-avoid lg:mb-2"
+              >
+                <div class="relative overflow-hidden" style={`aspect-ratio: ${item.aspect};`}>
+                  <img
+                    src={`/assets/craft/${item.img}`}
+                    alt=""
+                    class={cn(
+                      "h-full w-full object-cover",
+                      "transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                    )}
+                    loading="lazy"
+                  />
+                  <video
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    class={cn(
+                      "absolute inset-0 h-full w-full object-cover",
+                      "opacity-0",
+                      "transition-opacity duration-500 ease-out group-hover:opacity-100"
+                    )}
+                    data-craft-video
+                  >
+                    <source src={`/assets/craft/${item.video}.mp4`} type="video/mp4" />
+                  </video>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll("[data-craft-item]").forEach((item) => {
+    const video = item.querySelector<HTMLVideoElement>("[data-craft-video]")
+    if (!video) return
+
+    item.addEventListener("mouseenter", () => {
+      video.play().catch(() => {})
+    })
+
+    item.addEventListener("mouseleave", () => {
+      video.pause()
+      video.currentTime = 0
+    })
+  })
+</script>
