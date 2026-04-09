@@ -7,6 +7,31 @@ interface Props {
 }
 
 const { class: className } = Astro.props
+
+const CRAFT = [
+  { url: "https://petal.sujen.co", img: "petal.webp", video: "petal.mp4" },
+  { url: "https://sweater.sujen.co", img: "sweater.webp", video: "sweater.mp4" },
+  { url: "https://particles.sujen.co", img: "particles.webp", video: "particles.mp4" },
+  { url: "https://shards.sujen.co", img: "shards.webp", video: "shards.mp4" },
+  { url: "https://crack.sujen.co", img: "layerCrack.webp", video: "layerCrack.mp4" },
+  { url: "https://flip.sujen.co", img: "flip.webp", video: "flip.mp4" },
+  { url: "https://reveal.sujen.co", img: "reveal.webp", video: "reveal.mp4" },
+  { url: "https://pipe.sujen.co", img: "pipe.webp", video: "pipe.mp4" },
+  { url: "https://lightbulb.sujen.co", img: "lightbulb.webp", video: "lightbulb.mp4" },
+  { url: "https://metaball.sujen.co", img: "metaball.webp", video: "metaball.mp4" },
+  { url: "https://luminis.sujen.co", img: "luminis.webp", video: "luminis.mp4" },
+  { url: "https://globe.sujen.co", img: "globe.webp", video: "globe.mp4" },
+  { url: "https://200.sujen.co", img: "200.webp", video: "200.mp4" },
+  { url: "https://disco.sujen.co", img: "disco.webp", video: "disco.mp4" },
+  { url: "https://fluid-sphere.sujen.co", img: "fluid.webp", video: "fluid.mp4" },
+  { url: "https://fluid02.sujen.co", img: "fliud02.webp", video: "fluid02.mp4" },
+  { url: "https://fluid.sujen.co", img: "fluidGPU.webp", video: "fluidGPU.mp4" },
+  { url: "https://orb.sujen.co", img: "orb.webp", video: "orb.mp4" },
+  { url: "https://text.sujen.co", img: "text.webp", video: "text.mp4" },
+  { url: "https://inflate.sujen.co", img: "inflate.webp", video: "inflate.mp4" },
+  { url: "https://shizen.sujen.co", img: "shizen.webp", video: "shizen.mp4" },
+  { url: "https://tentacles.sujen.co", img: "tentacles.webp", video: "tentacles.mp4" },
+]
 ---
 
 <section id="craft" class={cn(sectionCSS, className)}>
@@ -22,49 +47,49 @@ const { class: className } = Astro.props
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:7; left:5vmax; top:10vmax; width:25vmax; aspect-ratio:4/5;"
     >
-      <div class="h-full w-full bg-[#e8e4df]"></div>
+      <img src="/assets/craft/petal.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:6; right:-10vmax; top:15vmax; width:35vmax; aspect-ratio:3/4;"
     >
-      <div class="h-full w-full bg-[#ddd8d2]"></div>
+      <img src="/assets/craft/luminis.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:5; left:-10vmax; top:20vmax; width:35vmax; aspect-ratio:1/1;"
     >
-      <div class="h-full w-full bg-[#e2ddd7]"></div>
+      <img src="/assets/craft/shards.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:4; left:2vmax; bottom:-5vmax; width:28vmax; aspect-ratio:3/4;"
     >
-      <div class="h-full w-full bg-[#d8d3cd]"></div>
+      <img src="/assets/craft/globe.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:3; right:-5vmax; top:5vmax; width:38vmax; aspect-ratio:16/11;"
     >
-      <div class="h-full w-full bg-[#e5e0da]"></div>
+      <img src="/assets/craft/metaball.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:2; left:-8vmax; bottom:-8vmax; width:36vmax; aspect-ratio:3/4;"
     >
-      <div class="h-full w-full bg-[#dbd6d0]"></div>
+      <img src="/assets/craft/orb.webp" class="h-full w-full object-cover" alt="" />
     </div>
     <div
       data-craft-slide
       class="absolute overflow-hidden rounded-lg"
       style="opacity:0; z-index:1; right:-3vmax; top:12vmax; width:22vmax; aspect-ratio:2/3;"
     >
-      <div class="h-full w-full bg-[#e0dbd5]"></div>
+      <img src="/assets/craft/shizen.webp" class="h-full w-full object-cover" alt="" />
     </div>
   </div>
 
