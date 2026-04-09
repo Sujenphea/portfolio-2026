@@ -26,9 +26,19 @@ const { items } = Astro.props
           data-main-nav-item
           href={item.href}
           class={cn(
-            "relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5 overflow-hidden px-3.5 py-2.5"
+            "relative inline-flex flex-[0_0_auto] flex-col items-center justify-center overflow-hidden px-3.5 py-2.5"
           )}
         >
+          <span
+            data-main-nav-dot
+            class={cn(
+              "mb-1",
+              "absolute left-1/2 -translate-x-1/2",
+              "h-[4px] w-[4px]",
+              "rounded-full bg-neutral-700 opacity-0"
+            )}
+          />
+
           <span
             data-main-nav-label
             class={cn(

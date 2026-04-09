@@ -618,6 +618,8 @@ class Work {
   }
 
   buildHtml(el: HTMLElement) {
+    this.destroy()
+
     this.el = el
 
     // selector is a sibling of el, so query from the closest section
@@ -826,6 +828,8 @@ class Archives {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const titleEl = section.querySelector<HTMLElement>("[data-archive-title]")
     if (!titleEl) return
 
@@ -915,6 +919,8 @@ class Craft {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     this._section = section
     this._slidesContainer = section.querySelector<HTMLElement>("[data-craft-slides]")
     this._contentContainer = section.querySelector<HTMLElement>("[data-craft-content]")
@@ -1044,6 +1050,8 @@ class About {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const letterEl = section.querySelector<HTMLElement>("[data-about-letter]")
     const subtitleEl = section.querySelector<HTMLElement>("[data-about-subtitle]")
     const bodyEl = section.querySelector<HTMLElement>("[data-about-body]")
@@ -1183,6 +1191,8 @@ class TechStack {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     // title: split by lines, animate in
     const titleEl = section.querySelector<HTMLElement>("[data-tech-title]")
     if (titleEl) {
@@ -1262,6 +1272,8 @@ class Blog {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const titleEl = section.querySelector<HTMLElement>("[data-blog-title]")
     const descEl = section.querySelector<HTMLElement>("[data-blog-desc]")
 
@@ -1330,6 +1342,8 @@ class Footer {
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
+    this.destroy()
+
     const headingEl = section.querySelector<HTMLElement>("[data-footer-heading]")
     const descEl = section.querySelector<HTMLElement>("[data-footer-desc]")
     const topEls = section.querySelectorAll<HTMLElement>("[data-footer-top]")

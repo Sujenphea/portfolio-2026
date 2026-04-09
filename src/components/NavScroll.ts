@@ -52,11 +52,15 @@ export function initDesktopLinkHovers(nav: HTMLElement) {
 
   gsap.set(allChars, { display: "inline-block" })
 
+  const dots = Array.from(nav.querySelectorAll("[data-main-nav-dot]")) as HTMLElement[]
+
   links.forEach((link, i) => {
     const split = splits[i]
+    const dot = dots[i]
     if (!split) return
 
     let tw: gsap.core.Tween | null = null
+    let dotTw: gsap.core.Tween | null = null
 
     const animate = (active: boolean) => {
       tw?.kill()
@@ -68,6 +72,17 @@ export function initDesktopLinkHovers(nav: HTMLElement) {
         stagger: 0.015,
         overwrite: true,
       })
+
+      if (dot) {
+        dotTw?.kill()
+        dotTw = gsap.to(dot, {
+          y: active ? 12 : 0,
+          opacity: active ? 1 : 0,
+          duration: active ? 0.35 : 0.25,
+          ease: active ? "power3.out" : "power2.in",
+          overwrite: true,
+        })
+      }
     }
 
     link.addEventListener("mouseenter", () => animate(true))
