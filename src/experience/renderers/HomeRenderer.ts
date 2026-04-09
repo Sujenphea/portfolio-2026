@@ -20,9 +20,9 @@ import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
 import { BubbleLinkAnim } from "../../components/BubbleLink"
 import { DefaultRenderer } from "./DefaultRenderer"
+import { WORKS } from "../../constants/Works"
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
-const ASSETS = ["/assets/0.mp4", "/assets/01.webp", "/assets/02.webp", "/assets/03.webp"]
 
 /* -------------------------------------------------------------------------- */
 /*                                 components                                 */
@@ -206,7 +206,8 @@ class VideoShader {
   /* ---------------------------------- main ---------------------------------- */
   load() {
     // preload all assets (first is video, rest are images)
-    ASSETS.forEach((url, i) => {
+    WORKS.forEach((item, i) => {
+      const url = item.url
       const isVideo = url.endsWith(".mp4")
       const promise = isVideo
         ? Properties.loader.loadVideoTexture(url)
@@ -407,6 +408,8 @@ class Work {
 
   // variables
   prevActive = 0
+  private _onMouseMove: ((e: MouseEvent) => void) | null = null
+  private _onMouseLeave: (() => void) | null = null
 
   /* -------------------------------- selector -------------------------------- */
   onClick = (e: Event) => {
@@ -534,6 +537,34 @@ class Work {
     })
 
     this.videoShader.buildHtml(el)
+
+    // proximity-based scale on selector items
+    if (this.selectorContainer && this.selectors.length > 0) {
+      const RADIUS = 80 // px influence radius
+      const MAX_SCALE = 1.3
+      const MIN_SCALE = 1
+
+      this._onMouseMove = (e: MouseEvent) => {
+        for (const sel of this.selectors) {
+          const rect = sel.getBoundingClientRect()
+          const cx = rect.left + rect.width / 2
+          const cy = rect.top + rect.height / 2
+          const dist = Math.hypot(e.clientX - cx, e.clientY - cy)
+          const t = Math.max(0, 1 - dist / RADIUS)
+          const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t * t
+          sel.style.transform = `scale(${scale})`
+        }
+      }
+
+      this._onMouseLeave = () => {
+        for (const sel of this.selectors) {
+          sel.style.transform = "scale(1)"
+        }
+      }
+
+      this.selectorContainer.addEventListener("mousemove", this._onMouseMove)
+      this.selectorContainer.addEventListener("mouseleave", this._onMouseLeave)
+    }
   }
 
   /** Update mesh size on resize */
@@ -553,6 +584,8 @@ class Work {
     ;[...this.nameSplits, ...this.roleSplits, ...this.categorySplits, ...this.yearSplits].forEach((s) => s.revert())
 
     this.selectorContainer?.removeEventListener("click", this.onClick)
+    if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
+    if (this._onMouseLeave) this.selectorContainer?.removeEventListener("mouseleave", this._onMouseLeave)
   }
 }
 
