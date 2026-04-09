@@ -18,6 +18,7 @@ import backgroundShaderFrag from "../shaders/backgroundShader/backgroundShaderFr
 import backgroundShaderVert from "../shaders/backgroundShader/backgroundShaderVert.glsl"
 import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
+import { BubbleLinkAnim } from "../../components/BubbleLink"
 import { DefaultRenderer } from "./DefaultRenderer"
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
@@ -701,6 +702,7 @@ class Craft {
   private _slides: HTMLElement[] = []
   private _totalScrollHeight = 0
   private _scrollHandler: (() => void) | null = null
+  private _bubble: BubbleLinkAnim | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
@@ -717,6 +719,9 @@ class Craft {
 
     this._scrollHandler = () => this.onScroll()
     Properties.lenis.on("scroll", this._scrollHandler)
+
+    const bubbleEl = section.querySelector<HTMLElement>("[data-bubble-link]")
+    if (bubbleEl) this._bubble = new BubbleLinkAnim(bubbleEl)
   }
 
   private onScroll() {
@@ -758,6 +763,11 @@ class Craft {
 
     this._contentContainer.style.opacity = String(opacity)
     this._contentContainer.style.pointerEvents = opacity > 0 ? "auto" : "none"
+
+    // trigger bubble animation once when content fades in
+    if (opacity > 0.5 && this._bubble) {
+      this._bubble.trigger()
+    }
   }
 
   resize() {

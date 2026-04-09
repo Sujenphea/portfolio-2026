@@ -1,6 +1,7 @@
 ---
-import { textHeadingLg, textDesc, sectionCSS } from "../utils/textStyles"
+import { textHeadingLg, textDesc, sectionCSS, textSubtitle } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import BubbleLink from "./BubbleLink.astro"
 
 interface Props {
   class?: string
@@ -81,6 +82,8 @@ const { class: className } = Astro.props
         <br />
         focused on interaction and detail.
       </p>
+
+      <BubbleLink href="/craft" text="View More" />
     </div>
   </div>
 </section>
