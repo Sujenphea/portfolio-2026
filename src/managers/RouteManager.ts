@@ -269,10 +269,10 @@ export class RouteManager {
           this.pendingPath = null
         }
       } else {
-        console.error("Error fetching or parsing page content:")
+        if (import.meta.env.DEV) console.error("Error fetching or parsing page content:")
       }
     } catch (err) {
-      console.error("Error fetching or parsing page content:", err)
+      if (import.meta.env.DEV) console.error("Error fetching or parsing page content:", err)
     }
   }
 
