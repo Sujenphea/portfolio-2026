@@ -2,12 +2,15 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import {
+  DataTexture,
   Mesh,
   PlaneGeometry,
+  RGBAFormat,
   RawShaderMaterial,
   RepeatWrapping,
   ShaderMaterial,
   Texture,
+  UnsignedByteType,
   Vector2,
   Vector3,
 } from "three"
@@ -292,6 +295,9 @@ class VideoShader {
 class HeroShader {
   // html
   el?: HTMLElement
+  private _emptyTexture: Texture | null = null
+  private _heroTexture: Texture | null = null
+  private _introTween: gsap.core.Tween | null = null
 
   // components
   uniforms = {
@@ -310,8 +316,8 @@ class HeroShader {
     u_edgeTileRepeat: { value: 47.0 },
     u_edgeColor: { value: new Vector3(1, 1, 1) },
     u_grainStrength: { value: 0.053 },
-    u_colorShift: { value: new Vector2(-0.023, -0.044) },
-    u_paintColor: { value: new Vector3(0.35, 0.95, 0.91) },
+    u_colorShift: { value: new Vector2(0, 0) },
+    u_paintColor: { value: new Vector3(1, 1, 1) },
     u_shadowStrength: { value: 0.35 },
     u_distortStrength: { value: 0.02 },
     u_bumpStrength: { value: 1 },
@@ -320,14 +326,28 @@ class HeroShader {
 
   mesh: Mesh | null = null
 
+  private ensureEmptyTexture() {
+    if (this._emptyTexture) return this._emptyTexture
+
+    const texture = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, RGBAFormat, UnsignedByteType)
+    texture.needsUpdate = true
+
+    this._emptyTexture = texture
+    return texture
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   load() {
+    const emptyTexture = this.ensureEmptyTexture()
+    this.uniforms.u_tCurr.value = emptyTexture
+    this.uniforms.u_aspectCurr.value.set(1, 1)
+    this.uniforms.u_progress.value = 0
+
     Properties.loader.loadTexture("/assets/hero/bg.webp", { flipY: true }).then((tex) => {
-      this.uniforms.u_tCurr.value = tex
+      this._heroTexture = tex
       this.uniforms.u_tNext.value = tex
       const w = (tex.source.data as HTMLImageElement).naturalWidth
       const h = (tex.source.data as HTMLImageElement).naturalHeight
-      this.uniforms.u_aspectCurr.value.set(w, h)
       this.uniforms.u_aspectNext.value.set(w, h)
     })
 
@@ -360,6 +380,32 @@ class HeroShader {
     this.el = el
   }
 
+  animateIn() {
+    if (!this._heroTexture) return null
+
+    this._introTween?.kill()
+    this.uniforms.u_tCurr.value = this.ensureEmptyTexture()
+    this.uniforms.u_aspectCurr.value.set(1, 1)
+    this.uniforms.u_tNext.value = this._heroTexture
+    this.uniforms.u_progress.value = 0
+
+    this._introTween = gsap.to(this.uniforms.u_progress, {
+      value: 1,
+      duration: 2,
+      ease: "power2.out",
+      onComplete: () => {
+        if (!this._heroTexture) return
+
+        this.uniforms.u_tCurr.value = this._heroTexture
+        this.uniforms.u_aspectCurr.value.copy(this.uniforms.u_aspectNext.value)
+        this.uniforms.u_progress.value = 0
+        this._introTween = null
+      },
+    })
+
+    return this._introTween
+  }
+
   resize(viewport: Viewport) {
     if (!this.mesh || !this.el) return
 
@@ -381,6 +427,11 @@ class HeroShader {
     const x = (rect.left + rect.width * 0.5 - Properties.viewportWidth * 0.5) / f
     const y = -(rect.top - Properties.lenis.scroll + rect.height * 0.5 - Properties.viewportHeight * 0.5) / f
     this.mesh.position.set(x, y, 0)
+  }
+
+  destroy() {
+    this._introTween?.kill()
+    this._introTween = null
   }
 }
 
@@ -1380,27 +1431,37 @@ export class HomeRenderer extends DefaultRenderer {
     const bodyEl = root.querySelector<HTMLElement>("[data-hero-body]")
     const copyEls = [introEl, bodyEl].filter((el): el is HTMLElement => Boolean(el))
 
-    if (!sectionEl && !lineEls.length && !copyEls.length) {
+    const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
+    const navBrandEl = document.querySelector<HTMLElement>("[data-main-nav-brand]")
+    const navSubtitleEl = document.querySelector<HTMLElement>("[data-main-nav-subtitle]")
+    const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
+    const heroRevealTween = this.heroShader.animateIn()
+
+    if (!sectionEl && !lineEls.length && !copyEls.length && !navEl) {
       return Promise.resolve()
     }
 
     this._heroIntroTl?.kill()
 
     if (sectionEl) {
-      gsap.set(sectionEl, {
-        autoAlpha: 0,
-      })
+      sectionEl.classList.remove("opacity-0")
+      gsap.set(sectionEl, { autoAlpha: 0 })
     }
 
-    gsap.set(lineEls, {
-      yPercent: 110,
-      rotate: 1.5,
-      transformOrigin: "0% 100%",
-      willChange: "transform",
-    })
+    if (navEl) gsap.set(navEl, { autoAlpha: 0 })
 
-    gsap.set(copyEls, {
-      y: 28,
+    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%", willChange: "transform" })
+    gsap.set(copyEls, { y: 28, autoAlpha: 0, willChange: "transform, opacity" })
+    gsap.set(
+      [navBrandEl, navSubtitleEl].filter((el): el is HTMLElement => Boolean(el)),
+      {
+        y: -16,
+        autoAlpha: 0,
+        willChange: "transform, opacity",
+      }
+    )
+    gsap.set(navItemEls, {
+      y: -16,
       autoAlpha: 0,
       willChange: "transform, opacity",
     })
@@ -1414,42 +1475,18 @@ export class HomeRenderer extends DefaultRenderer {
             resolve()
           },
         })
-        .to(
-          sectionEl,
-          {
-            autoAlpha: 1,
-            duration: 0.01,
-            clearProps: "opacity,visibility",
-          },
-          0
-        )
-        .to(lineEls, {
-          yPercent: 0,
-          rotate: 0,
-          duration: 1.1,
-          stagger: 0.08,
-          clearProps: "willChange",
-        })
-        .to(
-          introEl,
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.8,
-            clearProps: "willChange",
-          },
-          0.22
-        )
-        .to(
-          bodyEl,
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.9,
-            clearProps: "willChange",
-          },
-          0.3
-        )
+        .to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
+        .to(navEl, { autoAlpha: 1, duration: 0.01 }, 0)
+
+      if (heroRevealTween) this._heroIntroTl.add(heroRevealTween, 0)
+
+      this._heroIntroTl
+        .to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08, clearProps: "willChange" }, 0)
+        .to(introEl, { y: 0, autoAlpha: 1, duration: 0.8, clearProps: "willChange" }, 0.6)
+        .to(bodyEl, { y: 0, autoAlpha: 1, duration: 0.9, clearProps: "willChange" }, 1.3)
+        .to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7, clearProps: "willChange" }, 1.4)
+        .to(navSubtitleEl, { y: 0, autoAlpha: 1, duration: 0.7, clearProps: "willChange" }, 1.4)
+        .to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, clearProps: "willChange" }, 1.4)
     })
   }
 
@@ -1458,6 +1495,7 @@ export class HomeRenderer extends DefaultRenderer {
 
     this._heroIntroTl?.kill()
     this._heroIntroTl = null
+    this.heroShader.destroy()
     this.sceneDisposer.destroy()
     this.archives.destroy()
     this.craft.destroy()

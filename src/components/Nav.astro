@@ -5,31 +5,25 @@ import { cn } from "../utils/utils"
 const navItems = ["Work", "Craft", "Blog", "Contact"]
 ---
 
-<header class={cn(sectionCSS, "fixed top-0 left-0 h-20 w-full")}>
+<header data-main-nav class={cn(sectionCSS, "fixed top-0 left-0 h-20 w-full", "opacity-0")}>
   <div class={cn(sectionInnerCSS, "h-20", "flex items-center justify-between")}>
     <!-- left: logo -->
-    <div class="relative">
-      <div class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
-
-      <div
-        class={cn(
-          "absolute top-8 left-0",
-          "text-sm leading-[normal] font-normal tracking-[0.42px] whitespace-nowrap text-neutral-600"
-        )}
-      >
-        Frontend Developer
-      </div>
+    <div data-main-nav-brand class="relative">
+      <div data-main-nav-logo class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
     </div>
 
     <!-- right: navigation -->
-    <nav class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5">
+    <nav data-main-nav-links class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5">
       {
         navItems.map((item) => (
           <a
+            data-main-nav-item
             href="#"
-            class="relative inline-flex flex-[0_0_auto] items-center justify-center gap-2.5 px-3.5 py-2.5 no-underline"
+            class={cn("relative gap-2.5", "px-3.5 py-2.5", "inline-flex flex-[0_0_auto] items-center justify-center")}
           >
-            <span class="relative mt-[-1.00px] w-fit text-sm leading-[normal] font-normal tracking-[0.42px] text-neutral-900">
+            <span
+              class={cn("relative w-fit", "text-sm leading-[normal] font-medium tracking-[0.42px] text-neutral-900")}
+            >
               {item}
             </span>
           </a>

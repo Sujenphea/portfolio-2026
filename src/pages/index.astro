@@ -8,10 +8,11 @@ import HeroSection from "../components/HeroSection.astro"
 import TechStackSection from "../components/TechStackSection.astro"
 import WorkSection from "../components/WorkSection.astro"
 import BaseLayout from "../layouts/baseLayout.astro"
+import { cn } from "../utils/utils"
 ---
 
 <BaseLayout>
-  <div class="page">
+  <div class={cn("page", "pb-10")}>
     <HeroSection class="mt-20" />
     <WorkSection class="mt-40" />
     <ArchivesSection class="mt-40" />
@@ -19,6 +20,6 @@ import BaseLayout from "../layouts/baseLayout.astro"
     <AboutSection class="mt-40 h-[200vh]" />
     <TechStackSection class="mt-40" />
     <Blog />
-    <FooterSection class="mt-20 overflow-hidden pb-10 lg:pb-0 xl:mt-40" />
+    <FooterSection class="mt-20 pb-10 lg:pb-0 xl:mt-40" />
   </div>
 </BaseLayout>
