@@ -1,7 +1,7 @@
 ---
 import { CRAFT } from "../constants/Craft"
 import BaseLayout from "../layouts/baseLayout.astro"
-import { sectionCSS, sectionInnerCSS, textDisplayLg } from "../utils/textStyles"
+import { sectionCSS, sectionInnerCSS, textDisplayLg, textSubtitle } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 ---
 
@@ -9,7 +9,10 @@ import { cn } from "../utils/utils"
   <div class="page">
     <section class={cn(sectionCSS, "mt-28 pb-40")}>
       <div class={cn(sectionInnerCSS)}>
-        <h1 class={textDisplayLg}>Craft</h1>
+        <div class="flex items-start gap-2">
+          <h1 class={textDisplayLg}>Craft</h1>
+          <p class={textSubtitle}>({CRAFT.length})</p>
+        </div>
 
         <div class="mt-14 columns-1 gap-6 lg:columns-2 lg:gap-2 xl:columns-3">
           {
