@@ -228,13 +228,13 @@ class VideoShader {
     })
 
     Properties.loader
-      .loadTexture("/assets/grass-tile-2.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/grass-tile-2.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tGrassTile.value = tex
       })
 
     Properties.loader
-      .loadTexture("/assets/noise-normal.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/noise-normal.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
@@ -330,13 +330,13 @@ class HeroShader {
     })
 
     Properties.loader
-      .loadTexture("/assets/grass-tile-2.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/grass-tile-2.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tGrassTile.value = tex
       })
 
     Properties.loader
-      .loadTexture("/assets/noise-normal.png", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
+      .loadTexture("/assets/noise-normal.webp", { wrapS: RepeatWrapping, wrapT: RepeatWrapping })
       .then((tex) => {
         this.uniforms.u_tNoiseNormal.value = tex
       })
