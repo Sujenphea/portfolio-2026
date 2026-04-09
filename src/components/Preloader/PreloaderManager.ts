@@ -186,6 +186,11 @@ export class PreloaderManager {
     // image carousel
     this._imageWrapper = document.getElementById("loader-image-wrapper")
     this._images = Array.from(document.querySelectorAll<HTMLElement>("[data-loader-image]"))
+    // shuffle
+    for (let i = this._images.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[this._images[i], this._images[j]] = [this._images[j], this._images[i]]
+    }
     this._percentEl = document.getElementById("loader-percent")
 
     if (this._imageWrapper) {

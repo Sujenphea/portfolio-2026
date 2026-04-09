@@ -13,6 +13,7 @@ const IMAGES = [
   "/images/image-GQTSZB6MR9TerpFZ3MJ5EiKuJ98LxK.webp",
   "/images/image-npmUWuLEyeMRcbmYejuVKSVLrIGQpd.webp",
   "/images/image-xy9uHHP7BPHjl3gy9HLHZ7xxiQbPgl.webp",
+  "/images/image-1HP4rCZNjiE2iBfgjbGRXLZu4JMJ8v.webp",
 ]
 
 const SPAWN_DIST = 100 // px distance between spawns
