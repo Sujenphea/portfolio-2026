@@ -21,7 +21,7 @@ import { cn } from "../utils/utils"
                 data-craft-item
                 class="group mb-6 block break-inside-avoid lg:mb-2"
               >
-                <div class="relative overflow-hidden" style={`aspect-ratio: ${item.aspect};`}>
+                <div class="relative overflow-hidden rounded-[8px]" style={`aspect-ratio: ${item.aspect};`}>
                   <img
                     src={`/assets/craft/${item.img}`}
                     alt=""
@@ -50,23 +50,85 @@ import { cn } from "../utils/utils"
             ))
           }
         </div>
+
+        <!-- tooltip -->
+        <div
+          data-craft-tooltip
+          class={cn(
+            "fixed z-[100]",
+            "pointer-events-none whitespace-nowrap",
+            "rounded px-3 py-1.5",
+            "bg-neutral-900/90 text-neutral-100",
+            "font-mono text-xs tracking-[0.02em]",
+            "translate-y-1 opacity-0",
+            "transition-[opacity,transform] duration-150 ease-out"
+          )}
+        >
+          enter live site
+        </div>
       </div>
     </section>
   </div>
 </BaseLayout>
 
 <script>
+  const tooltip = document.querySelector<HTMLElement>("[data-craft-tooltip]")
+  const text = "enter live site"
+  let typewriterInterval: ReturnType<typeof setInterval> | null = null
+
+  function startTypewriter() {
+    if (!tooltip) return
+    tooltip.textContent = ""
+    let i = 0
+    typewriterInterval = setInterval(() => {
+      if (!tooltip || i >= text.length) {
+        if (typewriterInterval) clearInterval(typewriterInterval)
+        typewriterInterval = null
+        return
+      }
+      tooltip.textContent += text[i]
+      i++
+    }, 40)
+  }
+
+  function stopTypewriter() {
+    if (typewriterInterval) {
+      clearInterval(typewriterInterval)
+      typewriterInterval = null
+    }
+  }
+
   document.querySelectorAll("[data-craft-item]").forEach((item) => {
     const video = item.querySelector<HTMLVideoElement>("[data-craft-video]")
-    if (!video) return
 
     item.addEventListener("mouseenter", () => {
-      video.play().catch(() => {})
+      if (video) video.play().catch(() => {})
+      if (tooltip) {
+        stopTypewriter()
+        tooltip.style.opacity = "1"
+        tooltip.style.transform = "translateY(0)"
+        startTypewriter()
+      }
     })
 
     item.addEventListener("mouseleave", () => {
-      video.pause()
-      video.currentTime = 0
+      if (video) {
+        video.pause()
+        video.currentTime = 0
+      }
+      if (tooltip) {
+        stopTypewriter()
+        tooltip.textContent = ""
+        tooltip.style.opacity = "0"
+        tooltip.style.transform = "translateY(4px)"
+      }
+    })
+
+    item.addEventListener("mousemove", (e: Event) => {
+      if (!tooltip) return
+      const me = e as MouseEvent
+      tooltip.style.left = `${me.clientX + 16}px`
+      tooltip.style.top = `${me.clientY + 16}px`
     })
   })
 </script>
