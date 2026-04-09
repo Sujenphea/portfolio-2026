@@ -1340,10 +1340,10 @@ class Footer {
 
     // split heading + desc by lines
     if (headingEl) {
-      this._headingSplit = new SplitText(headingEl, { type: "lines", autoSplit: true })
+      this._headingSplit = new SplitText(headingEl, { type: "lines" })
     }
     if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+      this._descSplit = new SplitText(descEl, { type: "lines" })
     }
 
     // set initial states — smaller offsets for subtlety
@@ -1408,6 +1408,19 @@ class Footer {
     if (bottomEls.length) {
       this._tl.to(Array.from(bottomEls), { opacity: 1, duration: 1, ease: "power1.out", stagger: 0.08 }, t + 1.0)
     }
+
+    this._tl.eventCallback("onComplete", () => {
+      // clear inline opacity so CSS defaults take over on resize
+      const els = [...Array.from(topEls), ...Array.from(formItems), ...Array.from(linkEls), ...Array.from(bottomEls)]
+      if (sendEl) els.push(sendEl)
+      els.forEach((el) => gsap.set(el, { clearProps: "opacity" }))
+
+      // revert splits to restore original DOM (no stale line wrappers on resize)
+      this._headingSplit?.revert()
+      this._headingSplit = null
+      this._descSplit?.revert()
+      this._descSplit = null
+    })
 
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
   }
