@@ -12,7 +12,7 @@ const { class: className } = Astro.props
 
 <section id="work" class={cn(sectionCSS, className)}>
   <div class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}>
-    <!-- labels -->
+    <!-- outer labels (dark, visible outside diagram) -->
     <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
       {
         WORKS.map((item) => (
@@ -32,7 +32,26 @@ const { class: className } = Astro.props
 
     <!-- diagram -->
     <div class={cn("w-full grow", "flex flex-col items-center")}>
-      <div data-video-target class={cn("w-full grow xl:w-[90%]")}></div>
+      <div data-video-diagram class={cn("relative w-full grow overflow-hidden xl:w-[90%]")}>
+        <div data-video-target class={cn("h-full w-full")}></div>
+
+        <!-- inner labels (light, clipped by diagram overflow-hidden) -->
+        <div data-video-names-inner class={cn("pointer-events-none absolute inset-0")}>
+          {
+            WORKS.map((item) => (
+              <div
+                data-video-name-inner
+                class={cn("absolute", textDisplayMd, "leading-[100%] xl:text-left")}
+                style={{
+                  color: item.color,
+                }}
+              >
+                {item.name}
+              </div>
+            ))
+          }
+        </div>
+      </div>
 
       <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-2 xl:grid-cols-3")}>
         <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>

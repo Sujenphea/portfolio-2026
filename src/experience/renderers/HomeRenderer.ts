@@ -391,7 +391,9 @@ class Work {
   // html
   el?: HTMLElement
   selectorContainer?: HTMLElement
+  diagram?: HTMLElement
   names: HTMLElement[] = []
+  namesInner: HTMLElement[] = []
   roles: HTMLElement[] = []
   categories: HTMLElement[] = []
   years: HTMLElement[] = []
@@ -399,6 +401,7 @@ class Work {
 
   // split text instances
   nameSplits: SplitText[] = []
+  nameInnerSplits: SplitText[] = []
   roleSplits: SplitText[] = []
   categorySplits: SplitText[] = []
   yearSplits: SplitText[] = []
@@ -423,6 +426,13 @@ class Work {
 
     // animate out
     tl.to(this.nameSplits[this.prevActive].words, { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" }, 0)
+    if (this.nameInnerSplits[this.prevActive]) {
+      tl.to(
+        this.nameInnerSplits[this.prevActive].words,
+        { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" },
+        0
+      )
+    }
     tl.to(
       this.roleSplits[this.prevActive].chars,
       { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
@@ -447,6 +457,14 @@ class Work {
       { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
       0
     )
+    if (this.nameInnerSplits[index]) {
+      tl.fromTo(
+        this.nameInnerSplits[index].words,
+        { y: "100%" },
+        { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
+        0
+      )
+    }
     tl.fromTo(
       this.roleSplits[index].chars,
       { y: "100%" },
@@ -502,7 +520,9 @@ class Work {
     }
 
     // find els
+    this.diagram = section?.querySelector<HTMLElement>("[data-video-diagram]") ?? undefined
     this.names = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name]") ?? [])
+    this.namesInner = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name-inner]") ?? [])
     this.roles = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-role]") ?? [])
     this.categories = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-category]") ?? [])
     this.years = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-year]") ?? [])
@@ -512,6 +532,12 @@ class Work {
 
     gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
     this.nameSplits = this.names.map((el, i) => {
+      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
+      if (i !== 0) gsap.set(split.words, { y: "100%" })
+
+      return split
+    })
+    this.nameInnerSplits = this.namesInner.map((el, i) => {
       const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
       if (i !== 0) gsap.set(split.words, { y: "100%" })
 
@@ -575,13 +601,35 @@ class Work {
   /** Sync mesh position to the DOM element each frame */
   update(viewport: Viewport) {
     this.videoShader.update(viewport)
+    this.syncInnerLabels()
+  }
+
+  /** Position inner labels to match outer labels in screen space, offset by diagram rect */
+  private syncInnerLabels() {
+    if (!this.diagram || this.names.length === 0 || this.namesInner.length === 0) return
+    const dRect = this.diagram.getBoundingClientRect()
+
+    for (let i = 0; i < this.namesInner.length; i++) {
+      const outer = this.names[i]
+      if (!outer) continue
+      const oRect = outer.getBoundingClientRect()
+      this.namesInner[i].style.left = `${oRect.left - dRect.left}px`
+      this.namesInner[i].style.top = `${oRect.top - dRect.top}px`
+      this.namesInner[i].style.width = `${oRect.width}px`
+    }
   }
 
   destroy() {
     this.videoShader.destroy()
 
     // revert split text
-    ;[...this.nameSplits, ...this.roleSplits, ...this.categorySplits, ...this.yearSplits].forEach((s) => s.revert())
+    ;[
+      ...this.nameSplits,
+      ...this.nameInnerSplits,
+      ...this.roleSplits,
+      ...this.categorySplits,
+      ...this.yearSplits,
+    ].forEach((s) => s.revert())
 
     this.selectorContainer?.removeEventListener("click", this.onClick)
     if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
@@ -1263,6 +1311,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // dom
   private _targetEl: HTMLElement | null = null
+  private _heroIntroTl: gsap.core.Timeline | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1323,9 +1372,92 @@ export class HomeRenderer extends DefaultRenderer {
     Properties.lenis.stop()
   }
 
+  transitionIn(): Promise<void> {
+    const root = this.element ?? document
+    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
+    const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
+    const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
+    const bodyEl = root.querySelector<HTMLElement>("[data-hero-body]")
+    const copyEls = [introEl, bodyEl].filter((el): el is HTMLElement => Boolean(el))
+
+    if (!sectionEl && !lineEls.length && !copyEls.length) {
+      return Promise.resolve()
+    }
+
+    this._heroIntroTl?.kill()
+
+    if (sectionEl) {
+      gsap.set(sectionEl, {
+        autoAlpha: 0,
+      })
+    }
+
+    gsap.set(lineEls, {
+      yPercent: 110,
+      rotate: 1.5,
+      transformOrigin: "0% 100%",
+      willChange: "transform",
+    })
+
+    gsap.set(copyEls, {
+      y: 28,
+      autoAlpha: 0,
+      willChange: "transform, opacity",
+    })
+
+    return new Promise((resolve) => {
+      this._heroIntroTl = gsap
+        .timeline({
+          defaults: { ease: "power3.out" },
+          onComplete: () => {
+            this._heroIntroTl = null
+            resolve()
+          },
+        })
+        .to(
+          sectionEl,
+          {
+            autoAlpha: 1,
+            duration: 0.01,
+            clearProps: "opacity,visibility",
+          },
+          0
+        )
+        .to(lineEls, {
+          yPercent: 0,
+          rotate: 0,
+          duration: 1.1,
+          stagger: 0.08,
+          clearProps: "willChange",
+        })
+        .to(
+          introEl,
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.8,
+            clearProps: "willChange",
+          },
+          0.22
+        )
+        .to(
+          bodyEl,
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.9,
+            clearProps: "willChange",
+          },
+          0.3
+        )
+    })
+  }
+
   destroy(): void {
     super.destroy()
 
+    this._heroIntroTl?.kill()
+    this._heroIntroTl = null
     this.sceneDisposer.destroy()
     this.archives.destroy()
     this.craft.destroy()
