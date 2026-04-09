@@ -4,6 +4,7 @@ import { BaseDomManager } from "../domManagers/BaseDomManager"
 import { CaseStudyDomManager } from "../domManagers/CaseStudyDomManager"
 import { CraftDomManager } from "../domManagers/CraftDomManager"
 import { HomeDomManager } from "../domManagers/HomeDomManager"
+import { NotFoundDomManager } from "../domManagers/NotFoundDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
 import { Input } from "../utils/input"
@@ -52,7 +53,9 @@ class AppManager {
   onRouteChange(path: string) {
     const pageEl = Properties.routeManager.domContainer.querySelector(".page")
     if (pageEl instanceof HTMLElement) {
-      this.pageDomController.mount(path, pageEl)
+      // use data-page attribute if present (e.g. 404), otherwise use route path
+      const pageName = pageEl.dataset.page || path
+      this.pageDomController.mount(pageName, pageEl)
     }
   }
 
@@ -158,6 +161,7 @@ class AppManager {
     this.pageDomController.register("craft", (root) => new CraftDomManager(root))
     this.pageDomController.register("case-study/forma", (root) => new CaseStudyDomManager(root))
     this.pageDomController.register("case-study/atlas", (root) => new CaseStudyDomManager(root))
+    this.pageDomController.register("404", (root) => new NotFoundDomManager(root))
 
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()

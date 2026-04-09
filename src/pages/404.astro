@@ -6,13 +6,13 @@ import { cn } from "../utils/utils"
 ---
 
 <BaseLayout title="Page Not Found">
-  <div class="page">
+  <div class="page" data-page="404">
     <section class={cn(sectionCSS)}>
       <div class={cn(sectionInnerCSS, "h-screen", "flex flex-col items-center justify-center", "text-center")}>
         <h1 class={cn("[line-height:1] font-bold uppercase", "text-[13vw]")}>Error 404</h1>
 
         <p class={cn("mt-4", textDisplayMd, "text-[20px]")}>This page doesn't exist.</p>
-        <div class={cn("mt-16", "flex items-center gap-4")}>
+        <div data-404-links class={cn("mt-16", "flex items-center gap-4")}>
           <AnimatedLink href="/" label="Home" external={false} />
           <div class={cn("h-full w-px", "bg-neutral-700")}></div>
           <AnimatedLink href="/craft" label="Crafts" class="ml-4" external={false} />
