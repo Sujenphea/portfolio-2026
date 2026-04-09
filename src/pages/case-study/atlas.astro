@@ -163,6 +163,50 @@ const TRADEOFFS = [
       </div>
     </section>
 
+    <!-- architecture -->
+    <section id="architecture" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Architecture</h2>
+
+        <!-- content -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Three Layers</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Astro SSG generates static HTML. AppManager owns the single RAF loop and coordinates Lenis, the cached
+                DOM scroll layer, the WebGL renderer, and route transitions. A Properties singleton holds shared state.
+                No framework store, no extra runtime layer, no ambiguity over who owns the frame.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up="0.1" class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Dual Lifecycle</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                WebGL renderers persist across routes because they are expensive to recreate. DOM managers are cheap to
+                create and destroy per route. That split keeps route changes fast while still making teardown paths
+                explicit and testable.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why it transfers</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The transferable part is not the dark theme or the shader work. It is the browser-level discipline:
+                lifecycle ownership, scroll performance, cleanup paths, accessibility under SPA navigation, and knowing
+                when to trade convenience for control.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 3d carousel -->
     <section id="carousel" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
@@ -252,142 +296,6 @@ const TRADEOFFS = [
       </div>
     </section>
 
-    <!-- verlet physics -->
-    <section id="physics" class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Verlet Pill Chain</h2>
-
-        <!-- image + content side by side -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
-          <!-- left: image -->
-          <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
-            <video autoplay loop muted playsinline poster="/assets/atlas/verlet.png" class="h-full w-full object-cover">
-              <source src="/assets/atlas/verlet.webm" type="video/webm" />
-              <source src="/assets/atlas/verlet.mp4" type="video/mp4" />
-            </video>
-          </div>
-
-          <!-- right: why + how -->
-          <div data-fade-up="0.1" class="space-y-20">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Why</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The pill chain needed emergent behavior. When one pill moves, connected pills follow through constraint
-                propagation, not through individually scripted motion. GSAP springs or CSS spring() easing could animate
-                individual elements, but they cannot model the coupling between elements: rope tension, asymmetric sway,
-                force transferring through the chain with natural delay.
-              </p>
-            </div>
-
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>How</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Verlet integration with two points per pill, three constraint-solving iterations per frame. Mouse
-                velocity transfers to nearby points with asymmetric scaling: 1.4x horizontal, 0.4x vertical. This makes
-                the chain sway side-to-side rather than bouncing. Cubic ease-in for return strength creates
-                pendulum-like deceleration. The RAF loop self-stops when all points settle within 0.01px of rest. ~80
-                lines total.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- vanish text -->
-    <section id="vanishtext" class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Canvas Particle Dissolution</h2>
-
-        <!-- image + content side by side -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
-          <!-- left: image -->
-          <div data-fade-up class={cn("aspect-video w-full bg-neutral-200", "flex items-center justify-center")}>
-            <video
-              autoplay
-              loop
-              muted
-              playsinline
-              poster="/assets/atlas/particle.png"
-              class="h-full w-full object-cover"
-            >
-              <source src="/assets/atlas/particle.webm" type="video/webm" />
-              <source src="/assets/atlas/particle.mp4" type="video/mp4" />
-            </video>
-          </div>
-
-          <!-- right: why + how -->
-          <div data-fade-up="0.1" class="space-y-20">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Why</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The CTA input needed a dissolution effect that scatters individual pixels with gravity and per-particle
-                alpha decay. CSS can animate opacity and transform on DOM elements, but not on individual pixels of
-                rendered text. A DOM-based approach tops out at around 50 elements before layout cost becomes visible.
-                Canvas ImageData buffer writes handle thousands of particles with a single putImageData() per frame.
-              </p>
-            </div>
-
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>How</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Text is rendered to an offscreen canvas via fillText(), then extracted as ImageData into a
-                Struct-of-Arrays particle representation using typed arrays for cache-friendly iteration. Each particle
-                plots a 3x3 block into the buffer array. One bulk putImageData() per frame, not per-particle draw calls.
-                When all particles reach alpha 0, the canvas is removed and the original text fades back in.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- architecture -->
-    <section id="architecture" class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Architecture</h2>
-
-        <!-- content -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
-          <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Three Layers</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Astro SSG generates static HTML. AppManager owns the single RAF loop and coordinates Lenis, the cached
-                DOM scroll layer, the WebGL renderer, and route transitions. A Properties singleton holds shared state.
-                No framework store, no extra runtime layer, no ambiguity over who owns the frame.
-              </p>
-            </div>
-          </div>
-
-          <div data-fade-up="0.1" class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Dual Lifecycle</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                WebGL renderers persist across routes because they are expensive to recreate. DOM managers are cheap to
-                create and destroy per route. That split keeps route changes fast while still making teardown paths
-                explicit and testable.
-              </p>
-            </div>
-          </div>
-
-          <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Why it transfers</p>
-              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The transferable part is not the dark theme or the shader work. It is the browser-level discipline:
-                lifecycle ownership, scroll performance, cleanup paths, accessibility under SPA navigation, and knowing
-                when to trade convenience for control.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- performance -->
     <section id="performance" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
@@ -412,28 +320,6 @@ const TRADEOFFS = [
         <div class={cn("mt-20 lg:mt-40", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
           {
             PERF.map((item) => (
-              <div data-fade-up class="flex justify-center">
-                <div>
-                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
-                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- trade-offs -->
-    <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Production Trade-offs</h2>
-
-        <!-- grid -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
-          {
-            TRADEOFFS.map((item) => (
               <div data-fade-up class="flex justify-center">
                 <div>
                   <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
@@ -565,6 +451,120 @@ const TRADEOFFS = [
       </div>
     </section>
 
+    <!-- trade-offs -->
+    <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Production Trade-offs</h2>
+
+        <!-- grid -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
+          {
+            TRADEOFFS.map((item) => (
+              <div data-fade-up class="flex justify-center">
+                <div>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- verlet physics -->
+    <section id="physics" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Verlet Pill Chain</h2>
+
+        <!-- image + content side by side -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <!-- left: image -->
+          <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
+            <video autoplay loop muted playsinline poster="/assets/atlas/verlet.png" class="h-full w-full object-cover">
+              <source src="/assets/atlas/verlet.webm" type="video/webm" />
+              <source src="/assets/atlas/verlet.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- right: why + how -->
+          <div data-fade-up="0.1" class="space-y-20">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The pill chain needed emergent behavior. When one pill moves, connected pills follow through constraint
+                propagation, not through individually scripted motion. GSAP springs or CSS spring() easing could animate
+                individual elements, but they cannot model the coupling between elements: rope tension, asymmetric sway,
+                force transferring through the chain with natural delay.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Verlet integration with two points per pill, three constraint-solving iterations per frame. Mouse
+                velocity transfers to nearby points with asymmetric scaling: 1.4x horizontal, 0.4x vertical. This makes
+                the chain sway side-to-side rather than bouncing. Cubic ease-in for return strength creates
+                pendulum-like deceleration. The RAF loop self-stops when all points settle within 0.01px of rest. ~80
+                lines total.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- vanish text -->
+    <section id="vanishtext" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Canvas Particle Dissolution</h2>
+
+        <!-- image + content side by side -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <!-- left: image -->
+          <div data-fade-up class={cn("aspect-video w-full bg-neutral-200", "flex items-center justify-center")}>
+            <video
+              autoplay
+              loop
+              muted
+              playsinline
+              poster="/assets/atlas/particle.png"
+              class="h-full w-full object-cover"
+            >
+              <source src="/assets/atlas/particle.webm" type="video/webm" />
+              <source src="/assets/atlas/particle.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- right: why + how -->
+          <div data-fade-up="0.1" class="space-y-20">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The CTA input needed a dissolution effect that scatters individual pixels with gravity and per-particle
+                alpha decay. CSS can animate opacity and transform on DOM elements, but not on individual pixels of
+                rendered text. A DOM-based approach tops out at around 50 elements before layout cost becomes visible.
+                Canvas ImageData buffer writes handle thousands of particles with a single putImageData() per frame.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Text is rendered to an offscreen canvas via fillText(), then extracted as ImageData into a
+                Struct-of-Arrays particle representation using typed arrays for cache-friendly iteration. Each particle
+                plots a 3x3 block into the buffer array. One bulk putImageData() per frame, not per-particle draw calls.
+                When all particles reach alpha 0, the canvas is removed and the original text fades back in.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- learn -->
     <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
       <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
@@ -619,15 +619,15 @@ const TRADEOFFS = [
       { id: "hero", label: "Hero" },
       { id: "goal", label: "Goal" },
       { id: "constraint", label: "Constraint" },
+      { id: "architecture", label: "System" },
       { id: "carousel", label: "Carousel" },
       { id: "preloader", label: "Preloader" },
-      { id: "physics", label: "Physics" },
-      { id: "vanishtext", label: "VanishText" },
-      { id: "architecture", label: "System" },
       { id: "performance", label: "Performance" },
-      { id: "tradeoffs", label: "Trade-offs" },
       { id: "accessibility", label: "Accessibility" },
       { id: "results", label: "Results" },
+      { id: "tradeoffs", label: "Trade-offs" },
+      { id: "physics", label: "Physics" },
+      { id: "vanishtext", label: "VanishText" },
       { id: "learn", label: "Next" },
     ]}
   />
