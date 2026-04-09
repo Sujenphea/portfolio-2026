@@ -1,4 +1,5 @@
 import MinSignal from "min-signal"
+import { Properties } from "../utils/properties"
 
 const ORIGIN = window.location.origin
 const URL_PREFIX_REGEX = new RegExp(`^${ORIGIN.replace(/\//g, "\\/")}`)
@@ -39,6 +40,7 @@ export class RouteManager {
   // variables
   currPath: string
   pendingPath: string | null = null
+  pendingHash: string | null = null
 
   /* ---------------------------------- utils --------------------------------- */
   // Removes leading/trailing slashes from a path string
@@ -272,13 +274,30 @@ export class RouteManager {
     }
   }
 
+  // Extracts the hash fragment from a URL (e.g. "#work" from "/#work")
+  private getHash(url: string): string | null {
+    const withoutPrefix = url.replace(URL_PREFIX_REGEX, "")
+    const hashIndex = withoutPrefix.indexOf("#")
+    if (hashIndex === -1) return null
+    return withoutPrefix.slice(hashIndex)
+  }
+
   // Sends an event through the emitter but does not handle routing
   push(url: string) {
     const parsed = this.getParsedPath(url)
+    const hash = this.getHash(url)
+
+    // same page hash navigation - just scroll to the section
+    if (parsed === this.currPath && hash) {
+      this.scrollToHash(hash)
+      return
+    }
 
     if (this._transitioning && this.pendingNavigation && this.pendingNavigation !== parsed) {
       return
     }
+
+    this.pendingHash = hash
     this.setTransitioning(true, parsed)
 
     this.onNewRoute.dispatch(parsed)
@@ -436,6 +455,20 @@ export class RouteManager {
 
   completeTransition() {
     this.setTransitioning(false)
+
+    if (this.pendingHash) {
+      const hash = this.pendingHash
+      this.pendingHash = null
+      // defer scroll to next frame so Lenis has started
+      requestAnimationFrame(() => this.scrollToHash(hash))
+    }
+  }
+
+  private scrollToHash(hash: string) {
+    const target = document.querySelector(hash) as HTMLElement | null
+    if (target) {
+      Properties.lenis.scrollTo(target, { offset: -40 })
+    }
   }
 
   /**
