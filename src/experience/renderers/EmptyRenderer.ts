@@ -1,3 +1,4 @@
+import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -27,14 +28,42 @@ export class EmptyRenderer extends DefaultRenderer {
     super.enable()
 
     Properties.composer.addPass(this.renderPass, 0)
-    Properties.lenis.scrollTo(0, { immediate: true })
-    Properties.lenis.stop()
   }
 
   destroy(): void {
     super.destroy()
 
     Properties.composer.removePass(this.renderPass)
+  }
+
+  /* ------------------------------- transition ------------------------------- */
+  transitionIn(): Promise<void> {
+    const pageContainer = Properties.routeManager.domContainer
+    gsap.killTweensOf(pageContainer)
+    // gsap.set(pageContainer, { autoAlpha: 0 })
+
+    return new Promise((resolve) => {
+      gsap.to(pageContainer, {
+        autoAlpha: 1,
+        duration: 0.5,
+        ease: "power2.out",
+        onComplete: resolve,
+      })
+    })
+  }
+
+  transitionOut(): Promise<void> {
+    const pageContainer = Properties.routeManager.domContainer
+    gsap.killTweensOf(pageContainer)
+
+    return new Promise((resolve) => {
+      gsap.to(pageContainer, {
+        autoAlpha: 0,
+        duration: 0.4,
+        ease: "power2.in",
+        onComplete: resolve,
+      })
+    })
   }
 
   resize(width: number, height: number): void {

@@ -1546,7 +1546,13 @@ export class HomeRenderer extends DefaultRenderer {
 
   /* ------------------------------- transition ------------------------------- */
   transitionIn(): Promise<void> {
+    // reset elements hidden by a previous transitionOut
+    gsap.killTweensOf(Properties.routeManager.domContainer)
+    gsap.set(Properties.routeManager.domContainer, { autoAlpha: 1 })
+
     const root = this.element ?? document
+    const pageEl = root.querySelector<HTMLElement>(".page") ?? (root as HTMLElement)
+    gsap.set(pageEl, { autoAlpha: 1 })
 
     // hero elements
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
@@ -1589,9 +1595,11 @@ export class HomeRenderer extends DefaultRenderer {
     return new Promise((resolve) => {
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
+        onStart: () => {
+          resolve()
+        },
         onComplete: () => {
           this._heroIntroTl = null
-          resolve()
         },
       })
 
@@ -1620,7 +1628,6 @@ export class HomeRenderer extends DefaultRenderer {
   transitionOut(): Promise<void> {
     const root = this.element ?? document
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
-    const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
     const pageEl = root.querySelector<HTMLElement>(".page") ?? (root as HTMLElement)
 
     return new Promise((resolve) => {
@@ -1631,7 +1638,6 @@ export class HomeRenderer extends DefaultRenderer {
 
       // DOM fade out
       tl.to(pageEl, { autoAlpha: 0, duration: 0.4 }, 0)
-      if (navEl) tl.to(navEl, { autoAlpha: 0, y: -20, duration: 0.3 }, 0)
       if (sectionEl) tl.to(sectionEl, { autoAlpha: 0, duration: 0.3 }, 0)
 
       // WebGL shader fade out via uniform
