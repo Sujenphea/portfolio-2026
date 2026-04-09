@@ -14,33 +14,32 @@ import { cn } from "../../utils/utils"
 
 const PERF = [
   {
-    title: "Animation state lives outside React.",
-    desc: "Scroll position, parallax offsets, and accordion progress are stored in refs and updated imperatively. React never re-renders during scroll. The framework handles layout. GSAP handles motion.",
+    title: "Motion never competes with reading.",
+    desc: "Scroll position, parallax offsets, and accordion progress live in refs and update imperatively. React never re-renders during scroll, so the page keeps its calm, premium feel instead of fighting the user.",
   },
 
   {
-    title: "Only transforms and opacity.",
-    desc: "Every animation in the site uses transform and opacity exclusively. No width, height, top, or left. No layout recalculations. The compositor thread handles everything without touching the main thread.",
+    title: "The browser does the cheap work.",
+    desc: "Every animation stays on transform and opacity. No width, height, top, or left changes, so motion stays smooth on mid-range hardware instead of degrading into jank.",
   },
   {
-    title: "IntersectionObserver gates everything.",
-    desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. Nine parallax images running 27 transform calculations per frame drop to zero when not visible.",
+    title: "Inactive sections stop consuming budget.",
+    desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. The heavier visual moments only run when they are helping the visitor, not all the time.",
   },
-
 ]
 
 const TRADEOFFS = [
   {
-    title: "Native img over Next/Image.",
-    desc: "Next/Image wraps each image in a container that blocks direct transform access. For parallax, I needed raw DOM nodes. The cost: no automatic srcset or lazy loading. In production, I'd build a custom image pipeline to recover those optimizations.",
+    title: "Raw image control over framework convenience.",
+    desc: "Next/Image makes responsive delivery easier, but its wrapper gets in the way of direct transform control. I used native img elements to keep the motion system simple, then would add a custom image pipeline in production to recover srcset and lazy-loading gains.",
   },
   {
-    title: "Concept scope limits validation.",
-    desc: "No real client feedback loop, no analytics, no iteration based on actual user behavior. The design decisions are reasoned but untested. A real engagement would add session recordings and scroll-depth tracking to validate whether the animations serve conversion or just look good.",
+    title: "Concept work cannot prove commercial lift.",
+    desc: "There was no live client, no stakeholder feedback loop, and no analytics. The decisions are reasoned, but a real engagement would need session recordings, scroll-depth tracking, and enquiry metrics to prove the experience helps conversion rather than just perception.",
   },
   {
-    title: "Animation density vs user need.",
-    desc: "Some animations serve the experience. Others exist because they were buildable. The parallax, accordion, and text reveals all have a purpose. But nine parallax layers across the portfolio section may be more than the user needs. Testing which motions help and which are noise would be the next step.",
+    title: "Some motion still needs a harder business filter.",
+    desc: "The accordion and content reveals support scanning. Some of the denser parallax treatment is closer to brand expression than proven UX lift. On a client project, I would trim anything that does not clearly strengthen comprehension, trust, or enquiry intent.",
   },
 ]
 ---
@@ -104,9 +103,9 @@ const TRADEOFFS = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          An architecture firm's portfolio is often the first and last impression before a client reaches out. This
-          site needed to make that impression count: reward fast scanning while pulling attentive visitors deeper. The
-          constraint: heavy imagery and scroll-driven animation, all running at 60fps on mid-range hardware.
+          An architecture studio is judged before anyone reads a sentence. Forma was designed to make that first
+          impression feel premium, calm, and credible while still giving serious visitors enough depth to enquire. The
+          challenge was balancing heavy imagery and motion without making the site feel slow or self-indulgent.
         </p>
       </div>
     </section>
@@ -115,21 +114,69 @@ const TRADEOFFS = [
     <section id="brief" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <!-- left: heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>The User</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Client Problem</h2>
 
         <!-- right: description -->
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            The typical visitor scans a portfolio in under 30 seconds, looking for visual quality and project relevance.
-            If nothing catches them, they leave. They won't click into individual projects or read descriptions unless
-            the first impression earns it.
+            Most visitors decide in seconds whether a studio feels credible enough to contact. They scan for visual
+            quality, project relevance, and signs of taste. If the work feels generic or hard to parse, they leave
+            before any service copy has a chance to matter.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Most architecture portfolios are flat image grids or auto-playing carousels. They show work but don't
-            communicate craft. The site needed to do both: let scanners assess quality fast, and reward attentive
-            visitors with depth that justifies staying.
+            Most architecture portfolios collapse into static image grids. They show projects, but they do not build a
+            premium perception. The brief here was to make the studio feel deliberate and high-end without slowing down
+            fast scanners or burying key information.
           </p>
         </div>
+      </div>
+    </section>
+
+    <!-- results -->
+    <section id="results" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>What This Proves</h2>
+
+        <!-- scores -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
+          <div data-result="0" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
+          </div>
+          <div data-result="0.1" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
+          </div>
+          <div data-result="0.2" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
+          </div>
+          <div data-result="0.3" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
+          </div>
+        </div>
+
+        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores.</p>
+
+        <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
+          Most motion-heavy portfolio sites pay for their visuals with sluggishness. This one still holds a 92
+          performance score because the expensive part is bundle size, not runtime behavior. Scrolling and animation do
+          not block the main thread.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          Accessibility dropped to 96 because of a third-party library and a few contrast misses on secondary text. The
+          fixes were straightforward once surfaced. On a live client project, I would move that audit much earlier and
+          back it with automated checks rather than relying on a final pass.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          The real business question is whether the experience improves enquiry quality and time-on-site. The next step
+          in production would be scroll-depth tracking, session recordings, and lead attribution to see which moments
+          actually strengthen intent.
+        </p>
       </div>
     </section>
 
@@ -137,7 +184,7 @@ const TRADEOFFS = [
     <section id="visual-system" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Visual System</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>What I Changed</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
@@ -149,8 +196,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Three increments: tight within sections, generous between them, wide desktop margins. The oversized
-                first-line indent borrows from editorial print layout.
+                Three spacing modes did most of the heavy lifting: tight inside modules, generous between sections, and
+                wide margins on desktop. The result is work that feels curated rather than packed in.
               </p>
             </div>
           </div>
@@ -162,8 +209,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Colour</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Warm earth tones on a cream base. Browns and tans that reflect materiality without being literal. One
-                colour family kept every page cohesive without effort.
+                Warm earth tones on a cream base let the work feel tactile without becoming theme-park branding. One
+                restrained colour family kept the entire site coherent and expensive-looking.
               </p>
             </div>
           </div>
@@ -181,8 +228,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Two variable fonts, one role each. CabinetGrotesk for headings, GeneralSans for body. One font per role
-                meant zero visual-direction debates mid-build.
+                Two variable fonts, one role each. CabinetGrotesk handles tone and hierarchy. GeneralSans handles long
+                reading comfortably. That split kept the visual language clear and sped up execution.
               </p>
             </div>
           </div>
@@ -194,7 +241,7 @@ const TRADEOFFS = [
     <section id="accordion" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Scroll-driven Services Accordion</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>A Better Way To Explain Services</h2>
 
         <!-- image + content side by side -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
@@ -208,19 +255,18 @@ const TRADEOFFS = [
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                I prototyped tabs first. They worked, but forced a mode switch. The user had to stop scrolling, decide
-                which tab to click, then resume. The scroll-driven approach keeps the user in flow. Services unfold at
-                the speed they're already moving. No decision required.
+                I tested tabs first. They worked, but they interrupted the scan. The visitor had to stop, choose, and
+                reorient. The scroll-driven version keeps service information moving at the pace the visitor already
+                set, which makes the page feel easier to understand.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Binding scroll position to React state would mean 60 re-renders per second. Instead, each accordion item
-                stores its GSAP timeline in a ref and exposes imperative play/pause methods. ScrollTrigger calls these
-                methods directly. React never knows the scroll position changed. Zero re-renders during the entire
-                interaction.
+                Under the hood, each accordion item keeps its GSAP timeline in a ref and exposes imperative play and
+                pause methods. ScrollTrigger talks to those directly, so the interaction stays smooth without React
+                trying to re-render on every scroll tick.
               </p>
             </div>
           </div>
@@ -232,7 +278,7 @@ const TRADEOFFS = [
     <section id="parallax" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Parallax as Spatial Design</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Depth Without A Gallery Feel</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 xl:gap-x-10")}>
@@ -246,19 +292,18 @@ const TRADEOFFS = [
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Static image grids flatten a portfolio into a catalogue. Layering images at different scroll speeds
-                creates depth. Like walking through a building where things at different distances move at different
-                rates. The effect is subtle but it makes the portfolio feel spatial, not flat.
+                Static image grids can make premium work feel interchangeable. Layering images at different scroll
+                speeds gave the portfolio a sense of depth, so browsing it feels closer to moving through a space than
+                flipping through a catalogue.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Each image runs three independent transform layers: scroll-driven Y translation for parallax depth,
-                cursor-driven X/Y offset for mouse parallax, and an opacity fade tied to viewport position. Nine images
-                times three layers means 27 concurrent transform calculations per frame. All values are computed in refs
-                and applied via direct style writes. React's render cycle is never involved.
+                Each image combines scroll-driven depth, subtle cursor offset, and viewport-tied opacity. That is a lot
+                of moving parts, but keeping the values in refs and writing styles directly meant the effect stayed
+                lightweight enough to feel intentional rather than fragile.
               </p>
             </div>
           </div>
@@ -270,7 +315,7 @@ const TRADEOFFS = [
     <section id="mobile" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Mobile is a different interaction model</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Mobile Needed Its Own Experience</h2>
 
         <!-- image -->
         <div
@@ -289,18 +334,16 @@ const TRADEOFFS = [
           <div data-fade-up class="space-y-2 lg:space-y-4 xl:space-y-6">
             <p class={textSubtitle}>Why</p>
             <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
-              touch. Scaling down the desktop version would produce a worse experience, not a different one. Mobile
-              needed its own interaction model built from scratch.
+              Desktop relies on hover, cursor parallax, and scroll-linked interaction. None of that maps cleanly to
+              touch. Shrinking the desktop site would have created a compromised mobile version instead of a good one.
             </p>
           </div>
 
           <div data-fade-up="0.1" class="space-y-2 lg:space-y-4 xl:space-y-6">
             <p class={textSubtitle}>How</p>
             <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              A breakpoint hook swaps entire component implementations at the render level, not CSS visibility toggles.
-              Mobile never mounts parallax listeners or scroll-driven timelines. It runs its own touch-optimized
-              components with simpler animations and larger tap targets. Each device only loads and executes the code it
+              A breakpoint hook swaps whole component implementations, not just visibility. Mobile never mounts the
+              desktop listeners or timelines. It gets simpler motion, larger tap targets, and only the code it actually
               needs.
             </p>
           </div>
@@ -312,7 +355,7 @@ const TRADEOFFS = [
     <section id="performance" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Performance</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Why It Still Feels Fast</h2>
 
         <!-- grid -->
         <div class={cn("mt-10 lg:mt-20", "grid gap-4 lg:grid-cols-2 xl:grid-cols-4 xl:gap-10")}>
@@ -344,8 +387,8 @@ const TRADEOFFS = [
 
         <!-- text -->
         <p data-perf-statement class={cn("mt-20 lg:mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
-          Animation-heavy sites fail when animation state lives inside the rendering cycle. Every technique above was
-          built to avoid that.
+          Premium motion only helps if the site still feels effortless. Every technical choice here was made to protect
+          that feeling.
         </p>
 
         <!-- grid -->
@@ -386,101 +429,51 @@ const TRADEOFFS = [
       </div>
     </section>
 
-    <!-- results -->
-    <section id="results" class={cn(sectionCSS, "mt-40")}>
-      <div class={cn(sectionInnerCSS)}>
-        <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Results</h2>
-
-        <!-- scores -->
-        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
-          <div data-result="0" class="flex flex-col items-center">
-            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>92</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
-          </div>
-          <div data-result="0.1" class="flex flex-col items-center">
-            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>96</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
-          </div>
-          <div data-result="0.2" class="flex flex-col items-center">
-            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Best Practices</p>
-          </div>
-          <div data-result="0.3" class="flex flex-col items-center">
-            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
-            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
-          </div>
-        </div>
-
-        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores.</p>
-
-        <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
-          Most animation-heavy sites score 60-75 on performance. The 92 here is penalized by total JS bundle size, not
-          by runtime behavior. The main thread never blocks during scroll or animation.
-        </p>
-
-        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
-          Accessibility lost 4 points to a third-party library's missing ARIA attributes and contrast ratios on
-          secondary text. The fix took an hour once identified. The lesson: audit early, not after the build is
-          complete. No automated accessibility testing (Playwright + Axe) was set up for this project - that's a gap
-          I'd close on any production engagement.
-        </p>
-
-        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
-          In a real engagement, the next step would be instrumenting scroll-depth tracking and session recordings to
-          measure whether the scroll-driven interactions actually increase time-on-site and enquiry rates compared to a
-          static portfolio layout.
-        </p>
-      </div>
-    </section>
-
     <!-- learn -->
     <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
       <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
         <!-- heading -->
-        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I learned</h2>
+        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I'd Do In Production</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              The design system carried the project.
-            </p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Keep the system work early.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Two fonts, one colour family, three spacing increments. When the system was defined, every new section
-              took a fraction of the time. The visual system section was built in an afternoon because every decision
-              was already made.
-            </p>
-          </div>
-          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Not every animation earned its place.</p>
-            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              The parallax and accordion serve the experience. But the 3D testimonial carousel added complexity without
-              improving comprehension. Knowing when to stop is harder than knowing how to build.
+              Two fonts, one colour family, and three spacing increments made the entire build faster and more
+              consistent. On a client engagement, I would formalize that system even sooner to make reviews and future
+              pages cheaper.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              Mobile is a design problem, not a scaling problem.
+              Trim anything that does not earn trust.
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Separate interaction models for touch and cursor was more work, but better than forcing one component to
-              do both.
+              The parallax and accordion support how the page is read. The 3D testimonial carousel adds less business
+              value than complexity. In production, I would cut or simplify any effect that does not clearly improve
+              perception or understanding.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Start mobile as its own brief.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
+              Treating touch as a separate interaction model took more time, but produced a better result. I would make
+              that split explicit in planning rather than discovering it mid-build.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              The React boundary is a feature, not a limitation.
-            </p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Audit accessibility earlier.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Keeping animation state in refs and out of React's render cycle wasn't a workaround. It was the
-              architecture. The cleaner the boundary between framework and animation, the easier both are to debug.
+              A few small misses created a measurable Lighthouse drop. That is exactly the kind of issue that should be
+              caught by process, not by cleanup at the end.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Keep the framework boundary clean.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Keeping animation state out of React was not a workaround. It was the reason the page stayed smooth. I
+              would keep that boundary on any build where motion quality matters.
             </p>
           </div>
         </div>
@@ -491,15 +484,15 @@ const TRADEOFFS = [
   <ProgressNav
     sections={[
       { id: "hero", label: "Hero" },
-      { id: "brief", label: "The User" },
-      { id: "visual-system", label: "Visual System" },
-      { id: "accordion", label: "Accordion" },
-      { id: "parallax", label: "Parallax" },
+      { id: "brief", label: "Problem" },
+      { id: "results", label: "Proof" },
+      { id: "visual-system", label: "Changes" },
+      { id: "accordion", label: "Services" },
+      { id: "parallax", label: "Depth" },
       { id: "mobile", label: "Mobile" },
-      { id: "performance", label: "Performance" },
+      { id: "performance", label: "Speed" },
       { id: "tradeoffs", label: "Trade-offs" },
-      { id: "results", label: "Results" },
-      { id: "learn", label: "Learned" },
+      { id: "learn", label: "Production" },
     ]}
   />
 </BaseLayout>

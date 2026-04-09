@@ -112,9 +112,9 @@ const TRADEOFFS = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          Atlas is a website-cloning workspace that needed a landing page to convert developer visitors into signups.
-          The engineering challenge: scroll-driven animations, a 3D WebGL hero, and 13 content sections - all without a
-          UI framework runtime. No React, no Vue, no virtual DOM. Every interaction is imperative vanilla TypeScript.
+          I built Atlas as a high-motion marketing site without a UI runtime. No React, no Vue, no virtual DOM. Just
+          Astro SSG, vanilla TypeScript, explicit lifecycle management, and enough rendering complexity to prove the
+          architecture can stay fast under pressure.
         </p>
       </div>
     </section>
@@ -128,14 +128,14 @@ const TRADEOFFS = [
         <!-- right: description -->
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Developer tools live or die on first impression. The landing page needed to communicate Atlas's core value -
-            clone any website into an editable workspace - within the first scroll. Every section exists to move a
-            visitor closer to signup.
+            Atlas needed to communicate its core value within the first scroll: clone any website into an editable
+            workspace. From a product perspective, every section exists to move a visitor closer to signup. From an
+            engineering perspective, the page had to support heavy motion without turning into an unmaintainable demo.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            The 3D hero builds instant credibility for a technical product. Scroll-driven reveals pace the value
-            proposition so visitors absorb it rather than skim past. Physics interactions keep users engaged long enough
-            to reach the CTA. Every interaction serves a conversion goal, not just visual polish.
+            I owned the frontend architecture, motion systems, performance model, and accessibility layer. The goal was
+            not just visual novelty. It was to show that an animation-heavy landing page can still be explicit,
+            debuggable, and production-minded.
           </p>
         </div>
       </div>
@@ -150,13 +150,14 @@ const TRADEOFFS = [
         <!-- right: description -->
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Astro SSG compiles to static HTML at build time. There is no framework runtime. All client-side
-            interactivity is imperative vanilla TypeScript wired up through script tags and direct DOM manipulation.
+            Astro SSG compiles to static HTML at build time. There is no framework runtime to hide poor decisions. All
+            client-side interactivity is imperative vanilla TypeScript wired up through script tags and direct DOM
+            manipulation.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            This forces explicit lifecycle management. Every event listener has a matching teardown, every RAF callback
-            has a removal path, and there is no framework to absorb memory leaks. Performance characteristics are
-            visible in the code rather than hidden behind framework abstractions.
+            That forces explicit lifecycle management. Every event listener needs a teardown, every RAF callback needs a
+            removal path, and every expensive visual decision needs a reason. Performance characteristics stay visible
+            in the code instead of being blurred by framework abstractions.
           </p>
         </div>
       </div>
@@ -191,19 +192,18 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Why WebGL</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 The hero needed true perspective foreshortening, per-vertex shader deformation on fast spins, and
-                raycasted hover detection across 8 overlapping cards. CSS perspective() can rotate elements in 3D, but
-                it cannot deform mesh vertices, cannot resolve z-depth for overlapping geometry, and cannot drive shader
-                uniforms like u_spread and u_darken for the interactive spread-on-hover effect.
+                raycasted hover detection across 8 overlapping cards. CSS perspective() can fake part of that, but it
+                cannot deform mesh vertices, resolve z-depth reliably, or drive shader uniforms like u_spread and
+                u_darken for the interactive spread effect.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Three input sources feed a single rotation: mouse/touch drag mapped to velocity with 0.3 lerp smoothing,
-                wheel events added passively (no scroll hijacking), and a momentum system with speed-dependent friction.
-                Below a snap threshold, a damped spring activates with natural overshoot before settling. Cards visually
-                flex during fast spins via a vertex shader bend uniform tied to velocity.
+                Three input sources feed a single rotation: mouse or touch drag mapped to velocity, passive wheel
+                events, and a momentum system with speed-dependent friction. Below a snap threshold, a damped spring
+                takes over. The result is one interaction model instead of a pile of unrelated animations.
               </p>
             </div>
           </div>
@@ -232,21 +232,19 @@ const TRADEOFFS = [
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The preloader shows a CSS-positioned image stack. The hero is a Three.js 3D card fan. The handoff
-                crosses rendering contexts: 2D screen pixels to 3D world units. A FLIP animation requires both states in
-                the same coordinate system. Here, the transition bridges them via camera projection math. This is the
-                only way to make a DOM element appear to "become" a WebGL object.
+                The preloader exists in the DOM. The hero exists in Three.js world space. That handoff crosses rendering
+                contexts, so a normal FLIP animation is not enough. The transition works because the DOM element is
+                converted from screen pixels into world coordinates before the 3D sequence begins.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                getBoundingClientRect() reads the preloader's screen position, then converts to world-space coordinates
-                using the camera's FOV and viewport dimensions. All 8 card meshes start at that world-space point with
-                scale(0) and opacity 0. A GSAP timeline staggers each mesh to its fan angle, position, and full scale.
-                Simultaneously, the outer group tilts to its idle rotation, the navbar fades in, and hero text slides
-                up.
+                getBoundingClientRect() provides the starting rectangle, then camera projection math converts that into
+                the world-space position and scale for the first mesh. From there, GSAP fans the cards out while the
+                rest of the hero settles into its idle state. The result feels continuous even though it crosses two
+                systems.
               </p>
             </div>
           </div>
@@ -358,10 +356,9 @@ const TRADEOFFS = [
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Three Layers</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Astro SSG generates static HTML. AppManager boots a single RAF loop that orchestrates everything: Lenis
-                for smooth scroll, DomScrollManager for cached position tracking, WebglEngine for the 3D scene, and
-                RouteManager for SPA transitions. A Properties singleton holds all shared state. Zero external state
-                libraries.
+                Astro SSG generates static HTML. AppManager owns the single RAF loop and coordinates Lenis, the cached
+                DOM scroll layer, the WebGL renderer, and route transitions. A Properties singleton holds shared state.
+                No framework store, no extra runtime layer, no ambiguity over who owns the frame.
               </p>
             </div>
           </div>
@@ -371,19 +368,19 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Dual Lifecycle</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 WebGL renderers persist across routes because they are expensive to recreate. DOM managers are cheap to
-                create and destroy per route. WebGL follows setup, load, buildScene, enable, transitionIn,
-                transitionOut, destroy. DOM follows init, transitionIn, destroy. Clean boundaries between the two.
+                create and destroy per route. That split keeps route changes fast while still making teardown paths
+                explicit and testable.
               </p>
             </div>
           </div>
 
           <div data-fade-up class="flex justify-center">
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
-              <p class={textSubtitle}>Visual Direction</p>
+              <p class={textSubtitle}>Why it transfers</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Dark theme with high-contrast accent cards. The dark background lets the 3D carousel and animated
-                sections command attention without competing with the chrome. Typography is set in a single geometric
-                sans-serif at two weights - clean enough to feel like a developer tool, not a design agency.
+                The transferable part is not the dark theme or the shader work. It is the browser-level discipline:
+                lifecycle ownership, scroll performance, cleanup paths, accessibility under SPA navigation, and knowing
+                when to trade convenience for control.
               </p>
             </div>
           </div>
@@ -395,7 +392,7 @@ const TRADEOFFS = [
     <section id="performance" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Performance</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Performance Discipline</h2>
 
         <!-- text -->
         <p
@@ -407,7 +404,8 @@ const TRADEOFFS = [
             "max-w-[24em] text-center font-normal text-neutral-800"
           )}
         >
-          No framework runtime means no framework overhead. But it also means no framework safety net.
+          No framework runtime means no framework overhead, but it also removes the safety net. The performance model
+          has to be deliberate.
         </p>
 
         <!-- grid -->
@@ -430,7 +428,7 @@ const TRADEOFFS = [
     <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Honest Trade-offs</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>Production Trade-offs</h2>
 
         <!-- grid -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
@@ -460,9 +458,9 @@ const TRADEOFFS = [
             <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Testing</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Playwright with Axe Core runs WCAG 2AA compliance checks, colour contrast validation, and heading
-                hierarchy tests on every deploy. Automated testing catches regressions that manual review misses -
-                especially important when SPA route transitions can break focus management silently.
+                Playwright with Axe Core runs WCAG 2AA checks, contrast validation, and heading hierarchy tests on every
+                deploy. That matters more on a custom SPA flow, where route transitions can quietly break focus and
+                announcements.
               </p>
             </div>
           </div>
@@ -472,7 +470,7 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Navigation</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Skip-to-content link for keyboard users. Route changes announced via aria-live region. Focus resets to
-                main content after SPA navigation. The WebGL canvas is marked decorative so screen readers skip it.
+                main content after SPA navigation. The WebGL canvas is decorative, so assistive tech can ignore it.
               </p>
             </div>
           </div>
@@ -482,7 +480,7 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Graceful degradation</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 If WebGL is unavailable, the page content renders immediately without the 3D scene. The preloader is
-                removed, navigation is made visible, and the page remains fully functional. No blank screens.
+                removed, navigation is shown, and the page remains functional. No blank-screen failure mode.
               </p>
             </div>
           </div>
@@ -491,8 +489,8 @@ const TRADEOFFS = [
             <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Known gap</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                CSS prefers-reduced-motion disables CSS animations, but GSAP timelines and the Three.js RAF loop run
-                regardless. The fix is straightforward: gate all animation entry points on matchMedia and provide static
+                CSS prefers-reduced-motion disables CSS animations, but GSAP timelines and the Three.js RAF loop still
+                run. The fix is straightforward: gate animation entry points on matchMedia and provide static
                 alternatives.
               </p>
             </div>
@@ -554,15 +552,15 @@ const TRADEOFFS = [
         </div>
 
         <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
-          TBT is zero because the main thread never blocks on long tasks. The RAF loop yields every frame and all heavy
-          initialization is deferred behind the preloader. Mobile LCP (5,309ms on simulated 4G with 4x CPU throttle) is
-          penalized by Three.js bundle size during script evaluation.
+          TBT is zero because the main thread does not sit inside long blocking work. The RAF loop yields every frame
+          and the heavier initialization is pushed behind the preloader. Mobile LCP is still penalized by the Three.js
+          bundle during script evaluation, which is the clearest signal for the next optimization pass.
         </p>
 
         <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
-          These numbers confirm the site loads fast and stays smooth, but they don't measure whether visitors convert.
-          The next step would be event tracking on the CTA, scroll-depth analytics per section, and A/B testing the 3D
-          hero against a static alternative to quantify whether the WebGL investment translates to signups.
+          These numbers confirm the architecture loads fast and stays smooth. They do not prove commercial impact. In a
+          real product setting, the next layer would be CTA event tracking, section-level analytics, and A/B testing the
+          WebGL hero against a simpler alternative.
         </p>
       </div>
     </section>
@@ -571,42 +569,44 @@ const TRADEOFFS = [
     <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
       <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
         <!-- heading -->
-        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I learned</h2>
+        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I'd Change Next</h2>
 
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Explicit control over convenience.</p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              Keep explicit control where it pays off.
+            </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Every animation frame is manually orchestrated, every event listener has a cleanup path. The trade-off is
-              verbosity. The result is a codebase where performance is visible and debuggable.
+              Manually orchestrating frames and cleanup paths is verbose, but it makes the system debuggable. I would
+              keep that explicitness around rendering and routing, where hidden work is expensive.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              No framework is still an architecture.
+              Preserve the architecture, not the novelty.
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Avoiding React did not mean avoiding structure. The AppManager, Properties singleton, and manager pattern
-              formed a clear architecture. It just happened to be imperative rather than declarative.
+              Avoiding React was never the point by itself. The useful part is the manager pattern, the ownership model,
+              and the clear frame lifecycle. Those would still matter even if the UI stack changed later.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              Hand-rolled physics only works at small scale.
+              Add abstraction only when the problem repeats.
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              The Verlet chain is 80 lines and the carousel physics is 40. Both are tunable and lightweight. But adding
-              a third physics system would justify a library. Know when the abstractions start paying for themselves.
+              The Verlet chain and carousel physics are light enough to justify hand-rolled code here. A third major
+              physics system would be the point where abstraction starts paying for itself.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
-              The browser platform is the transferable skill.
+              Ship the next production pass around the obvious gaps.
             </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              RAF scheduling, layout thrashing, memory lifecycle, scroll performance. These skills transfer regardless
-              of which framework ships next.
+              The roadmap is clear: reduced-motion gating, below-fold code splitting, and validating whether the 3D
+              investment moves conversion. Those are the next changes with the highest product value.
             </p>
           </div>
         </div>
@@ -623,12 +623,12 @@ const TRADEOFFS = [
       { id: "preloader", label: "Preloader" },
       { id: "physics", label: "Physics" },
       { id: "vanishtext", label: "VanishText" },
-      { id: "architecture", label: "Architecture" },
+      { id: "architecture", label: "System" },
       { id: "performance", label: "Performance" },
       { id: "tradeoffs", label: "Trade-offs" },
       { id: "accessibility", label: "Accessibility" },
       { id: "results", label: "Results" },
-      { id: "learn", label: "Learned" },
+      { id: "learn", label: "Next" },
     ]}
   />
 
