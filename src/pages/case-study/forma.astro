@@ -14,22 +14,22 @@ import { cn } from "../../utils/utils"
 
 const PERF = [
   {
-    title: "Animations only run when visible.",
-    desc: "Off-screen sections pause entirely via IntersectionObserver.",
+    title: "Animation state lives outside React.",
+    desc: "Scroll position, parallax offsets, and accordion progress are stored in refs and updated imperatively. React never re-renders during scroll. The framework handles layout. GSAP handles motion.",
   },
 
   {
-    title: "Zero layout thrashing.",
-    desc: "Transform and opacity only. No layout properties, no main-thread repaints.",
+    title: "Only transforms and opacity.",
+    desc: "Every animation in the site uses transform and opacity exclusively. No width, height, top, or left. No layout recalculations. The compositor thread handles everything without touching the main thread.",
   },
   {
-    title: "Zero React re-renders during scroll.",
-    desc: "Animation state lives outside React. Scrolling never triggers a re-render.",
+    title: "IntersectionObserver gates everything.",
+    desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. Nine parallax images running 27 transform calculations per frame drop to zero when not visible.",
   },
 
   {
-    title: "The trade-off.",
-    desc: "Native img tags instead of Next/Image for parallax. The framework wrapper breaks direct transform control. No responsive images without a custom pipeline.",
+    title: "The trade-off: native img over Next/Image.",
+    desc: "Next/Image wraps each image in a container that blocks direct transform access. For parallax, I needed raw DOM nodes. The cost: no automatic srcset or lazy loading without a custom pipeline.",
   },
 ]
 ---
@@ -44,15 +44,21 @@ const PERF = [
           <img src="/assets/forma/bg.png" class="h-full w-full object-cover" />
 
           <!-- content: positioned at the bottom edge so text is half-cut -->
-          <div data-hero-title-inner class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
-            <h1 class={"font-heading text-[80px] text-neutral-300 md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+          <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+            <h1
+              data-hero-title-inner
+              class={"font-heading text-[80px] text-neutral-300 md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+            >
               Forma
             </h1>
           </div>
         </div>
 
-        <div data-hero-title-outer class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
-          <h1 class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}>
+        <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+          <h1
+            data-hero-title-outer
+            class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+          >
             Forma
           </h1>
         </div>
@@ -73,12 +79,12 @@ const PERF = [
         <div data-meta-item>
           <p class={cn(textSubtitle)}>Stack</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>
-            Next.js 15 · React · TypeScript · GSAP · Framer Motion · Lenis · Tailwind CSS
+            Next.js 15 · React · TypeScript · GSAP · Lenis · Tailwind CSS
           </p>
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
-          <p class={cn(textSubtitle)}>Completion</p>
-          <p class={cn("mt-2", textDesc, "text-neutral-800")}>2026</p>
+          <p class={cn(textSubtitle)}>Context</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Concept project</p>
         </div>
       </div>
     </section>
@@ -87,8 +93,9 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          A portfolio site for an architecture studio. 58 projects. Scroll-driven animations. Built to feel as
-          considered as the buildings it showcases.
+          Architecture clients compare 3-5 firms before reaching out. This site needed to reward fast scanning while
+          pulling attentive visitors deeper. The constraint: 58 projects, heavy imagery, and scroll-driven animation,
+          all running at 60fps on mid-range hardware.
         </p>
       </div>
     </section>
@@ -100,10 +107,17 @@ const PERF = [
         <h2 data-heading class={cn(textHeadingLg)}>The User</h2>
 
         <!-- right: description -->
-        <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-          Architecture clients compare 3-5 firms. They scan, not read. The site needed to reward scanning while
-          encouraging slower exploration for those who stay.
-        </p>
+        <div class="space-y-6">
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Architecture clients shortlist 3-5 firms before making contact. They scan portfolios in under 30 seconds,
+            looking for visual quality and project relevance. If nothing catches them, they leave.
+          </p>
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Most architecture portfolios are flat image grids or auto-playing carousels. They show work but don't create
+            a sense of craft. The site needed to do both: let scanners assess quality fast, and reward attentive
+            visitors with depth that justifies staying.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -182,16 +196,18 @@ const PERF = [
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                The services section unfolds as you scroll, matching the speed you are already moving. Tabs would force
-                a mode switch. The scroll approach keeps the user in flow.
+                I prototyped tabs first. They worked, but forced a mode switch. The user had to stop scrolling, decide
+                which tab to click, then resume. The scroll-driven approach keeps the user in flow. Services unfold at
+                the speed they're already moving. No decision required.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                React wants to re-render every time scroll position changes: 60 re-renders per second. Instead, each
-                accordion item exposes play/pause controls that bypass React entirely. Zero re-renders during the entire
+                Binding scroll position to React state would mean 60 re-renders per second. Instead, each accordion item
+                stores its GSAP timeline in a ref and exposes imperative play/pause methods. ScrollTrigger calls these
+                methods directly. React never knows the scroll position changed. Zero re-renders during the entire
                 interaction.
               </p>
             </div>
@@ -219,15 +235,18 @@ const PERF = [
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Static image grids flatten a portfolio into a catalogue. Layering images at different scroll speeds
-                creates depth, like walking through a building: things at different distances move at different rates.
+                creates depth. Like walking through a building where things at different distances move at different
+                rates. The effect is subtle but it makes the portfolio feel spatial, not flat.
               </p>
             </div>
 
             <div class="space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>How</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-                Each image has three transform layers: fade, scroll parallax, and mouse parallax. Nine images times
-                three layers means 27 concurrent calculations per frame, all handled outside React.
+                Each image runs three independent transform layers: scroll-driven Y translation for parallax depth,
+                cursor-driven X/Y offset for mouse parallax, and an opacity fade tied to viewport position. Nine images
+                times three layers means 27 concurrent transform calculations per frame. All values are computed in refs
+                and applied via direct style writes. React's render cycle is never involved.
               </p>
             </div>
           </div>
@@ -259,15 +278,18 @@ const PERF = [
             <p class={textSubtitle}>Why</p>
             <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
               Desktop relies on mouse parallax, hover states, and scroll-driven accordions. None of these translate to
-              touch. Rather than degrade, I built separate mobile interaction models entirely.
+              touch. Scaling down the desktop version would produce a worse experience, not a different one. Mobile
+              needed its own interaction model built from scratch.
             </p>
           </div>
 
           <div data-fade-up="0.1" class="space-y-2 lg:space-y-4 xl:space-y-6">
             <p class={textSubtitle}>How</p>
             <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-              A breakpoint hook swaps entire component implementations, not CSS visibility toggles. Each device only
-              runs the code it needs.
+              A breakpoint hook swaps entire component implementations at the render level, not CSS visibility toggles.
+              Mobile never mounts parallax listeners or scroll-driven timelines. It runs its own touch-optimized
+              components with simpler animations and larger tap targets. Each device only loads and executes the code it
+              needs.
             </p>
           </div>
         </div>
@@ -310,7 +332,8 @@ const PERF = [
 
         <!-- text -->
         <p data-perf-statement class={cn("mt-20 lg:mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
-          All of this could tank performance if handled carelessly.
+          Animation-heavy sites fail when animation state lives inside the rendering cycle. Every technique above was
+          built to avoid that.
         </p>
 
         <!-- grid -->
@@ -356,6 +379,12 @@ const PERF = [
         </div>
 
         <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores.</p>
+
+        <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
+          Most animation-heavy sites score 60-75 on performance. The 92 here is penalized by total JS bundle size, not
+          by runtime behavior. The main thread never blocks during scroll or animation. Accessibility lost 4 points to a
+          third-party library's missing ARIA attributes and contrast ratios on secondary text.
+        </p>
       </div>
     </section>
 
@@ -392,6 +421,15 @@ const PERF = [
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Accessibility compounds.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
               A few missing alt tags and one library default: 14-point Lighthouse drop. The fix took an hour.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              The React boundary is a feature, not a limitation.
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Keeping animation state in refs and out of React's render cycle wasn't a workaround. It was the
+              architecture. The cleaner the boundary between framework and animation, the easier both are to debug.
             </p>
           </div>
         </div>
