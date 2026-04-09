@@ -1,5 +1,4 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { Mesh, MeshBasicMaterial, PlaneGeometry } from "three"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { DefaultRenderer } from "./DefaultRenderer"
@@ -19,7 +18,6 @@ export class EmptyRenderer extends DefaultRenderer {
   buildScene() {
     // init scene
     // this.scene.add(this.backgroundShader.buildScene())
-    this.scene.add(new Mesh(new PlaneGeometry(), new MeshBasicMaterial({ color: "red" })))
 
     // post update
     this.resize(Properties.viewportWidth, Properties.viewportHeight)

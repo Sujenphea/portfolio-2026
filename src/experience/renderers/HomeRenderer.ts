@@ -14,6 +14,8 @@ import {
   Vector2,
   Vector3,
 } from "three"
+import { BubbleLinkAnim } from "../../components/BubbleLink"
+import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { Viewport } from "../common/ThreeUtils"
@@ -21,9 +23,7 @@ import backgroundShaderFrag from "../shaders/backgroundShader/backgroundShaderFr
 import backgroundShaderVert from "../shaders/backgroundShader/backgroundShaderVert.glsl"
 import videoShaderFrag from "../shaders/videoShader/videoShaderFrag.glsl"
 import videoShaderVert from "../shaders/videoShader/videoShaderVert.glsl"
-import { BubbleLinkAnim } from "../../components/BubbleLink"
 import { DefaultRenderer } from "./DefaultRenderer"
-import { WORKS } from "../../constants/Works"
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
 
@@ -88,6 +88,7 @@ class VideoShader {
     u_distortStrength: { value: 0.48 },
     u_bumpStrength: { value: 0.12 },
     u_cornerRadius: { value: 0.0 },
+    u_globalOpacity: { value: 1.0 },
   }
 
   mesh: Mesh | null = null
@@ -322,6 +323,7 @@ class HeroShader {
     u_distortStrength: { value: 0.02 },
     u_bumpStrength: { value: 1 },
     u_cornerRadius: { value: 0.0 },
+    u_globalOpacity: { value: 1.0 },
   }
 
   mesh: Mesh | null = null
@@ -1359,6 +1361,7 @@ export class HomeRenderer extends DefaultRenderer {
   about: About
   blog: Blog
   footer: Footer
+  private _sceneBuilt = false
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -1379,7 +1382,9 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   buildScene() {
-    // init scene
+    if (this._sceneBuilt) return
+    this._sceneBuilt = true
+
     // this.scene.add(this.backgroundShader.buildScene())
     this.scene.add(this.heroShader.buildScene())
     this.scene.add(this.work.buildScene())
@@ -1419,11 +1424,52 @@ export class HomeRenderer extends DefaultRenderer {
   enable(): void {
     super.enable()
 
+    // reset shader opacities (may have been zeroed by transitionOut)
+    this.heroShader.uniforms.u_globalOpacity.value = 1.0
+    this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
+
     Properties.composer.addPass(this.renderPass, 0)
     Properties.lenis.scrollTo(0, { immediate: true })
     Properties.lenis.stop()
   }
 
+  destroy(): void {
+    super.destroy()
+
+    this._heroIntroTl?.kill()
+    this._heroIntroTl = null
+    this._heroBodySplit?.revert()
+    this._heroBodySplit = null
+    this.heroShader.destroy()
+    this.sceneDisposer.destroy()
+    this.archives.destroy()
+    this.craft.destroy()
+    this.techStack.destroy()
+    this.about.destroy()
+    this.blog.destroy()
+    this.footer.destroy()
+    Properties.composer.removePass(this.renderPass)
+  }
+
+  resize(width: number, height: number): void {
+    super.resize(width, height)
+
+    this.heroShader.resize(this.viewport)
+    this.work.resize(this.viewport)
+    this.craft.resize()
+
+    // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
+    Properties.lenis?.resize()
+    ScrollTrigger.refresh()
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  update(_delta: number): void {
+    this.heroShader.update(this.viewport)
+    this.work.update(this.viewport)
+  }
+
+  /* ------------------------------- transition ------------------------------- */
   transitionIn(): Promise<void> {
     const root = this.element ?? document
 
@@ -1496,40 +1542,27 @@ export class HomeRenderer extends DefaultRenderer {
     })
   }
 
-  destroy(): void {
-    super.destroy()
+  transitionOut(): Promise<void> {
+    const root = this.element ?? document
+    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
+    const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
+    const pageEl = root.querySelector<HTMLElement>(".page") ?? (root as HTMLElement)
 
-    this._heroIntroTl?.kill()
-    this._heroIntroTl = null
-    this._heroBodySplit?.revert()
-    this._heroBodySplit = null
-    this.heroShader.destroy()
-    this.sceneDisposer.destroy()
-    this.archives.destroy()
-    this.craft.destroy()
-    this.techStack.destroy()
-    this.about.destroy()
-    this.blog.destroy()
-    this.footer.destroy()
-    Properties.composer.removePass(this.renderPass)
-  }
+    return new Promise((resolve) => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.in" },
+        onComplete: resolve,
+      })
 
-  resize(width: number, height: number): void {
-    super.resize(width, height)
+      // DOM fade out
+      tl.to(pageEl, { autoAlpha: 0, duration: 0.4 }, 0)
+      if (navEl) tl.to(navEl, { autoAlpha: 0, y: -20, duration: 0.3 }, 0)
+      if (sectionEl) tl.to(sectionEl, { autoAlpha: 0, duration: 0.3 }, 0)
 
-    this.heroShader.resize(this.viewport)
-    this.work.resize(this.viewport)
-    this.craft.resize()
-
-    // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
-    Properties.lenis?.resize()
-    ScrollTrigger.refresh()
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  update(_delta: number): void {
-    this.heroShader.update(this.viewport)
-    this.work.update(this.viewport)
+      // WebGL shader fade out via uniform
+      tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+    })
   }
 
   /* --------------------------------- public --------------------------------- */

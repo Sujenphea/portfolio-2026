@@ -23,6 +23,7 @@ uniform float u_shadowStrength;
 uniform float u_distortStrength;
 uniform float u_bumpStrength;
 uniform float u_cornerRadius;
+uniform float u_globalOpacity;
 
 varying vec2 v_uv;
 
@@ -194,5 +195,6 @@ void main() {
   result = mix(vec4(u_paintColor, 1.0), result, mask.x); // paint covers curr where brush has passed
   result = mix(colorNext, result, mask.y);                // next reveals behind paint edge
 
+  result.a *= u_globalOpacity;
   gl_FragColor = result;
 }
