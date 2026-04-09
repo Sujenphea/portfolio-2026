@@ -14,16 +14,16 @@ import { cn } from "../../utils/utils"
 
 const PERF = [
   {
-    title: "Motion never competes with reading.",
-    desc: "Scroll position, parallax offsets, and accordion progress live in refs and update imperatively. React never re-renders during scroll, so the page keeps its calm, premium feel instead of fighting the user.",
+    title: "Motion supports reading instead of distracting from it.",
+    desc: "Scroll position, parallax offsets, and accordion progress live in refs and update imperatively. React never re-renders during scroll, so the page keeps its calm, premium feel instead of fighting the visitor.",
   },
 
   {
-    title: "The browser does the cheap work.",
+    title: "Only cheap properties animate.",
     desc: "Every animation stays on transform and opacity. No width, height, top, or left changes, so motion stays smooth on mid-range hardware instead of degrading into jank.",
   },
   {
-    title: "Inactive sections stop consuming budget.",
+    title: "Heavy sections go quiet off-screen.",
     desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. The heavier visual moments only run when they are helping the visitor, not all the time.",
   },
 ]
@@ -34,11 +34,11 @@ const TRADEOFFS = [
     desc: "Next/Image makes responsive delivery easier, but its wrapper gets in the way of direct transform control. I used native img elements to keep the motion system simple, then would add a custom image pipeline in production to recover srcset and lazy-loading gains.",
   },
   {
-    title: "Concept work cannot prove commercial lift.",
+    title: "This is concept work, not commercial proof.",
     desc: "There was no live client, no stakeholder feedback loop, and no analytics. The decisions are reasoned, but a real engagement would need session recordings, scroll-depth tracking, and enquiry metrics to prove the experience helps conversion rather than just perception.",
   },
   {
-    title: "Some motion still needs a harder business filter.",
+    title: "Some motion should earn its keep more aggressively.",
     desc: "The accordion and content reveals support scanning. Some of the denser parallax treatment is closer to brand expression than proven UX lift. On a client project, I would trim anything that does not clearly strengthen comprehension, trust, or enquiry intent.",
   },
 ]
@@ -83,16 +83,24 @@ const TRADEOFFS = [
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>Design & Frontend Engineering</p>
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Type</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Self-initiated case study</p>
+        </div>
+        <div data-meta-item>
           <p class={cn(textSubtitle)}>Timeline</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>1 Week</p>
         </div>
-        <div data-meta-item>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Stack</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>
             Next.js 15 · React · TypeScript · GSAP · Lenis · Tailwind CSS
           </p>
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Brief</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Premium architecture studio site</p>
+        </div>
+        <div data-meta-item>
           <p class={cn(textSubtitle)}>Live</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>forma.sujen.co</p>
         </div>
@@ -103,9 +111,9 @@ const TRADEOFFS = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          An architecture studio is judged before anyone reads a sentence. Forma was designed to make that first
-          impression feel premium, calm, and credible while still giving serious visitors enough depth to enquire. The
-          challenge was balancing heavy imagery and motion without making the site feel slow or self-indulgent.
+          Forma started as a simple question I kept coming back to: how do you make a studio feel calm, premium, and
+          trustworthy before a visitor has even read much? I used a fictional architecture studio to explore that
+          problem without the usual client constraints.
         </p>
       </div>
     </section>
@@ -114,19 +122,19 @@ const TRADEOFFS = [
     <section id="brief" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
         <!-- left: heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>Client Problem</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>The Brief</h2>
 
         <!-- right: description -->
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Most visitors decide in seconds whether a studio feels credible enough to contact. They scan for visual
-            quality, project relevance, and signs of taste. If the work feels generic or hard to parse, they leave
-            before any service copy has a chance to matter.
+            Architecture studios are judged very quickly. People scan for taste, clarity, and a feeling that the work is
+            worth a conversation. If that first impression feels generic, the enquiry is probably gone before services
+            or process matter.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Most architecture portfolios collapse into static image grids. They show projects, but they do not build a
-            premium perception. The brief here was to make the studio feel deliberate and high-end without slowing down
-            fast scanners or burying key information.
+            I did not want it to become another image grid with better typography. The challenge was to make it feel
+            spacious and considered, explain services without breaking the reading flow, and keep the motion controlled
+            enough that it still felt credible on slower devices.
           </p>
         </div>
       </div>
@@ -136,7 +144,7 @@ const TRADEOFFS = [
     <section id="results" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
         <!-- heading -->
-        <h2 data-heading class={cn(textHeadingLg)}>What This Proves</h2>
+        <h2 data-heading class={cn(textHeadingLg)}>What This Case Study Proves</h2>
 
         <!-- scores -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
@@ -158,24 +166,26 @@ const TRADEOFFS = [
           </div>
         </div>
 
-        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores.</p>
+        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>
+          Desktop Lighthouse snapshot on the production build.
+        </p>
 
         <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
-          Most motion-heavy portfolio sites pay for their visuals with sluggishness. This one still holds a 92
-          performance score because the expensive part is bundle size, not runtime behavior. Scrolling and animation do
-          not block the main thread.
+          The first useful signal is technical: the visual direction did not have to come at the cost of a sluggish
+          experience. The expensive part is bundle size, not runtime behaviour. Scrolling and animation do not block the
+          main thread.
         </p>
 
         <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
-          Accessibility dropped to 96 because of a third-party library and a few contrast misses on secondary text. The
-          fixes were straightforward once surfaced. On a live client project, I would move that audit much earlier and
-          back it with automated checks rather than relying on a final pass.
+          The second useful signal is process. Accessibility dropped to 96 because of a third-party library and a few
+          contrast misses on secondary text. The fixes were straightforward once surfaced, which is exactly why they
+          should be caught earlier and backed by automation.
         </p>
 
         <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
-          The real business question is whether the experience improves enquiry quality and time-on-site. The next step
-          in production would be scroll-depth tracking, session recordings, and lead attribution to see which moments
-          actually strengthen intent.
+          What it does not prove is business lift. On a real engagement, the next layer would be scroll-depth tracking,
+          session recordings, and enquiry attribution to learn which moments actually strengthen intent instead of just
+          improving perception.
         </p>
       </div>
     </section>
@@ -196,8 +206,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Spacing</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Three spacing modes did most of the heavy lifting: tight inside modules, generous between sections, and
-                wide margins on desktop. The result is work that feels curated rather than packed in.
+                I reduced the system to three spacing modes: tight inside modules, generous between sections, and wide
+                desktop margins. That simplicity does most of the work. The page feels curated instead of crowded.
               </p>
             </div>
           </div>
@@ -209,8 +219,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Colour</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Warm earth tones on a cream base let the work feel tactile without becoming theme-park branding. One
-                restrained colour family kept the entire site coherent and expensive-looking.
+                Warm earth tones on a cream base let the work feel tactile without becoming decorative for its own sake.
+                One restrained colour family kept the site coherent and expensive-looking.
               </p>
             </div>
           </div>
@@ -228,8 +238,8 @@ const TRADEOFFS = [
             <div class="pr-6">
               <h3 class={textSubtitle}>Typography</h3>
               <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-800")}>
-                Two variable fonts, one role each. CabinetGrotesk handles tone and hierarchy. GeneralSans handles long
-                reading comfortably. That split kept the visual language clear and sped up execution.
+                Two fonts, one role each. CabinetGrotesk carries tone and hierarchy. GeneralSans handles longer reading.
+                That split kept the visual language clear and sped up implementation decisions.
               </p>
             </div>
           </div>
@@ -293,7 +303,7 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Why</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Static image grids can make premium work feel interchangeable. Layering images at different scroll
-                speeds gave the portfolio a sense of depth, so browsing it feels closer to moving through a space than
+                speeds gave the site a sense of depth, so browsing it feels closer to moving through a space than
                 flipping through a catalogue.
               </p>
             </div>
@@ -387,7 +397,7 @@ const TRADEOFFS = [
 
         <!-- text -->
         <p data-perf-statement class={cn("mt-20 lg:mt-40", textDisplayMd, "text-center font-normal text-neutral-800")}>
-          Premium motion only helps if the site still feels effortless. Every technical choice here was made to protect
+          Premium motion only helps if the site still feels easy to use. Every technical choice here was made to protect
           that feeling.
         </p>
 
@@ -440,7 +450,7 @@ const TRADEOFFS = [
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Keep the system work early.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Two fonts, one colour family, and three spacing increments made the entire build faster and more
+              Two fonts, one colour family, and three spacing increments made the whole build faster and more
               consistent. On a client engagement, I would formalize that system even sooner to make reviews and future
               pages cheaper.
             </p>

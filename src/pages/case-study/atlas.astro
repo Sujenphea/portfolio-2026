@@ -92,6 +92,14 @@ const TRADEOFFS = [
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>Solo Frontend Engineer</p>
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Type</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Self-initiated case study</p>
+        </div>
+        <div data-meta-item>
+          <p class={cn(textSubtitle)}>Product</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>SaaS marketing site</p>
+        </div>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Stack</p>
           <p class={cn("mt-2", textDesc, "text-neutral-800")}>
             Astro 5.12 · Three.js · GSAP · Lenis · Tailwind CSS v4 · TypeScript
@@ -112,9 +120,9 @@ const TRADEOFFS = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          I built Atlas as a high-motion marketing site without a UI runtime. No React, no Vue, no virtual DOM. Just
-          Astro SSG, vanilla TypeScript, explicit lifecycle management, and enough rendering complexity to prove the
-          architecture can stay fast under pressure.
+          I built Atlas because I wanted to see how far I could push a motion-heavy marketing site without hiding behind
+          a framework runtime. The product story is simple. The interesting part, for me, was keeping the engineering
+          explicit, fast, and maintainable anyway.
         </p>
       </div>
     </section>
@@ -129,12 +137,12 @@ const TRADEOFFS = [
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
             Atlas needed to communicate its core value within the first scroll: clone any website into an editable
-            workspace. From a product perspective, every section exists to move a visitor closer to signup. From an
-            engineering perspective, the page had to support heavy motion without turning into an unmaintainable demo.
+            workspace. That made it a useful portfolio project too, because the page had to do two jobs at once: sell
+            the product quickly and carry a lot of motion without collapsing into demo code.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
             I owned the frontend architecture, motion systems, performance model, and accessibility layer. The goal was
-            not just visual novelty. It was to show that an animation-heavy landing page can still be explicit,
+            not visual novelty by itself. I wanted to show that an animation-heavy landing page can still be explicit,
             debuggable, and production-minded.
           </p>
         </div>
@@ -151,8 +159,7 @@ const TRADEOFFS = [
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
             Astro SSG compiles to static HTML at build time. There is no framework runtime to hide poor decisions. All
-            client-side interactivity is imperative vanilla TypeScript wired up through script tags and direct DOM
-            manipulation.
+            client-side interactivity is imperative TypeScript wired through script tags and direct DOM manipulation.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
             That forces explicit lifecycle management. Every event listener needs a teardown, every RAF callback needs a
@@ -313,7 +320,7 @@ const TRADEOFFS = [
           )}
         >
           No framework runtime means no framework overhead, but it also removes the safety net. The performance model
-          has to be deliberate.
+          has to be deliberate from the first line.
         </p>
 
         <!-- grid -->
@@ -411,7 +418,9 @@ const TRADEOFFS = [
           </div>
         </div>
 
-        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores, Vercel CDN.</p>
+        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>
+          Desktop Lighthouse and Core Web Vitals snapshot on the production build.
+        </p>
 
         <!-- CWV details -->
         <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-3")}>
@@ -440,7 +449,7 @@ const TRADEOFFS = [
         <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
           TBT is zero because the main thread does not sit inside long blocking work. The RAF loop yields every frame
           and the heavier initialization is pushed behind the preloader. Mobile LCP is still penalized by the Three.js
-          bundle during script evaluation, which is the clearest signal for the next optimization pass.
+          bundle during script evaluation, which is the clearest signal for the next optimisation pass.
         </p>
 
         <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
@@ -483,7 +492,14 @@ const TRADEOFFS = [
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: image -->
           <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
-            <video autoplay loop muted playsinline poster="/assets/atlas/verlet.webp" class="h-full w-full object-cover">
+            <video
+              autoplay
+              loop
+              muted
+              playsinline
+              poster="/assets/atlas/verlet.webp"
+              class="h-full w-full object-cover"
+            >
               <source src="/assets/atlas/verlet.webm" type="video/webm" />
               <source src="/assets/atlas/verlet.mp4" type="video/mp4" />
             </video>
@@ -627,7 +643,7 @@ const TRADEOFFS = [
       { id: "results", label: "Results" },
       { id: "tradeoffs", label: "Trade-offs" },
       { id: "physics", label: "Physics" },
-      { id: "vanishtext", label: "VanishText" },
+      { id: "vanishtext", label: "Particles" },
       { id: "learn", label: "Next" },
     ]}
   />

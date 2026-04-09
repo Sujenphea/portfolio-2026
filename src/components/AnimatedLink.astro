@@ -1,0 +1,104 @@
+---
+import { cn } from "../utils/utils"
+import { textSubtitle } from "../utils/textStyles"
+
+interface Props {
+  href: string
+  label: string
+  class?: string
+}
+
+const { href, label, class: className } = Astro.props
+---
+
+<a
+  href={href}
+  data-animated-link
+  class={cn("group relative inline-flex items-center gap-1 no-underline", textSubtitle, className)}
+>
+  <span data-animated-link-label class="relative block">{label}</span>
+  <svg
+    data-animated-link-arrow
+    class="mt-0.5 h-3.5 w-3.5 overflow-hidden opacity-0"
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M7 7h10v10"></path>
+    <path d="M7 17 17 7"></path>
+  </svg>
+</a>
+
+<script>
+  import gsap from "gsap"
+  import { SplitText } from "gsap/SplitText"
+
+  gsap.registerPlugin(SplitText)
+
+  const links = document.querySelectorAll<HTMLElement>("[data-animated-link]")
+
+  links.forEach((link) => {
+    const label = link.querySelector("[data-animated-link-label]") as HTMLElement | null
+    const arrow = link.querySelector("[data-animated-link-arrow]") as HTMLElement | null
+    if (!label || !arrow) return
+
+    const split = new SplitText(label, { type: "chars" })
+    gsap.set(split.chars, { display: "inline-block" })
+
+    const textIdleColor = "#6f6760"
+    const textActiveColor = "#1c1c1c"
+
+    let tween: gsap.core.Tween | null = null
+    let arrowTween: gsap.core.Tween | null = null
+
+    link.addEventListener("mouseenter", () => {
+      tween?.kill()
+      tween = gsap.to(split.chars, {
+        y: -3,
+        color: textActiveColor,
+        duration: 0.35,
+        ease: "power2.out",
+        stagger: 0.015,
+        overwrite: true,
+      })
+
+      arrowTween?.kill()
+      arrowTween = gsap.to(arrow, {
+        opacity: 1,
+        x: 0,
+        duration: 0.3,
+        ease: "power2.out",
+        delay: split.chars.length * 0.015,
+      })
+    })
+
+    link.addEventListener("mouseleave", () => {
+      tween?.kill()
+      tween = gsap.to(split.chars, {
+        y: 0,
+        color: textIdleColor,
+        duration: 0.35,
+        ease: "power2.out",
+        stagger: 0.015,
+        overwrite: true,
+      })
+
+      arrowTween?.kill()
+      arrowTween = gsap.to(arrow, {
+        opacity: 0,
+        x: -4,
+        duration: 0.2,
+        ease: "power2.in",
+      })
+    })
+
+    // init arrow hidden and offset
+    gsap.set(arrow, { opacity: 0, x: -4 })
+  })
+</script>

@@ -1,6 +1,8 @@
 ---
-import { textHeadingLg, textSubtitle, textDesc, textDescSm, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { EmailLink, GithubLink, TwitterLink } from "../constants/Links"
+import { sectionCSS, sectionInnerCSS, textDesc, textDescSm } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import AnimatedLink from "./AnimatedLink.astro"
 
 interface Props {
   class?: string
@@ -9,7 +11,7 @@ interface Props {
 const { class: className } = Astro.props
 
 const footerItems = [
-  { label: "Sujen Phea", sublabel: "Web Developer", alignment: "items-start" },
+  { label: "Sujen Phea", sublabel: "Creative Frontend Engineer", alignment: "items-start" },
   { label: "Based in", sublabel: "Auckland, NZ", alignment: "items-center" },
   { label: "Working", sublabel: "Remotely", alignment: "items-center" },
   { label: "Currently", sublabel: "Available", alignment: "items-end" },
@@ -48,16 +50,17 @@ const footerItems = [
         <!-- left -->
         <div>
           <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
-            If you're looking for a frontend developer who values both design and performance — let's talk.
+            I am usually at my best on marketing sites, portfolios, and product surfaces that need a strong visual
+            sense, thoughtful motion, and frontend work that still holds up in production.
           </p>
 
           <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
             <!-- socials -->
-            <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-              <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
-              <div data-footer-link class={textSubtitle}>Instagram</div>
-              <div data-footer-link class={textSubtitle}>Twitter</div>
-              <div data-footer-link class={textSubtitle}>Github</div>
+            <div class={cn("flex flex-col items-start gap-[13px]")}>
+              <AnimatedLink href={EmailLink} label="hello@sujen.co" />
+              <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
+              <AnimatedLink href={TwitterLink} label="Twitter" />
+              <AnimatedLink href={GithubLink} label="Github" />
             </div>
           </div>
         </div>
@@ -95,11 +98,11 @@ const footerItems = [
     <!-- bottom -->
     <div data-footer-bottom class="mt-20 xl:hidden">
       <!-- socials -->
-      <div class={cn("w-[100px]", "flex flex-col items-start gap-[13px]")}>
-        <div data-footer-link class={textSubtitle}>hello@sujen.co</div>
-        <div data-footer-link class={textSubtitle}>Instagram</div>
-        <div data-footer-link class={textSubtitle}>Twitter</div>
-        <div data-footer-link class={textSubtitle}>Github</div>
+      <div class={cn("flex flex-col items-start gap-[13px]")}>
+        <AnimatedLink href={EmailLink} label="hello@sujen.co" />
+        <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
+        <AnimatedLink href={TwitterLink} label="Twitter" />
+        <AnimatedLink href={GithubLink} label="Github" />
       </div>
     </div>
   </div>

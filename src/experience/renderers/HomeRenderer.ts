@@ -774,7 +774,7 @@ class Archives {
   private _typewriterInterval: ReturnType<typeof setInterval> | null = null
   private _listContainer: HTMLElement | null = null
 
-  private text = "enter live site"
+  private text = "selected study"
 
   /* --------------------------------- tooltip -------------------------------- */
   private startTypewriter() {
@@ -1609,7 +1609,6 @@ export class HomeRenderer extends DefaultRenderer {
       if (bodyLines.length) {
         tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
       }
-
     })
   }
 
