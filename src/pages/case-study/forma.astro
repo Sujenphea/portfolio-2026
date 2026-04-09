@@ -27,9 +27,20 @@ const PERF = [
     desc: "Off-screen sections pause their GSAP timelines and disconnect scroll listeners. Nine parallax images running 27 transform calculations per frame drop to zero when not visible.",
   },
 
+]
+
+const TRADEOFFS = [
   {
-    title: "The trade-off: native img over Next/Image.",
-    desc: "Next/Image wraps each image in a container that blocks direct transform access. For parallax, I needed raw DOM nodes. The cost: no automatic srcset or lazy loading without a custom pipeline.",
+    title: "Native img over Next/Image.",
+    desc: "Next/Image wraps each image in a container that blocks direct transform access. For parallax, I needed raw DOM nodes. The cost: no automatic srcset or lazy loading. In production, I'd build a custom image pipeline to recover those optimizations.",
+  },
+  {
+    title: "Concept scope limits validation.",
+    desc: "No real client feedback loop, no analytics, no iteration based on actual user behavior. The design decisions are reasoned but untested. A real engagement would add session recordings and scroll-depth tracking to validate whether the animations serve conversion or just look good.",
+  },
+  {
+    title: "Animation density vs user need.",
+    desc: "Some animations serve the experience. Others exist because they were buildable. The parallax, accordion, and text reveals all have a purpose. But nine parallax layers across the portfolio section may be more than the user needs. Testing which motions help and which are noise would be the next step.",
   },
 ]
 ---
@@ -84,7 +95,7 @@ const PERF = [
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
           <p class={cn(textSubtitle)}>Context</p>
-          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Concept project</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Self-directed project</p>
         </div>
       </div>
     </section>
@@ -93,9 +104,9 @@ const PERF = [
     <section class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
         <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
-          Architecture clients compare 3-5 firms before reaching out. This site needed to reward fast scanning while
-          pulling attentive visitors deeper. The constraint: 58 projects, heavy imagery, and scroll-driven animation,
-          all running at 60fps on mid-range hardware.
+          An architecture firm's portfolio is often the first and last impression before a client reaches out. This
+          site needed to make that impression count: reward fast scanning while pulling attentive visitors deeper. The
+          constraint: heavy imagery and scroll-driven animation, all running at 60fps on mid-range hardware.
         </p>
       </div>
     </section>
@@ -109,12 +120,13 @@ const PERF = [
         <!-- right: description -->
         <div class="space-y-6">
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Architecture clients shortlist 3-5 firms before making contact. They scan portfolios in under 30 seconds,
-            looking for visual quality and project relevance. If nothing catches them, they leave.
+            The typical visitor scans a portfolio in under 30 seconds, looking for visual quality and project relevance.
+            If nothing catches them, they leave. They won't click into individual projects or read descriptions unless
+            the first impression earns it.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            Most architecture portfolios are flat image grids or auto-playing carousels. They show work but don't create
-            a sense of craft. The site needed to do both: let scanners assess quality fast, and reward attentive
+            Most architecture portfolios are flat image grids or auto-playing carousels. They show work but don't
+            communicate craft. The site needed to do both: let scanners assess quality fast, and reward attentive
             visitors with depth that justifies staying.
           </p>
         </div>
@@ -352,6 +364,28 @@ const PERF = [
       </div>
     </section>
 
+    <!-- trade-offs -->
+    <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Honest Trade-offs</h2>
+
+        <!-- grid -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
+          {
+            TRADEOFFS.map((item) => (
+              <div data-fade-up class="flex justify-center">
+                <div>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
     <!-- results -->
     <section id="results" class={cn(sectionCSS, "mt-40")}>
       <div class={cn(sectionInnerCSS)}>
@@ -382,8 +416,14 @@ const PERF = [
 
         <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
           Most animation-heavy sites score 60-75 on performance. The 92 here is penalized by total JS bundle size, not
-          by runtime behavior. The main thread never blocks during scroll or animation. Accessibility lost 4 points to a
-          third-party library's missing ARIA attributes and contrast ratios on secondary text.
+          by runtime behavior. The main thread never blocks during scroll or animation.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          Accessibility lost 4 points to a third-party library's missing ARIA attributes and contrast ratios on
+          secondary text. The fix took an hour once identified. The lesson: audit early, not after the build is
+          complete. No automated accessibility testing (Playwright + Axe) was set up for this project - that's a gap
+          I'd close on any production engagement.
         </p>
       </div>
     </section>
@@ -397,15 +437,20 @@ const PERF = [
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Systems beat individual components.</p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              The design system carried the project.
+            </p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              When the system is strong, individual decisions become easier.
+              Two fonts, one colour family, three spacing increments. When the system was defined, every new section
+              took a fraction of the time. The visual system section was built in an afternoon because every decision
+              was already made.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
-            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Restraint is the hardest skill.</p>
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Not every animation earned its place.</p>
             <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
-              Every animation I built works. Not every animation I built was necessary.
+              The parallax and accordion serve the experience. But the 3D testimonial carousel added complexity without
+              improving comprehension. Knowing when to stop is harder than knowing how to build.
             </p>
           </div>
           <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
@@ -446,6 +491,7 @@ const PERF = [
       { id: "parallax", label: "Parallax" },
       { id: "mobile", label: "Mobile" },
       { id: "performance", label: "Performance" },
+      { id: "tradeoffs", label: "Trade-offs" },
       { id: "results", label: "Results" },
       { id: "learn", label: "Learned" },
     ]}
@@ -508,7 +554,7 @@ const PERF = [
     const el = document.querySelector("[data-description]") as HTMLElement
     if (!el) return
 
-    const split = new SplitText(el, { type: "lines" })
+    const split = new SplitText(el, { type: "lines", autoSplit: true })
     gsap.set(split.lines, { yPercent: 40, opacity: 0 })
 
     ScrollTrigger.create({
@@ -531,7 +577,7 @@ const PERF = [
   // --- Section headings: line split reveal ---
   function animateHeadings() {
     document.querySelectorAll("[data-heading]").forEach((heading) => {
-      const split = new SplitText(heading, { type: "lines" })
+      const split = new SplitText(heading, { type: "lines", autoSplit: true })
       gsap.set(split.lines, { yPercent: 40, opacity: 0 })
 
       ScrollTrigger.create({
@@ -575,7 +621,7 @@ const PERF = [
     const el = document.querySelector("[data-perf-statement]") as HTMLElement
     if (!el) return
 
-    const split = new SplitText(el, { type: "lines" })
+    const split = new SplitText(el, { type: "lines", autoSplit: true })
     gsap.set(split.lines, { yPercent: 40, opacity: 0 })
 
     ScrollTrigger.create({
@@ -649,7 +695,7 @@ const PERF = [
   // --- Split lines: body paragraphs reveal line by line ---
   function animateSplitLines() {
     document.querySelectorAll("[data-split-lines]").forEach((el) => {
-      const split = new SplitText(el, { type: "lines" })
+      const split = new SplitText(el, { type: "lines", autoSplit: true })
       gsap.set(split.lines, { yPercent: 30, opacity: 0 })
 
       ScrollTrigger.create({

@@ -1,0 +1,846 @@
+---
+import BaseLayout from "../../layouts/baseLayout.astro"
+import ProgressNav from "../../components/ProgressNav.astro"
+import {
+  sectionCSS,
+  sectionInnerCSS,
+  textDesc,
+  textDisplayMd,
+  textHeadingLg,
+  textSubheadingLg,
+  textSubtitle,
+} from "../../utils/textStyles"
+import { cn } from "../../utils/utils"
+
+const PERF = [
+  {
+    title: "Single RAF loop owns all timing.",
+    desc: "AppManager runs one requestAnimationFrame loop. Lenis updates first, then RAFCollection callbacks, then WebGL. Scroll position is always fresh before any consumer reads it.",
+  },
+
+  {
+    title: "Cached position tracking.",
+    desc: "DomScrollManager wraps getBoundingClientRect() with a needsUpdate flag. Positions recalculate on resize, not every frame. Elements live in a WeakMap for automatic GC when removed from the DOM.",
+  },
+  {
+    title: "IntersectionObserver with pre-trigger.",
+    desc: "10% root margin and five thresholds start animations slightly before elements enter the viewport. No visible pop-in. Off-screen sections pause entirely.",
+  },
+
+  {
+    title: "Deterministic cleanup.",
+    desc: "Every 100 scroll events, DomScrollManager removes elements no longer in the DOM. Counter-based, not random. Every event listener has a matching teardown path.",
+  },
+]
+
+const TRADEOFFS = [
+  {
+    title: "Three.js bundle (~754KB).",
+    desc: "Heavy for 8 textured planes. Raw WebGL would eliminate the dependency but add significant boilerplate for texture loading, raycasting, and postprocessing. For production, I'd evaluate raw WebGL or a lighter abstraction like OGL to cut the bundle by 80%+.",
+  },
+  {
+    title: "Global mutable state.",
+    desc: "The Properties singleton is simple and zero-dependency, but has no dependency injection and no testability without mocking globals. Pragmatic for a single-page site. For a larger application, I'd refactor to an AppContext pattern with explicit dependencies and constructor injection.",
+  },
+  {
+    title: "prefers-reduced-motion gap.",
+    desc: "CSS media query handles transitions and animations, but GSAP timelines and the Three.js RAF loop run regardless. The fix is straightforward: gate all animation entry points on matchMedia('(prefers-reduced-motion: reduce)') and provide static alternatives.",
+  },
+  {
+    title: "No below-fold code splitting.",
+    desc: "All client JS loads upfront. The next optimization step: lazy-load section scripts via dynamic import() triggered by IntersectionObserver, reducing initial parse time for the 13 sections below the hero.",
+  },
+]
+---
+
+<BaseLayout>
+  <div class={cn("page", "lg:pb-40")}>
+    <!-- hero -->
+    <section id="hero" class={cn(sectionCSS, "mt-20")}>
+      <div class={cn(sectionInnerCSS, "relative h-[80vh]", "flex flex-col")}>
+        <!-- image -->
+        <div data-hero-image class={cn("relative h-[80vh] w-full overflow-hidden")}>
+          <img src="/assets/atlas/hero.png" class="h-full w-full object-cover" />
+        </div>
+
+        <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+          <h1
+            data-hero-title-outer
+            class={"font-heading text-[80px] text-contentColor md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+          >
+            Atlas
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- meta -->
+    <section class={cn("mt-[20vh]", sectionCSS)}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+        <div data-meta-item>
+          <p class={cn(textSubtitle)}>Role</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Solo Frontend Engineer</p>
+        </div>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Stack</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>
+            Astro 5.12 · Three.js · GSAP · Lenis · Tailwind CSS v4 · TypeScript
+          </p>
+        </div>
+        <div data-meta-item>
+          <p class={cn(textSubtitle)}>Rendering</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>SSG + Vercel CDN, zero server runtime</p>
+        </div>
+        <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
+          <p class={cn(textSubtitle)}>Live</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>atlas.sujen.co</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- description -->
+    <section class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "mx-auto max-w-[1000px]")}>
+        <p data-description class={cn(textDisplayMd, "text-center font-normal text-neutral-800")}>
+          Atlas is a website-cloning workspace that needed a landing page to convert developer visitors into signups.
+          The engineering challenge: scroll-driven animations, a 3D WebGL hero, and 13 content sections - all without a
+          UI framework runtime. No React, no Vue, no virtual DOM. Every interaction is imperative vanilla TypeScript.
+        </p>
+      </div>
+    </section>
+
+    <!-- goal -->
+    <section id="goal" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+        <!-- left: heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>The Goal</h2>
+
+        <!-- right: description -->
+        <div class="space-y-6">
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Developer tools live or die on first impression. The landing page needed to communicate Atlas's core value -
+            clone any website into an editable workspace - within the first scroll. Every section exists to move a
+            visitor closer to signup.
+          </p>
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            The 3D hero, scroll-driven reveals, and physics interactions aren't decoration. They demonstrate the
+            product's technical sophistication through the site itself. If the landing page feels engineered, the
+            product feels trustworthy.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- constraint -->
+    <section id="constraint" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS, "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+        <!-- left: heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>The Constraint</h2>
+
+        <!-- right: description -->
+        <div class="space-y-6">
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            Astro SSG compiles to static HTML at build time. There is no framework runtime. All client-side
+            interactivity is imperative vanilla TypeScript wired up through script tags and direct DOM manipulation.
+          </p>
+          <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+            This forces explicit lifecycle management. Every event listener has a matching teardown, every RAF callback
+            has a removal path, and there is no framework to absorb memory leaks. Performance characteristics are
+            visible in the code rather than hidden behind framework abstractions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3d carousel -->
+    <section id="carousel" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>3D Card Carousel</h2>
+
+        <!-- image + content side by side -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <!-- left: image -->
+          <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
+            <video
+              autoplay
+              loop
+              muted
+              playsinline
+              poster="/assets/atlas/carousel.png"
+              class="h-full w-full object-cover"
+            >
+              <source src="/assets/atlas/carousel.webm" type="video/webm" />
+              <source src="/assets/atlas/carousel.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- right: why + how -->
+          <div data-fade-up="0.1" class="space-y-20">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why WebGL</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The hero needed true perspective foreshortening, per-vertex shader deformation on fast spins, and
+                raycasted hover detection across 8 overlapping cards. CSS perspective() can rotate elements in 3D, but
+                it cannot deform mesh vertices, cannot resolve z-depth for overlapping geometry, and cannot drive shader
+                uniforms like u_spread and u_darken for the interactive spread-on-hover effect.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Three input sources feed a single rotation: mouse/touch drag mapped to velocity with 0.3 lerp smoothing,
+                wheel events added passively (no scroll hijacking), and a momentum system with speed-dependent friction.
+                Below a snap threshold, a damped spring activates with natural overshoot before settling. Cards visually
+                flex during fast spins via a vertex shader bend uniform tied to velocity.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- preloader transition -->
+    <section id="preloader" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Preloader to WebGL Handoff</h2>
+
+        <!-- content -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 xl:gap-x-10")}>
+          <!-- image -->
+          <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
+            <video autoplay loop muted playsinline poster="/assets/atlas/hero.png" class="h-full w-full object-cover">
+              <source src="/assets/atlas/preloader.webm" type="video/webm" />
+              <source src="/assets/atlas/preloader.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- content -->
+          <div data-fade-up="0.1" class={cn("space-y-20", "grid lg:grid-cols-2")}>
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The preloader shows a CSS-positioned image stack. The hero is a Three.js 3D card fan. The handoff
+                crosses rendering contexts: 2D screen pixels to 3D world units. A FLIP animation requires both states in
+                the same coordinate system. Here, the transition bridges them via camera projection math. This is the
+                only way to make a DOM element appear to "become" a WebGL object.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                getBoundingClientRect() reads the preloader's screen position, then converts to world-space coordinates
+                using the camera's FOV and viewport dimensions. All 8 card meshes start at that world-space point with
+                scale(0) and opacity 0. A GSAP timeline staggers each mesh to its fan angle, position, and full scale.
+                Simultaneously, the outer group tilts to its idle rotation, the navbar fades in, and hero text slides
+                up.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- verlet physics -->
+    <section id="physics" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Verlet Pill Chain</h2>
+
+        <!-- image + content side by side -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <!-- left: image -->
+          <div data-fade-up class={cn("aspect-video w-full overflow-hidden bg-neutral-200")}>
+            <video autoplay loop muted playsinline poster="/assets/atlas/verlet.png" class="h-full w-full object-cover">
+              <source src="/assets/atlas/verlet.webm" type="video/webm" />
+              <source src="/assets/atlas/verlet.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- right: why + how -->
+          <div data-fade-up="0.1" class="space-y-20">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The pill chain needed emergent behavior. When one pill moves, connected pills follow through constraint
+                propagation, not through individually scripted motion. GSAP springs or CSS spring() easing could animate
+                individual elements, but they cannot model the coupling between elements: rope tension, asymmetric sway,
+                force transferring through the chain with natural delay.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Verlet integration with two points per pill, three constraint-solving iterations per frame. Mouse
+                velocity transfers to nearby points with asymmetric scaling: 1.4x horizontal, 0.4x vertical. This makes
+                the chain sway side-to-side rather than bouncing. Cubic ease-in for return strength creates
+                pendulum-like deceleration. The RAF loop self-stops when all points settle within 0.01px of rest. ~80
+                lines total.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- vanish text -->
+    <section id="vanishtext" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Canvas Particle Dissolution</h2>
+
+        <!-- image + content side by side -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
+          <!-- left: image -->
+          <div data-fade-up class={cn("aspect-video w-full bg-neutral-200", "flex items-center justify-center")}>
+            <video
+              autoplay
+              loop
+              muted
+              playsinline
+              poster="/assets/atlas/particle.png"
+              class="h-full w-full object-cover"
+            >
+              <source src="/assets/atlas/particle.webm" type="video/webm" />
+              <source src="/assets/atlas/particle.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          <!-- right: why + how -->
+          <div data-fade-up="0.1" class="space-y-20">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Why</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                The CTA input needed a dissolution effect that scatters individual pixels with gravity and per-particle
+                alpha decay. CSS can animate opacity and transform on DOM elements, but not on individual pixels of
+                rendered text. A DOM-based approach tops out at around 50 elements before layout cost becomes visible.
+                Canvas ImageData buffer writes handle thousands of particles with a single putImageData() per frame.
+              </p>
+            </div>
+
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>How</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Text is rendered to an offscreen canvas via fillText(), then extracted as ImageData into a
+                Struct-of-Arrays particle representation using typed arrays for cache-friendly iteration. Each particle
+                plots a 3x3 block into the buffer array. One bulk putImageData() per frame, not per-particle draw calls.
+                When all particles reach alpha 0, the canvas is removed and the original text fades back in.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- architecture -->
+    <section id="architecture" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Architecture</h2>
+
+        <!-- content -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Three Layers</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Astro SSG generates static HTML. AppManager boots a single RAF loop that orchestrates everything: Lenis
+                for smooth scroll, DomScrollManager for cached position tracking, WebglEngine for the 3D scene, and
+                RouteManager for SPA transitions. A Properties singleton holds all shared state. Zero external state
+                libraries.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up="0.1" class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Dual Lifecycle</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                WebGL renderers persist across routes because they are expensive to recreate. DOM managers are cheap to
+                create and destroy per route. WebGL follows setup, load, buildScene, enable, transitionIn,
+                transitionOut, destroy. DOM follows init, transitionIn, destroy. Clean boundaries between the two.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Visual Direction</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Dark theme with high-contrast accent cards. The dark background lets the 3D carousel and animated
+                sections command attention without competing with the chrome. Typography is set in a single geometric
+                sans-serif at two weights - clean enough to feel like a developer tool, not a design agency.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- performance -->
+    <section id="performance" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Performance</h2>
+
+        <!-- text -->
+        <p
+          data-perf-statement
+          class={cn(
+            "mt-20 lg:mt-40",
+            textDisplayMd,
+            "mx-auto",
+            "max-w-[24em] text-center font-normal text-neutral-800"
+          )}
+        >
+          No framework runtime means no framework overhead. But it also means no framework safety net.
+        </p>
+
+        <!-- grid -->
+        <div class={cn("mt-20 lg:mt-40", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
+          {
+            PERF.map((item) => (
+              <div data-fade-up class="flex justify-center">
+                <div>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- trade-offs -->
+    <section id="tradeoffs" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Honest Trade-offs</h2>
+
+        <!-- grid -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-10 gap-y-20 lg:grid-cols-2")}>
+          {
+            TRADEOFFS.map((item) => (
+              <div data-fade-up class="flex justify-center">
+                <div>
+                  <h3 class={cn(textSubheadingLg, "text-neutral-900")}>{item.title}</h3>
+                  <p class={cn("mt-4", textDesc, "max-w-[25em] text-neutral-700")}>{item.desc}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- accessibility -->
+    <section id="accessibility" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Accessibility & Quality</h2>
+
+        <!-- content -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Testing</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Playwright with Axe Core runs WCAG 2AA compliance checks, colour contrast validation, and heading
+                hierarchy tests. Automated testing catches regressions that manual review misses.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Navigation</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                Skip-to-content link for keyboard users. Route changes announced via aria-live region. Focus resets to
+                main content after SPA navigation. The WebGL canvas is marked decorative so screen readers skip it.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Graceful degradation</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                If WebGL is unavailable, the page content renders immediately without the 3D scene. The preloader is
+                removed, navigation is made visible, and the page remains fully functional. No blank screens.
+              </p>
+            </div>
+          </div>
+
+          <div data-fade-up class="flex justify-center">
+            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+              <p class={textSubtitle}>Known gap</p>
+              <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
+                CSS prefers-reduced-motion disables CSS animations, but GSAP timelines and the Three.js RAF loop run
+                regardless. The fix is straightforward: gate all animation entry points on matchMedia and provide static
+                alternatives.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- results -->
+    <section id="results" class={cn(sectionCSS, "mt-40")}>
+      <div class={cn(sectionInnerCSS)}>
+        <!-- heading -->
+        <h2 data-heading class={cn(textHeadingLg)}>Results</h2>
+
+        <!-- scores -->
+        <div class={cn("mt-10 lg:mt-20", "grid grid-cols-2 gap-x-10 gap-y-20 xl:grid-cols-4")}>
+          <div data-result="0" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>98</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Performance</p>
+          </div>
+          <div data-result="0.1" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>95</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>Accessibility</p>
+          </div>
+          <div data-result="0.2" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>100</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>SEO</p>
+          </div>
+          <div data-result="0.3" class="flex flex-col items-center">
+            <p data-result-number class={cn("font-heading text-[48px] leading-[1] lg:text-[64px]")}>0</p>
+            <p class={cn("mt-4", textDesc, "text-neutral-600")}>CLS</p>
+          </div>
+        </div>
+
+        <p class={cn("mt-10", textSubtitle, "text-neutral-600")}>Desktop Lighthouse scores, Vercel CDN.</p>
+
+        <!-- CWV details -->
+        <div class={cn("mt-20", "grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-3")}>
+          <div data-fade-up>
+            <p class={cn(textSubtitle)}>FCP</p>
+            <p class={cn("mt-2", textDesc, "text-neutral-800")}>512ms</p>
+          </div>
+          <div data-fade-up="0.05">
+            <p class={cn(textSubtitle)}>LCP</p>
+            <p class={cn("mt-2", textDesc, "text-neutral-800")}>981ms</p>
+          </div>
+          <div data-fade-up="0.1">
+            <p class={cn(textSubtitle)}>Speed Index</p>
+            <p class={cn("mt-2", textDesc, "text-neutral-800")}>1,175ms</p>
+          </div>
+          <div data-fade-up="0.15">
+            <p class={cn(textSubtitle)}>TBT</p>
+            <p class={cn("mt-2", textDesc, "text-neutral-800")}>0ms</p>
+          </div>
+          <div data-fade-up="0.2">
+            <p class={cn(textSubtitle)}>CLS</p>
+            <p class={cn("mt-2", textDesc, "text-neutral-800")}>0.00</p>
+          </div>
+        </div>
+
+        <p data-split-lines class={cn("mt-10", textDesc, "max-w-[40em] text-neutral-700")}>
+          TBT is zero because the main thread never blocks on long tasks. The RAF loop yields every frame and all heavy
+          initialization is deferred behind the preloader. Mobile LCP (5,309ms on simulated 4G with 4x CPU throttle) is
+          penalized by Three.js bundle size during script evaluation.
+        </p>
+      </div>
+    </section>
+
+    <!-- learn -->
+    <section id="learn" class={cn(sectionCSS, "bg-neutral-200 p-0 lg:bg-transparent", "mt-40")}>
+      <div class={cn(sectionInnerCSS, "py-10 lg:py-0")}>
+        <!-- heading -->
+        <h2 data-heading class={cn("p-4", textHeadingLg)}>What I learned</h2>
+
+        <!-- content -->
+        <div class={cn("mt-10 lg:mt-20", "p-4 lg:p-20 xl:p-40", "space-y-14", "bg-neutral-200")}>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>Explicit control over convenience.</p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Every animation frame is manually orchestrated, every event listener has a cleanup path. The trade-off is
+              verbosity. The result is a codebase where performance is visible and debuggable.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              No framework is still an architecture.
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              Avoiding React did not mean avoiding structure. The AppManager, Properties singleton, and manager pattern
+              formed a clear architecture. It just happened to be imperative rather than declarative.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              Hand-rolled physics only works at small scale.
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              The Verlet chain is 80 lines and the carousel physics is 40. Both are tunable and lightweight. But adding
+              a third physics system would justify a library. Know when the abstractions start paying for themselves.
+            </p>
+          </div>
+          <div data-learned class="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <p class={cn(textDesc, "max-w-[25em] font-medium text-neutral-800")}>
+              The browser platform is the transferable skill.
+            </p>
+            <p class={cn(textDesc, "max-w-[25em] text-neutral-700")}>
+              RAF scheduling, layout thrashing, memory lifecycle, scroll performance. These skills transfer regardless
+              of which framework ships next.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ProgressNav
+    sections={[
+      { id: "hero", label: "Hero" },
+      { id: "goal", label: "Goal" },
+      { id: "constraint", label: "Constraint" },
+      { id: "carousel", label: "Carousel" },
+      { id: "preloader", label: "Preloader" },
+      { id: "physics", label: "Physics" },
+      { id: "vanishtext", label: "VanishText" },
+      { id: "architecture", label: "Architecture" },
+      { id: "performance", label: "Performance" },
+      { id: "tradeoffs", label: "Trade-offs" },
+      { id: "accessibility", label: "Accessibility" },
+      { id: "results", label: "Results" },
+      { id: "learn", label: "Learned" },
+    ]}
+  />
+
+  <script>
+    import gsap from "gsap"
+    import { ScrollTrigger } from "gsap/ScrollTrigger"
+    import { SplitText } from "gsap/SplitText"
+    import { Properties } from "../../utils/properties"
+    import { initProgressNav } from "../../components/ProgressNav"
+
+    gsap.registerPlugin(ScrollTrigger, SplitText)
+
+    const scroller = Properties.lenis?.options?.wrapper || undefined
+
+    // --- Hero: scale-in image + slide-up titles ---
+    function animateHero() {
+      const heroImage = document.querySelector("[data-hero-image]") as HTMLElement
+      const heroTitleOuter = document.querySelector("[data-hero-title-outer]") as HTMLElement
+      if (!heroImage || !heroTitleOuter) return
+
+      gsap.set(heroImage, { opacity: 0, scale: 1.05 })
+      gsap.set(heroTitleOuter, { opacity: 0, y: 30 })
+
+      setTimeout(() => {
+        gsap.to(heroImage, { opacity: 1, scale: 1, duration: 1.4, ease: "power3.out" })
+        gsap.to(heroTitleOuter, {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: "power3.out",
+          delay: 0.4,
+        })
+      }, 3500)
+    }
+
+    // --- Meta: staggered fade-in ---
+    function animateMeta() {
+      const items = document.querySelectorAll("[data-meta-item]")
+      if (!items.length) return
+
+      gsap.set(items, { opacity: 0 })
+
+      ScrollTrigger.create({
+        trigger: items[0]?.parentElement,
+        start: "top 90%",
+        scroller,
+        onEnter: () => {
+          gsap.to(items, { opacity: 1, duration: 0.8, ease: "power1.out", stagger: 0.1 })
+        },
+        once: true,
+      })
+    }
+
+    // --- Description: line-by-line reveal ---
+    function animateDescription() {
+      const el = document.querySelector("[data-description]") as HTMLElement
+      if (!el) return
+
+      const split = new SplitText(el, { type: "lines", autoSplit: true })
+      gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 85%",
+        scroller,
+        onEnter: () => {
+          gsap.to(split.lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.1,
+          })
+        },
+        once: true,
+      })
+    }
+
+    // --- Section headings: line split reveal ---
+    function animateHeadings() {
+      document.querySelectorAll("[data-heading]").forEach((heading) => {
+        const split = new SplitText(heading, { type: "lines", autoSplit: true })
+        gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+        ScrollTrigger.create({
+          trigger: heading,
+          start: "top 85%",
+          scroller,
+          onEnter: () => {
+            gsap.to(split.lines, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.8,
+              ease: "power3.out",
+              stagger: 0.1,
+            })
+          },
+          once: true,
+        })
+      })
+    }
+
+    // --- Fade-up elements ---
+    function animateFadeUp() {
+      document.querySelectorAll("[data-fade-up]").forEach((item) => {
+        gsap.set(item, { opacity: 0, y: 30 })
+
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 90%",
+          scroller,
+          onEnter: () => {
+            const delay = parseFloat((item as HTMLElement).dataset.fadeUp || "0")
+            gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay, ease: "power3.out" })
+          },
+          once: true,
+        })
+      })
+    }
+
+    // --- Performance statement: line reveal ---
+    function animatePerfStatement() {
+      const el = document.querySelector("[data-perf-statement]") as HTMLElement
+      if (!el) return
+
+      const split = new SplitText(el, { type: "lines", autoSplit: true })
+      gsap.set(split.lines, { yPercent: 40, opacity: 0 })
+
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 80%",
+        scroller,
+        onEnter: () => {
+          gsap.to(split.lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out",
+            stagger: 0.1,
+          })
+        },
+        once: true,
+      })
+    }
+
+    // --- Results: count-up numbers ---
+    function animateResults() {
+      document.querySelectorAll("[data-result]").forEach((item) => {
+        const numEl = item.querySelector("[data-result-number]") as HTMLElement
+        if (!numEl) return
+
+        const target = parseInt(numEl.textContent || "0")
+        gsap.set(item, { opacity: 0, y: 20 })
+
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 90%",
+          scroller,
+          onEnter: () => {
+            const delay = parseFloat((item as HTMLElement).dataset.result || "0")
+            gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay, ease: "power3.out" })
+            gsap.fromTo(
+              { val: 0 },
+              {
+                val: target,
+                duration: 1.2,
+                delay: delay + 0.2,
+                ease: "power2.out",
+                onUpdate: function () {
+                  numEl.textContent = Math.round(this.targets()[0].val).toString()
+                },
+              }
+            )
+          },
+          once: true,
+        })
+      })
+    }
+
+    // --- Learned section: staggered items ---
+    function animateLearned() {
+      document.querySelectorAll("[data-learned]").forEach((item, i) => {
+        gsap.set(item, { opacity: 0, y: 20 })
+
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 90%",
+          scroller,
+          onEnter: () => {
+            gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay: i * 0.1, ease: "power3.out" })
+          },
+          once: true,
+        })
+      })
+    }
+
+    // --- Split lines: body paragraphs reveal line by line ---
+    function animateSplitLines() {
+      document.querySelectorAll("[data-split-lines]").forEach((el) => {
+        const split = new SplitText(el, { type: "lines", autoSplit: true })
+        gsap.set(split.lines, { yPercent: 30, opacity: 0 })
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 90%",
+          scroller,
+          onEnter: () => {
+            gsap.to(split.lines, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: "power3.out",
+              stagger: 0.08,
+            })
+          },
+          once: true,
+        })
+      })
+    }
+
+    animateHero()
+    animateMeta()
+    animateDescription()
+    animateHeadings()
+    animateSplitLines()
+    animateFadeUp()
+    animatePerfStatement()
+    animateResults()
+    animateLearned()
+    initProgressNav()
+  </script>
+</BaseLayout>
