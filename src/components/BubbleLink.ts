@@ -1,9 +1,17 @@
 import gsap from "gsap"
+import { SplitText } from "gsap/SplitText"
+
+gsap.registerPlugin(SplitText)
+
+const TEXT_IDLE = "#1c1c1c"
+const TEXT_ACTIVE = "#D6453D"
 
 export class BubbleLinkAnim {
   private _el: HTMLElement
   private _path: SVGPathElement | null
   private _text: HTMLElement | null
+  private _split: SplitText | null = null
+  private _hoverTw: gsap.core.Tween | null = null
   private _triggered = false
 
   constructor(el: HTMLElement) {
@@ -18,11 +26,44 @@ export class BubbleLinkAnim {
     }
     if (this._text) {
       gsap.set(this._text, { opacity: 0 })
+      this._split = new SplitText(this._text, { type: "chars" })
+      gsap.set(this._split.chars, { display: "inline-block" })
     }
     gsap.set(this._el, { y: 20 })
+
+    this._bindHover()
   }
 
-  /** Call this when the bubble should animate in. Safe to call multiple times - only fires once. */
+  private _bindHover() {
+    if (!this._split) return
+
+    const chars = this._split.chars
+
+    this._el.addEventListener("mouseenter", () => {
+      this._hoverTw?.kill()
+      this._hoverTw = gsap.to(chars, {
+        y: -3,
+        color: TEXT_ACTIVE,
+        duration: 0.35,
+        ease: "power2.out",
+        stagger: 0.02,
+        overwrite: true,
+      })
+    })
+
+    this._el.addEventListener("mouseleave", () => {
+      this._hoverTw?.kill()
+      this._hoverTw = gsap.to(chars, {
+        y: 0,
+        color: TEXT_IDLE,
+        duration: 0.35,
+        ease: "power2.out",
+        stagger: 0.02,
+        overwrite: true,
+      })
+    })
+  }
+
   trigger() {
     if (this._triggered || !this._path || !this._text) return
     this._triggered = true

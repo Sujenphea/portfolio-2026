@@ -1340,9 +1340,11 @@ class Footer {
 
     // split heading + desc by lines
     if (headingEl) {
+      this._headingSplit?.revert()
       this._headingSplit = new SplitText(headingEl, { type: "lines" })
     }
     if (descEl) {
+      this._descSplit?.revert()
       this._descSplit = new SplitText(descEl, { type: "lines" })
     }
 
