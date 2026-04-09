@@ -13,20 +13,22 @@ const { href, label, class: className } = Astro.props
 
 <a
   href={href}
+  target="_blank"
   data-animated-link
   class={cn("group relative inline-flex items-center gap-1 no-underline", textSubtitle, className)}
 >
   <span data-animated-link-label class="relative block">{label}</span>
+
   <svg
     data-animated-link-arrow
-    class="mt-0.5 h-3.5 w-3.5 overflow-hidden opacity-0"
+    class={cn("mt-0", "h-3.5 w-3.5", "text-accent-500", "overflow-hidden opacity-0")}
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1"
+    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
@@ -52,7 +54,7 @@ const { href, label, class: className } = Astro.props
     gsap.set(split.chars, { display: "inline-block" })
 
     const textIdleColor = "#6f6760"
-    const textActiveColor = "#1c1c1c"
+    const textActiveColor = "rgba(214, 69, 61, 1)"
 
     let tween: gsap.core.Tween | null = null
     let arrowTween: gsap.core.Tween | null = null
