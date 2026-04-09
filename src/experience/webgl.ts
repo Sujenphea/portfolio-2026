@@ -2,6 +2,7 @@ import { NoToneMapping, SRGBColorSpace, WebGLRenderer } from "three"
 import { Properties } from "../utils/properties"
 import { FboHelper } from "./common/FBOHelper"
 import { EmptyRenderer } from "./renderers/EmptyRenderer"
+import gsap from "gsap"
 import { HomeRenderer } from "./renderers/HomeRenderer"
 
 export class WebglEngine {
@@ -42,6 +43,21 @@ export class WebglEngine {
   animateInContent() {
     const currRenderer = this.getRenderer(Properties.routeManager.currPath ?? "")
     currRenderer.in()
+
+    // animate nav in (shared across all pages)
+    const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
+    const navBrandEl = document.querySelector<HTMLElement>("[data-main-nav-brand]")
+    const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
+
+    if (navEl) {
+      gsap.set(navEl, { autoAlpha: 0 })
+      gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
+      gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
+
+      gsap.to(navEl, { autoAlpha: 1, duration: 0.01, delay: 1.4 })
+      gsap.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out", delay: 1.4 })
+      gsap.to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: "power3.out", delay: 1.4 })
+    }
   }
 
   onPushRoute(url: string) {

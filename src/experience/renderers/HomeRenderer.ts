@@ -1560,14 +1560,9 @@ export class HomeRenderer extends DefaultRenderer {
     const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
     const bodyEl = root.querySelector<HTMLElement>("[data-hero-body]")
 
-    // nav elements
-    const navEl = document.querySelector<HTMLElement>("[data-main-nav]")
-    const navBrandEl = document.querySelector<HTMLElement>("[data-main-nav-brand]")
-    const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
-
     const heroRevealTween = this.heroShader.animateIn()
 
-    if (!sectionEl && !lineEls.length && !navEl) return Promise.resolve()
+    if (!sectionEl && !lineEls.length) return Promise.resolve()
 
     this._heroIntroTl?.kill()
 
@@ -1576,7 +1571,6 @@ export class HomeRenderer extends DefaultRenderer {
       sectionEl.classList.remove("opacity-0")
       gsap.set(sectionEl, { autoAlpha: 0 })
     }
-    if (navEl) gsap.set(navEl, { autoAlpha: 0 })
     gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
     gsap.set([introEl].filter(Boolean), { y: 28, autoAlpha: 0 })
 
@@ -1589,8 +1583,6 @@ export class HomeRenderer extends DefaultRenderer {
       bodyLines = this._heroBodySplit.lines
       gsap.set(bodyLines, { yPercent: 40, autoAlpha: 0 })
     }
-    gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
-    gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
 
     return new Promise((resolve) => {
       const tl = gsap.timeline({
@@ -1605,9 +1597,8 @@ export class HomeRenderer extends DefaultRenderer {
 
       this._heroIntroTl = tl
 
-      // reveal containers
+      // reveal container
       tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
-      tl.to(navEl, { autoAlpha: 1, duration: 0.01 }, 0)
 
       // hero shader
       if (heroRevealTween) tl.add(heroRevealTween, 0)
@@ -1619,9 +1610,6 @@ export class HomeRenderer extends DefaultRenderer {
         tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
       }
 
-      // nav
-      tl.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 1.4)
-      tl.to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.4)
     })
   }
 
