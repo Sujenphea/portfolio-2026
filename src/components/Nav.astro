@@ -148,6 +148,9 @@ const navItems = [
     link.addEventListener("click", closeMenu)
   })
 
+  // ensure nav is visible if page starts at top
+  if (window.scrollY <= 8) showNav()
+
   desktopLinks.forEach((link, index) => {
     const split = desktopSplits[index]
     if (!split) return

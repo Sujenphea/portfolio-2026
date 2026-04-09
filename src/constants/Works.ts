@@ -6,6 +6,7 @@ export const WORKS = [
     categories: ["Crypto", "Environmental"],
     url: "/assets/forma/bg.webp",
     color: "rgba(247, 244, 240, 1)",
+    slug: "forma",
   },
   {
     year: "2025",
@@ -14,5 +15,6 @@ export const WORKS = [
     categories: ["Fintech", "SaaS"],
     url: "/assets/atlas/hero.webp",
     color: "rgba(214, 69, 61, 1)",
+    slug: "atlas",
   },
 ]

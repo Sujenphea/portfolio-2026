@@ -656,18 +656,16 @@ const TRADEOFFS = [
         onEnter: () => {
           const delay = parseFloat((item as HTMLElement).dataset.result || "0")
           gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay, ease: "power3.out" })
-          gsap.fromTo(
-            { val: 0 },
-            {
-              val: target,
-              duration: 1.2,
-              delay: delay + 0.2,
-              ease: "power2.out",
-              onUpdate: function () {
-                numEl.textContent = Math.round(this.targets()[0].val).toString()
-              },
-            }
-          )
+          const counter = { val: 0 }
+          gsap.to(counter, {
+            val: target,
+            duration: 1.2,
+            delay: delay + 0.2,
+            ease: "power2.out",
+            onUpdate: () => {
+              numEl.textContent = Math.round(counter.val).toString()
+            },
+          })
         },
         once: true,
       })

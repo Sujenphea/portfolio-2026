@@ -467,6 +467,62 @@ class Work {
   private _onMouseMove: ((e: MouseEvent) => void) | null = null
   private _onMouseLeave: (() => void) | null = null
 
+  // tooltip
+  private _tooltip: HTMLDivElement | null = null
+  private _typewriterInterval: ReturnType<typeof setInterval> | null = null
+  private _tooltipText = "view case study"
+
+  /* --------------------------------- tooltip -------------------------------- */
+  private startTypewriter() {
+    if (!this._tooltip) return
+    this._tooltip.textContent = ""
+
+    let i = 0
+    this._typewriterInterval = setInterval(() => {
+      if (!this._tooltip || i >= this._tooltipText.length) {
+        if (this._typewriterInterval) clearInterval(this._typewriterInterval)
+        this._typewriterInterval = null
+        return
+      }
+      this._tooltip.textContent += this._tooltipText[i]
+      i++
+    }, 40)
+  }
+
+  private stopTypewriter() {
+    if (this._typewriterInterval) {
+      clearInterval(this._typewriterInterval)
+      this._typewriterInterval = null
+    }
+  }
+
+  private onDiagramMouseMove = (e: MouseEvent) => {
+    if (!this._tooltip) return
+    this._tooltip.style.left = `${e.clientX + 16}px`
+    this._tooltip.style.top = `${e.clientY + 16}px`
+  }
+
+  private onDiagramMouseEnter = () => {
+    if (!this._tooltip) return
+    this.stopTypewriter()
+    this._tooltip.style.opacity = "1"
+    this._tooltip.style.transform = "translateY(0)"
+    this.startTypewriter()
+  }
+
+  private onDiagramMouseLeave = () => {
+    if (!this._tooltip) return
+    this.stopTypewriter()
+    this._tooltip.textContent = ""
+    this._tooltip.style.opacity = "0"
+    this._tooltip.style.transform = "translateY(4px)"
+  }
+
+  private onDiagramClick = () => {
+    const slug = WORKS[this.prevActive]?.slug
+    if (slug) Properties.routeManager.push(`case-study/${slug}`)
+  }
+
   /* -------------------------------- selector -------------------------------- */
   onClick = (e: Event) => {
     const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
@@ -617,6 +673,16 @@ class Work {
 
     this.videoShader.buildHtml(el)
 
+    // hover tooltip on diagram
+    this._tooltip = section?.querySelector<HTMLDivElement>("[data-work-tooltip]") ?? null
+    if (this.diagram) {
+      this.diagram.addEventListener("mousemove", this.onDiagramMouseMove)
+      this.diagram.addEventListener("mouseenter", this.onDiagramMouseEnter)
+      this.diagram.addEventListener("mouseleave", this.onDiagramMouseLeave)
+      this.diagram.addEventListener("click", this.onDiagramClick)
+      this.diagram.style.cursor = "pointer"
+    }
+
     // proximity-based scale on selector items
     if (this.selectorContainer && this.selectors.length > 0) {
       const RADIUS = 80 // px influence radius
@@ -687,6 +753,15 @@ class Work {
     this.selectorContainer?.removeEventListener("click", this.onClick)
     if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
     if (this._onMouseLeave) this.selectorContainer?.removeEventListener("mouseleave", this._onMouseLeave)
+
+    // tooltip cleanup
+    this.stopTypewriter()
+    if (this.diagram) {
+      this.diagram.removeEventListener("mousemove", this.onDiagramMouseMove)
+      this.diagram.removeEventListener("mouseenter", this.onDiagramMouseEnter)
+      this.diagram.removeEventListener("mouseleave", this.onDiagramMouseLeave)
+      this.diagram.removeEventListener("click", this.onDiagramClick)
+    }
   }
 }
 
