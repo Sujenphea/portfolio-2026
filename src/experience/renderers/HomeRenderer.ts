@@ -1363,6 +1363,7 @@ export class HomeRenderer extends DefaultRenderer {
   // dom
   private _targetEl: HTMLElement | null = null
   private _heroIntroTl: gsap.core.Timeline | null = null
+  private _heroBodySplit: SplitText | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1450,7 +1451,17 @@ export class HomeRenderer extends DefaultRenderer {
     }
     if (navEl) gsap.set(navEl, { autoAlpha: 0 })
     gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
-    gsap.set([introEl, bodyEl].filter(Boolean), { y: 28, autoAlpha: 0 })
+    gsap.set([introEl].filter(Boolean), { y: 28, autoAlpha: 0 })
+
+    // split body into lines
+    this._heroBodySplit?.revert()
+    this._heroBodySplit = null
+    let bodyLines: Element[] = []
+    if (bodyEl) {
+      this._heroBodySplit = new SplitText(bodyEl, { type: "lines", autoSplit: true })
+      bodyLines = this._heroBodySplit.lines
+      gsap.set(bodyLines, { yPercent: 40, autoAlpha: 0 })
+    }
     gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
     gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
 
@@ -1475,7 +1486,9 @@ export class HomeRenderer extends DefaultRenderer {
       // hero text
       tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
       tl.to(introEl, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.6)
-      tl.to(bodyEl, { y: 0, autoAlpha: 1, duration: 0.9 }, 1.3)
+      if (bodyLines.length) {
+        tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
+      }
 
       // nav
       tl.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 1.4)
@@ -1488,6 +1501,8 @@ export class HomeRenderer extends DefaultRenderer {
 
     this._heroIntroTl?.kill()
     this._heroIntroTl = null
+    this._heroBodySplit?.revert()
+    this._heroBodySplit = null
     this.heroShader.destroy()
     this.sceneDisposer.destroy()
     this.archives.destroy()
