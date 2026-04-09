@@ -1251,7 +1251,7 @@ export class HomeRenderer extends DefaultRenderer {
     if (heroEl) this.heroShader.buildHtml(heroEl)
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
-    this.work.buildHtml(this._targetEl)
+    if (this._targetEl) this.work.buildHtml(this._targetEl)
 
     const archivesSection = document.getElementById("archives")
     if (archivesSection) this.archives.buildHtml(archivesSection)

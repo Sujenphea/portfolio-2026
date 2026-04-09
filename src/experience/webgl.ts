@@ -1,6 +1,7 @@
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer } from "three"
 import { Properties } from "../utils/properties"
 import { FboHelper } from "./common/FBOHelper"
+import { DefaultRenderer } from "./renderers/DefaultRenderer"
 import { HomeRenderer } from "./renderers/HomeRenderer"
 
 export class WebglEngine {
@@ -8,6 +9,7 @@ export class WebglEngine {
 
   // renderers
   homeRenderer: HomeRenderer
+  defaultRenderer: DefaultRenderer
 
   // passes
 
@@ -21,7 +23,7 @@ export class WebglEngine {
     if (url === "") {
       renderer = this.homeRenderer
     } else {
-      renderer = this.homeRenderer
+      renderer = this.defaultRenderer
     }
 
     return renderer
@@ -29,11 +31,14 @@ export class WebglEngine {
 
   /* --------------------------------- animate -------------------------------- */
   onInitialAssetsLoaded() {
-    const currRenderer = this.getRenderer(Properties.routeManager.currPath ?? "")
+    const currPath = Properties.routeManager.currPath ?? ""
+    const currRenderer = this.getRenderer(currPath)
     currRenderer.enable()
     currRenderer.buildHtml()
 
-    this.homeRenderer.buildScene()
+    if (currPath === "") {
+      this.homeRenderer.buildScene()
+    }
   }
 
   animateInContent() {
@@ -117,5 +122,6 @@ export class WebglEngine {
 
     // setup renderers
     this.homeRenderer = new HomeRenderer("home")
+    this.defaultRenderer = new DefaultRenderer()
   }
 }
