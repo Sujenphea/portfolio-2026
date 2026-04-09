@@ -94,8 +94,8 @@ const TRADEOFFS = [
           </p>
         </div>
         <div data-meta-item class="lg:flex lg:flex-col lg:items-end">
-          <p class={cn(textSubtitle)}>Context</p>
-          <p class={cn("mt-2", textDesc, "text-neutral-800")}>Self-directed project</p>
+          <p class={cn(textSubtitle)}>Live</p>
+          <p class={cn("mt-2", textDesc, "text-neutral-800")}>forma.sujen.co</p>
         </div>
       </div>
     </section>
@@ -424,6 +424,12 @@ const TRADEOFFS = [
           secondary text. The fix took an hour once identified. The lesson: audit early, not after the build is
           complete. No automated accessibility testing (Playwright + Axe) was set up for this project - that's a gap
           I'd close on any production engagement.
+        </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          In a real engagement, the next step would be instrumenting scroll-depth tracking and session recordings to
+          measure whether the scroll-driven interactions actually increase time-on-site and enquiry rates compared to a
+          static portfolio layout.
         </p>
       </div>
     </section>

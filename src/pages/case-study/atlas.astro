@@ -59,8 +59,18 @@ const TRADEOFFS = [
     <section id="hero" class={cn(sectionCSS, "mt-20")}>
       <div class={cn(sectionInnerCSS, "relative h-[80vh]", "flex flex-col")}>
         <!-- image -->
-        <div data-hero-image class={cn("relative h-[80vh] w-full overflow-hidden")}>
+        <div data-hero-image class={cn("relative h-[80vh] w-full overflow-hidden", "z-[1]")}>
           <img src="/assets/atlas/hero.png" class="h-full w-full object-cover" />
+
+          <!-- content: positioned at the bottom edge so text is half-cut -->
+          <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
+            <h1
+              data-hero-title-inner
+              class={"font-heading text-[80px] text-accent-500 md:text-[120px] lg:text-[160px] xl:text-[200px]"}
+            >
+              Atlas
+            </h1>
+          </div>
         </div>
 
         <div class={cn("absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2")}>
@@ -123,9 +133,9 @@ const TRADEOFFS = [
             visitor closer to signup.
           </p>
           <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
-            The 3D hero, scroll-driven reveals, and physics interactions aren't decoration. They demonstrate the
-            product's technical sophistication through the site itself. If the landing page feels engineered, the
-            product feels trustworthy.
+            The 3D hero builds instant credibility for a technical product. Scroll-driven reveals pace the value
+            proposition so visitors absorb it rather than skim past. Physics interactions keep users engaged long enough
+            to reach the CTA. Every interaction serves a conversion goal, not just visual polish.
           </p>
         </div>
       </div>
@@ -451,7 +461,8 @@ const TRADEOFFS = [
               <p class={textSubtitle}>Testing</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Playwright with Axe Core runs WCAG 2AA compliance checks, colour contrast validation, and heading
-                hierarchy tests. Automated testing catches regressions that manual review misses.
+                hierarchy tests on every deploy. Automated testing catches regressions that manual review misses -
+                especially important when SPA route transitions can break focus management silently.
               </p>
             </div>
           </div>
@@ -547,6 +558,12 @@ const TRADEOFFS = [
           initialization is deferred behind the preloader. Mobile LCP (5,309ms on simulated 4G with 4x CPU throttle) is
           penalized by Three.js bundle size during script evaluation.
         </p>
+
+        <p data-split-lines class={cn("mt-6", textDesc, "max-w-[40em] text-neutral-700")}>
+          These numbers confirm the site loads fast and stays smooth, but they don't measure whether visitors convert.
+          The next step would be event tracking on the CTA, scroll-depth analytics per section, and A/B testing the 3D
+          hero against a static alternative to quantify whether the WebGL investment translates to signups.
+        </p>
       </div>
     </section>
 
@@ -629,15 +646,16 @@ const TRADEOFFS = [
     // --- Hero: scale-in image + slide-up titles ---
     function animateHero() {
       const heroImage = document.querySelector("[data-hero-image]") as HTMLElement
+      const heroTitleInner = document.querySelector("[data-hero-title-inner]") as HTMLElement
       const heroTitleOuter = document.querySelector("[data-hero-title-outer]") as HTMLElement
-      if (!heroImage || !heroTitleOuter) return
+      if (!heroImage || !heroTitleInner || !heroTitleOuter) return
 
       gsap.set(heroImage, { opacity: 0, scale: 1.05 })
-      gsap.set(heroTitleOuter, { opacity: 0, y: 30 })
+      gsap.set([heroTitleInner, heroTitleOuter], { opacity: 0, y: 30 })
 
       setTimeout(() => {
         gsap.to(heroImage, { opacity: 1, scale: 1, duration: 1.4, ease: "power3.out" })
-        gsap.to(heroTitleOuter, {
+        gsap.to([heroTitleInner, heroTitleOuter], {
           opacity: 1,
           y: 0,
           duration: 1,
