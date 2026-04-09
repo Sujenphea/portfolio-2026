@@ -36,9 +36,7 @@ export class WebglEngine {
     currRenderer.enable()
     currRenderer.buildHtml()
 
-    if (currPath === "") {
-      this.homeRenderer.buildScene()
-    }
+    this.homeRenderer.buildScene()
   }
 
   animateInContent() {

@@ -1436,7 +1436,7 @@ export class HomeRenderer extends DefaultRenderer {
   about: About
   blog: Blog
   footer: Footer
-  private _sceneBuilt = false
+  // private _sceneBuilt = false
 
   // dom
   private _targetEl: HTMLElement | null = null
@@ -1457,9 +1457,6 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   buildScene() {
-    if (this._sceneBuilt) return
-    this._sceneBuilt = true
-
     // this.scene.add(this.backgroundShader.buildScene())
     this.scene.add(this.heroShader.buildScene())
     this.scene.add(this.work.buildScene())
@@ -1498,6 +1495,9 @@ export class HomeRenderer extends DefaultRenderer {
 
   enable(): void {
     super.enable()
+
+    this.buildHtml()
+    this.resize(Properties.viewportWidth, Properties.viewportHeight)
 
     // reset shader opacities (may have been zeroed by transitionOut)
     this.heroShader.uniforms.u_globalOpacity.value = 1.0
