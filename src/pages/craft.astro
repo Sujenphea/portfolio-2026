@@ -72,6 +72,26 @@ import { cn } from "../utils/utils"
 </BaseLayout>
 
 <script>
+  import gsap from "gsap"
+  import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+  gsap.registerPlugin(ScrollTrigger)
+
+  // --- Scroll-triggered fade-in ---
+  document.querySelectorAll<HTMLElement>("[data-craft-item]").forEach((item, i) => {
+    gsap.set(item, { opacity: 0, y: 30 })
+
+    ScrollTrigger.create({
+      trigger: item,
+      start: "top 90%",
+      onEnter: () => {
+        gsap.to(item, { opacity: 1, y: 0, duration: 0.6, delay: (i % 3) * 0.08, ease: "power3.out" })
+      },
+      once: true,
+    })
+  })
+
+  // --- Tooltip ---
   const tooltip = document.querySelector<HTMLElement>("[data-craft-tooltip]")
   const text = "enter live site"
   let typewriterInterval: ReturnType<typeof setInterval> | null = null
