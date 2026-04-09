@@ -30,6 +30,8 @@ export class RouteManager {
 
   // internal
   private _transitioning = false
+  private _isPopState = false
+  private _popStateScroll: number | null = null
   private pendingNavigation: string | null = null
   private scrollPositions = new Map<string, number>()
 
@@ -304,50 +306,24 @@ export class RouteManager {
   }
 
   /* --------------------------------- events --------------------------------- */
-  async onPopState(): Promise<void> {
+  onPopState(): void {
     const parsedUrl = this.getParsedPath(window.location.pathname)
 
     if (this._transitioning && this.pendingNavigation && parsedUrl !== this.pendingNavigation) {
       return
     }
 
+    if (this.currPath === parsedUrl) {
+      return
+    }
+
+    this._isPopState = true
+    this._popStateScroll = this.scrollPositions.get(parsedUrl) ?? null
+    this.pendingHash = null
     this.setTransitioning(true, parsedUrl)
 
-    if (this.currPath !== parsedUrl) {
-      // Restore scroll position if available
-      const savedScroll = this.scrollPositions.get(parsedUrl)
-
-      let route = this.routes[parsedUrl]
-
-      // If route not cached, fetch it
-      if (!route) {
-        await this.prefetchUrl(parsedUrl)
-        route = this.routes[parsedUrl]
-      }
-
-      if (route) {
-        this.replaceDom(route)
-        this.updateMetaTags(route.meta)
-        this.announcePageChange(route.title)
-        this.resetFocus()
-      } else {
-        // Fallback: hard navigation if fetch failed
-        console.warn(`[RouteManager] Failed to load route "${parsedUrl}", falling back to hard navigation`)
-        window.location.href = `/${parsedUrl}`
-        return
-      }
-
-      this.currPath = parsedUrl
-      this.onRouteChange.dispatch(parsedUrl)
-      this.pendingNavigation = null
-
-      // Restore scroll after DOM update
-      if (savedScroll !== undefined) {
-        requestAnimationFrame(() => window.scrollTo(0, savedScroll))
-      }
-    } else {
-      this.setTransitioning(false)
-    }
+    // dispatch through the same flow as push so WebGL transitions run
+    this.onNewRoute.dispatch(parsedUrl)
   }
 
   onLinkClick(el: HTMLAnchorElement, ev: MouseEvent) {
@@ -420,8 +396,10 @@ export class RouteManager {
       // Save current scroll position before navigating
       this.saveScrollPosition()
 
-      // update history
-      window.history.pushState({ path: parsedUrl }, "", `/${url}`)
+      // update history (skip for popstate — browser already changed the URL)
+      if (!this._isPopState) {
+        window.history.pushState({ path: parsedUrl }, "", `/${url}`)
+      }
 
       // update dom
       let route = this.routes[parsedUrl]
@@ -441,14 +419,25 @@ export class RouteManager {
         this.resetFocus()
       }
 
-      // Scroll to top on new navigation
-      window.scrollTo(0, 0)
+      // Restore scroll for back/forward, scroll to top for new navigation
+      if (this._isPopState && this._popStateScroll !== null) {
+        const scroll = this._popStateScroll
+        requestAnimationFrame(() => window.scrollTo(0, scroll))
+      } else {
+        window.scrollTo(0, 0)
+      }
+
+      // reset popstate flag
+      this._isPopState = false
+      this._popStateScroll = null
 
       // post update
       this.onRouteChange.dispatch(parsedUrl)
       this.currPath = parsedUrl
       this.pendingNavigation = null
     } else {
+      this._isPopState = false
+      this._popStateScroll = null
       this.setTransitioning(false)
     }
   }
