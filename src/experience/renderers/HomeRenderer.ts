@@ -1587,7 +1587,7 @@ export class HomeRenderer extends DefaultRenderer {
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
     const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
     const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
-    const bodyEl = root.querySelector<HTMLElement>("[data-hero-body]")
+    const bodyEl = root.querySelectorAll<HTMLElement>("[data-hero-body]")
 
     const heroRevealTween = this.heroShader.animateIn()
 

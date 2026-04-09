@@ -20,16 +20,16 @@ const { class: className } = Astro.props
       <div data-hero-copy class={cn("xl:col-span-3 xl:col-start-10", "flex flex-col justify-end gap-4")}>
         <div data-hero-intro class={cn(textHeadingLg)}>Hi, I'm Sujen</div>
 
-        <p data-hero-body class={cn("max-w-[20em]", textDesc)}>
-          I build interactive websites and frontend experiences that try to feel as good as they look.
-          <br />
-          <br />
-          I care a lot about motion, rhythm, and visual detail, but also about performance, accessibility, and keeping the
-          implementation clean.
-          <br />
-          <br />
-          Most of my work lives somewhere between design taste and engineering discipline.
-        </p>
+        <div class={cn("max-w-[20em] space-y-[0.5em]", textDesc)}>
+          <p data-hero-body>
+            I build interactive websites and frontend experiences that try to feel as good as they look.
+          </p>
+          <p data-hero-body>
+            I care a lot about motion, rhythm, and visual detail, but also about performance, accessibility, and keeping
+            the implementation clean.
+          </p>
+          <p data-hero-body>Most of my work lives somewhere between design taste and engineering discipline.</p>
+        </div>
       </div>
     </div>
 
