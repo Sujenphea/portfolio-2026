@@ -457,7 +457,7 @@ const TRADEOFFS = [
         <!-- content -->
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-10 lg:grid-cols-2")}>
           <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Testing</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Playwright with Axe Core runs WCAG 2AA compliance checks, colour contrast validation, and heading
@@ -468,7 +468,7 @@ const TRADEOFFS = [
           </div>
 
           <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Navigation</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 Skip-to-content link for keyboard users. Route changes announced via aria-live region. Focus resets to
@@ -478,7 +478,7 @@ const TRADEOFFS = [
           </div>
 
           <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Graceful degradation</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 If WebGL is unavailable, the page content renders immediately without the 3D scene. The preloader is
@@ -488,7 +488,7 @@ const TRADEOFFS = [
           </div>
 
           <div data-fade-up class="flex justify-center">
-            <div class="space-y-2 lg:space-y-4 xl:space-y-6">
+            <div class="w-[500px] space-y-2 lg:space-y-4 xl:space-y-6">
               <p class={textSubtitle}>Known gap</p>
               <p data-split-lines class={cn(textDesc, "max-w-[25em] text-neutral-800")}>
                 CSS prefers-reduced-motion disables CSS animations, but GSAP timelines and the Three.js RAF loop run
