@@ -168,4 +168,20 @@ export const CRAFT = [
     video: "tentacles",
     aspect: "1/1",
   },
+  {
+    name: "Snow globe",
+    focus: "GPU-driven particles study",
+    url: "https://snowglobe.sujen.co",
+    img: "snowglobe.webp",
+    video: "snowglobe",
+    aspect: "1/1",
+  },
+  {
+    name: "Botanics",
+    focus: "Procedural motion study",
+    url: "https://botanics.sujen.co",
+    img: "botanics.webp",
+    video: "botanics",
+    aspect: "1/1",
+  },
 ]
