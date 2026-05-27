@@ -6,13 +6,13 @@ gsap.registerPlugin(SplitText)
 const CLOSED_CLIP = "inset(0% 0% 100% 100% round 10px)"
 const OPEN_CLIP = "inset(0% 0% 0% 0% round 10px)"
 
-interface MenuElements {
+type MenuElements = {
   panel: HTMLElement
   panelBg: HTMLElement
 }
 
 export function initNavMenu(nav: HTMLElement, els: MenuElements) {
-  const { panel, panelBg } = els
+  const { panelBg } = els
 
   const mobileLinks = Array.from(nav.querySelectorAll("[data-main-nav-mobile-item]")) as HTMLAnchorElement[]
   const mobileLabels = Array.from(nav.querySelectorAll("[data-main-nav-mobile-label]")) as HTMLElement[]

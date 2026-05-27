@@ -44,7 +44,10 @@ const TRADEOFFS = [
 ]
 ---
 
-<BaseLayout title="Forma Case Study" description="Architecture studio portfolio with scroll-driven parallax, accordion content, and motion design. Built in React with GSAP and Lenis.">
+<BaseLayout
+  title="Forma Case Study"
+  description="Architecture studio portfolio with scroll-driven parallax, accordion content, and motion design. Built in React with GSAP and Lenis."
+>
   <div class={cn("page", "lg:pb-40")}>
     <!-- hero -->
     <section id="hero" class={cn(sectionCSS, "mt-20")}>
@@ -257,7 +260,17 @@ const TRADEOFFS = [
         <div class={cn("mt-10 lg:mt-20", "grid grid-cols-1 gap-x-4 gap-y-20 lg:grid-cols-2 xl:gap-x-10")}>
           <!-- left: image -->
           <div data-fade-up class="w-full bg-neutral-100">
-            <img src="/assets/forma/accordion.webp" class="h-full w-full object-contain" />
+            <video
+              autoplay
+              loop
+              muted
+              playsinline
+              poster="/assets/forma/accordion.webp"
+              class="h-full w-full object-cover"
+            >
+              <source src="/assets/forma/accordion-video.webm" type="video/webm" />
+              <source src="/assets/forma/accordion-video.mp4" type="video/mp4" />
+            </video>
           </div>
 
           <!-- right: why + how -->

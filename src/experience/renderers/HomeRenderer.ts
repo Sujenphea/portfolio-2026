@@ -1105,8 +1105,8 @@ class About {
     }
 
     // typewriter: split chars, reveal on scroll
-    this._subtitleSplit = new SplitText(subtitleEl, { type: "chars", autoSplit: true })
-    this._bodySplit = new SplitText(bodyEl, { type: "chars", autoSplit: true })
+    this._subtitleSplit = new SplitText(subtitleEl, { type: "words,chars", autoSplit: true })
+    this._bodySplit = new SplitText(bodyEl, { type: "words,chars", autoSplit: true })
 
     gsap.set([...this._subtitleSplit.chars, ...this._bodySplit.chars], { opacity: 0 })
 
@@ -1337,6 +1337,11 @@ class Blog {
 class Footer {
   private _headingSplit: SplitText | null = null
   private _descSplit: SplitText | null = null
+  private _sendSplit: SplitText | null = null
+  private _sendHoverTw: gsap.core.Tween | null = null
+  private _sendEnter: (() => void) | null = null
+  private _sendLeave: (() => void) | null = null
+  private _sendEl: HTMLElement | null = null
   private _trigger: ScrollTrigger | null = null
   private _tl: gsap.core.Timeline | null = null
 
@@ -1413,6 +1418,40 @@ class Footer {
     // send button
     if (sendEl) {
       this._tl.to(sendEl, { opacity: 1, duration: 0.8, ease: "power1.out" }, t + 1.4)
+
+      // hover animation
+      this._sendEl = sendEl
+      const sendLabel = sendEl.querySelector<HTMLElement>("[data-footer-send-label]")
+      if (sendLabel) {
+        this._sendSplit = new SplitText(sendLabel, { type: "chars" })
+        gsap.set(this._sendSplit.chars, { display: "inline-block" })
+
+        const chars = this._sendSplit.chars
+        this._sendEnter = () => {
+          this._sendHoverTw?.kill()
+          this._sendHoverTw = gsap.to(chars, {
+            y: -3,
+            color: "#D6453D",
+            duration: 0.35,
+            ease: "power2.out",
+            stagger: 0.015,
+            overwrite: true,
+          })
+        }
+        this._sendLeave = () => {
+          this._sendHoverTw?.kill()
+          this._sendHoverTw = gsap.to(chars, {
+            y: 0,
+            color: "#2e2a27",
+            duration: 0.35,
+            ease: "power2.out",
+            stagger: 0.015,
+            overwrite: true,
+          })
+        }
+        sendEl.addEventListener("mouseenter", this._sendEnter)
+        sendEl.addEventListener("mouseleave", this._sendLeave)
+      }
     }
 
     // social links
@@ -1446,6 +1485,11 @@ class Footer {
     this._trigger?.kill()
     this._headingSplit?.revert()
     this._descSplit?.revert()
+    if (this._sendEl && this._sendEnter) this._sendEl.removeEventListener("mouseenter", this._sendEnter)
+    if (this._sendEl && this._sendLeave) this._sendEl.removeEventListener("mouseleave", this._sendLeave)
+    this._sendHoverTw?.kill()
+    this._sendSplit?.revert()
+    this._sendEl = null
   }
 }
 

@@ -1,0 +1,26 @@
+---
+import { EmailLink, TwitterLink, GithubLink } from "../constants/Links"
+import { sectionCSS, sectionInnerCSS, textDesc, textDescSm, textSubtitle } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+import AnimatedLink from "./AnimatedLink.astro"
+---
+
+<section id="footer" class={cn(sectionCSS)}>
+  <div class={cn(sectionInnerCSS)}>
+    <!-- credit -->
+    <p
+      class={cn(
+        "mt-4 pb-2",
+        "font-mono text-[14px] leading-[normal] font-normal tracking-[0] whitespace-nowrap text-neutral-700",
+        "text-neutral-400"
+      )}
+    >
+      3D illustrations by <a
+        href="https://www.thiings.co"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline underline-offset-2 transition-colors hover:text-neutral-600">thiings.co</a
+      >
+    </p>
+  </div>
+</section>

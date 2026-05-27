@@ -1,18 +1,22 @@
 ---
+import AnimatedLink from "../components/AnimatedLink.astro"
 import BaseLayout from "../layouts/baseLayout.astro"
-import { sectionCSS, sectionInnerCSS, textHeadingLg, textDesc } from "../utils/textStyles"
+import { sectionCSS, sectionInnerCSS, textDisplayMd } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 ---
 
 <BaseLayout title="Page Not Found">
-  <div class="page">
-    <section class={cn(sectionCSS, "flex min-h-[80vh] items-center")}>
-      <div class={cn(sectionInnerCSS, "text-center")}>
-        <h1 class={textHeadingLg}>404</h1>
-        <p class={cn("mt-4", textDesc)}>This page doesn't exist.</p>
-        <a href="/" class={cn("mt-8 inline-block", textDesc, "text-accent-500 underline underline-offset-4")}>
-          Back to home
-        </a>
+  <div class="page" data-page="404">
+    <section class={cn(sectionCSS)}>
+      <div class={cn(sectionInnerCSS, "h-screen", "flex flex-col items-center justify-center", "text-center")}>
+        <h1 class={cn("[line-height:1] font-bold uppercase", "text-[13vw]")}>Error 404</h1>
+
+        <p class={cn("mt-4", textDisplayMd, "text-[20px]")}>This page doesn't exist.</p>
+        <div data-404-links class={cn("mt-16", "flex items-center gap-4")}>
+          <AnimatedLink href="/" label="Home" external={false} />
+          <div class={cn("h-full w-px", "bg-neutral-700")}></div>
+          <AnimatedLink href="/craft" label="Crafts" class="ml-4" external={false} />
+        </div>
       </div>
     </section>
   </div>

@@ -71,28 +71,48 @@ const footerItems = [
           <div class="absolute -left-[9999px]" aria-hidden="true">
             <input type="text" name="website" tabindex={-1} autocomplete="off" />
           </div>
-          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
             <label for="contact-name" class="sr-only">Name</label>
-            <input id="contact-name" name="name" placeholder="Name" required class="w-full" />
+            <input id="contact-name" name="name" placeholder="Name" required class={cn("px-3 py-4", "w-full")} />
           </div>
-          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
             <label for="contact-email" class="sr-only">Email</label>
-            <input id="contact-email" name="email" placeholder="Email" type="email" required class="w-full" />
+            <input
+              id="contact-email"
+              name="email"
+              placeholder="Email"
+              type="email"
+              required
+              class={cn("px-3 py-4", "w-full")}
+            />
           </div>
-          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
             <label for="contact-enquiry" class="sr-only">Enquiry</label>
-            <input id="contact-enquiry" name="enquiry" placeholder="Enquiry" required class="w-full" />
+            <input
+              id="contact-enquiry"
+              name="enquiry"
+              placeholder="Enquiry"
+              required
+              class={cn("px-3 py-4", "w-full")}
+            />
           </div>
-          <div data-footer-form-item class={cn("px-3 py-4", "border-b border-b-neutral-300")}>
+          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
             <label for="contact-message" class="sr-only">Message</label>
-            <textarea id="contact-message" name="message" placeholder="Message" required rows={3} class="w-full resize-none"></textarea>
+            <textarea
+              id="contact-message"
+              name="message"
+              placeholder="Message"
+              required
+              rows={3}
+              class={cn("px-3 py-4", "w-full resize-none")}></textarea>
           </div>
 
           <div class="relative w-fit">
             <button
               data-footer-send
               type="submit"
-              class={cn("px-5 py-2", "border border-neutral-600", "text-neutral-800")}>Send</button
+              class={cn("px-5 py-2", "overflow-visible", "border border-neutral-600", "text-neutral-800")}
+              ><span data-footer-send-label>Send</span></button
             >
 
             <div class={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", "pointer-events-none")}>

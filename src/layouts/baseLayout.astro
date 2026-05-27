@@ -6,6 +6,7 @@ import { cn } from "../utils/utils"
 import "../styles/global.css"
 import "lenis/dist/lenis.css"
 import Nav from "../components/Nav.astro"
+import Footer from "../components/Footer.astro"
 
 interface Props {
   title?: string
@@ -76,6 +77,17 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://sujen.co").href
       media="(prefers-color-scheme: light)"
     />
     <link rel="icon" type="image/x-icon" href="/favicon-light.ico" media="(prefers-color-scheme: light)" />
+
+    {/* font preloads */}
+    <link rel="preload" href="/fonts/GeneralSans/GeneralSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeneralSans/GeneralSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/PPEditorialNew/PPEditorialNew-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body class={cn("bg-bgColor text-contentColor")}>
     <a
@@ -110,6 +122,8 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://sujen.co").href
         <slot />
       </div>
     </main>
+
+    <Footer />
   </body>
 </html>
 
