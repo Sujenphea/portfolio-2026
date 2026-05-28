@@ -14,34 +14,51 @@ const { class: className } = Astro.props
     <!-- title -->
     <h1
       class={cn(
-        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16.8vw] lg:leading-[80%]"
+        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16vw] lg:leading-[80%] xl:text-[16.8vw]"
       )}
     >
-      Sujen <br />Phea
+      Sujen <br class="lg:hidden" />Phea
     </h1>
 
     <!-- description -->
     <div class={cn("mt-10 lg:absolute lg:right-0", "mr-auto ml-auto max-w-[20em] lg:mr-0")}>
-      <p class={cn("text-[18px] leading-[120%] lg:text-[24px]", "text-center text-[#373737] lg:text-right")}>
+      <p
+        class={cn(
+          "text-[18px] leading-[120%] lg:text-[20px] xl:text-[24px]",
+          "text-center text-[#373737] lg:text-right"
+        )}
+      >
         I build sites that move. <br />And land. <br />And last.
       </p>
     </div>
 
     <!-- center -->
-    <div class={cn("mt-20", "flex flex-col", "lg:grid lg:grid-cols-12 lg:gap-4")}>
+    <div class={cn("mt-20 lg:mt-32 xl:mt-20", "flex flex-col", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
       <!-- left -->
-      <div class={cn("order-2 lg:order-1", "lg:col-span-2 lg:col-start-3")}>
-        <div class={cn("text-[48px] leading-[120%]", "text-center lg:text-right")}>Frontend</div>
+      <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
+        <div class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[48px]", "text-center lg:text-right")}>
+          Frontend
+        </div>
       </div>
 
       <!-- center -->
-      <div class={cn("mb-6 lg:mb-0", "order-1 lg:order-2", "lg:col-span-4 lg:col-start-5", "h-[420px]", "bg-[#eee]")}>
+      <div
+        class={cn(
+          "mb-6 lg:mb-0",
+          "order-1 lg:order-2",
+          "lg:col-span-3 xl:col-span-4 xl:col-start-5",
+          "h-[420px]",
+          "bg-[#eee]"
+        )}
+      >
       </div>
 
       <!-- right -->
-      <div class={cn("order-3", "relative lg:col-span-2 lg:col-start-9")}>
+      <div class={cn("order-3", "relative lg:col-span-2 xl:col-start-9")}>
         <div class="lg:absolute lg:bottom-0">
-          <p class={cn("text-[48px] leading-[120%]", "text-center lg:text-left")}>Developer</p>
+          <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[48px]", "text-center lg:text-left")}>
+            Developer
+          </p>
         </div>
       </div>
     </div>

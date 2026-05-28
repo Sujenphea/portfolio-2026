@@ -10,15 +10,21 @@ const { class: className } = Astro.props
 ---
 
 <section data-intro-section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
-  <div class={cn(sectionInnerCSS, "relative", "px-10 lg:px-0", "grid lg:grid-cols-12 lg:gap-4")}>
+  <div class={cn(sectionInnerCSS, "relative", "px-10 lg:px-0", "grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
     <!-- description -->
-    <div class={cn("lg:col-span-6 lg:col-start-2", "self-baseline-last")}>
+    <div class={cn("lg:col-span-5 lg:col-start-2 xl:col-span-6", "self-baseline-last")}>
       <h2 class={cn("text-[24px] leading-[140%] lg:text-[32px] lg:leading-[120%]")}>
         For ambitious brands. <br />Hand-coded, performance-first. <br />Motion and 3D where the design calls for it.
       </h2>
     </div>
 
-    <div class={cn("mt-10 lg:mt-0", "lg:col-span-2 lg:col-start-9", "self-baseline-last")}>
+    <div
+      class={cn(
+        "mt-10 lg:mt-0",
+        "lg:col-span-3 lg:col-start-5 lg:row-start-2 xl:col-span-2 xl:col-start-9 xl:row-start-auto",
+        "self-baseline-last"
+      )}
+    >
       <p class={cn("leading-[150%] lg:text-[18px]")}>
         20+ projects shipped. <br />Direct work, no middlemen.
       </p>
@@ -26,8 +32,8 @@ const { class: className } = Astro.props
   </div>
 
   <!-- carousel -->
-  <div class={cn("mt-[128px] lg:mt-[256px]", "max-w-full overflow-hidden")}>
-    <div class={cn("flex items-center gap-10", "text-[14px] leading-[120%] lg:text-[22px]")}>
+  <div class={cn("mt-[128px] lg:mt-[180px] xl:mt-[256px]", "max-w-full overflow-hidden")}>
+    <div class={cn("flex items-center gap-10", "text-[14px] leading-[120%] lg:text-[18px] xl:text-[22px]")}>
       <div class={cn("flex items-center gap-10")}>
         <p>GSAP</p>
         <div class={cn("h-1 w-1 lg:h-1.5 lg:w-1.5", "rounded-full bg-[#373737]")}></div>

@@ -13,8 +13,8 @@ const { class: className } = Astro.props
 <section id="work" class={cn(sectionCSS, "py-14 lg:py-30", className)}>
   <div class={cn(sectionInnerCSS, "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- title -->
-    <div class="lg:col-start-2">
-      <h2 class={cn("text-[16px] leading-[120%]")}>Recent Work</h2>
+    <div class="col-span-10 lg:col-start-2">
+      <h2 class={cn("text-[16px] leading-[120%] whitespace-nowrap")}>Recent Work</h2>
     </div>
 
     <!-- content -->
@@ -32,11 +32,15 @@ const { class: className } = Astro.props
               )}
             >
               {/* image */}
-              <div class={cn("h-[300px] w-full", "bg-[#eee]")} />
+              <div class={cn("h-[300px] w-full", "bg-[#eee]", "lg:hidden")} />
 
               {/* <!-- title --> */}
               <div
-                class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-start-2", "text-[40px] leading-[150%] lg:text-[80px]")}
+                class={cn(
+                  "mt-4 lg:mt-0",
+                  "lg:col-span-5 lg:col-start-2",
+                  "text-[40px] leading-[150%] lg:text-[60px] xl:text-[80px]"
+                )}
               >
                 Atlas
               </div>
