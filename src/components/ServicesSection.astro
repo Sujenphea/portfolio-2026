@@ -40,8 +40,8 @@ const { class: className } = Astro.props
     </div>
 
     <!-- services -->
-    <div class={cn("mt-20", "lg:col-span-9 lg:col-start-3", "relative lg:grid lg:grid-cols-subgrid")}>
-      <div class={cn("lg:col-span-7", "flex flex-col gap-10")}>
+    <div class={cn("mt-20", "lg:col-span-10 lg:col-start-3", "relative lg:grid lg:grid-cols-subgrid")}>
+      <div class={cn("lg:col-span-6 xl:col-span-7 2xl:col-span-6", "flex flex-col gap-10")}>
         {
           SERVICES.map((service, i) => (
             <div
@@ -59,7 +59,7 @@ const { class: className } = Astro.props
       </div>
 
       <!-- description -->
-      <div class={cn("hidden lg:block", "sticky top-1/2 h-[100px]", "lg:col-span-2")}>
+      <div class={cn("hidden lg:block", "sticky top-1/2 h-[50px]", "lg:col-span-3")}>
         {
           SERVICES.map((service, i) => (
             <div
@@ -68,7 +68,7 @@ const { class: className } = Astro.props
               class={cn("absolute inset-0", "-translate-y-1/2", "opacity-0 will-change-transform")}
             >
               <div class="relative">
-                <p class="text-[18px] leading-[150%]">{service.description}</p>
+                <p class="max-w-[20em] leading-[150%] xl:text-[18px]">{service.description}</p>
               </div>
             </div>
           ))

@@ -846,7 +846,6 @@ class About {
 }
 
 class Services {
-  private _mm: gsap.MatchMedia | null = null
   private _trigger: ScrollTrigger | null = null
   private _titles: HTMLElement[] = []
   private _descriptions: HTMLElement[] = []
@@ -965,43 +964,32 @@ class Services {
 
     this._titles = Array.from(section.querySelectorAll<HTMLElement>("[data-services-title]"))
     this._descriptions = Array.from(section.querySelectorAll<HTMLElement>("[data-services-description]"))
-    if (this._titles.length === 0 || this._descriptions.length === 0) return
+    if (this._titles.length === 0) return
 
     this._reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-    this._mm = gsap.matchMedia()
-    this._mm.add("(min-width: 1024px)", () => {
-      this.cachePositions()
+    this.cachePositions()
 
-      // initial state: all titles inactive, all descriptions hidden
-      gsap.set(this._titles, { opacity: Services.INACTIVE_OPACITY })
-      gsap.set(this._descriptions, { opacity: 0, x: 0 })
+    // initial state: all titles inactive, all descriptions hidden
+    gsap.set(this._titles, { opacity: Services.INACTIVE_OPACITY })
+    if (this._descriptions.length) gsap.set(this._descriptions, { opacity: 0, x: 0 })
 
-      this._trigger = ScrollTrigger.create({
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        scroller: Properties.lenis?.options?.wrapper || undefined,
-        onUpdate: this.onUpdate,
-        onRefresh: () => {
-          this.cachePositions()
-          this.onUpdate()
-        },
-      })
-
-      this.onUpdate()
-
-      return () => {
-        this._trigger?.kill()
-        this._trigger = null
-        this.clearStyles()
-      }
+    this._trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top bottom",
+      end: "bottom top",
+      scroller: Properties.lenis?.options?.wrapper || undefined,
+      onUpdate: this.onUpdate,
+      onRefresh: () => {
+        this.cachePositions()
+        this.onUpdate()
+      },
     })
+
+    this.onUpdate()
   }
 
   destroy() {
-    this._mm?.revert()
-    this._mm = null
     this._trigger?.kill()
     this._trigger = null
     this.clearStyles()
