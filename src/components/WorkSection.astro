@@ -20,39 +20,40 @@ const { class: className } = Astro.props
     <!-- content -->
     <div class={cn("mt-4", "lg:col-span-12", "grid grid-cols-subgrid")}>
       {
-        Array(4)
-          .fill(0)
-          .map((_, i) => (
+        WORKS.map((item, i) => (
+          <div
+            data-work-row
+            data-work-row-index={i}
+            class={cn(
+              "pt-10 pb-16 lg:pb-10",
+              "grid grid-cols-subgrid lg:col-span-12",
+              "items-center",
+              "lg:border-contentColor/10 lg:border-t"
+            )}
+          >
+            {/* image */}
+            <div class={cn("h-[300px] w-full", "bg-[#eee]", "lg:hidden")} />
+
+            {/* <!-- title --> */}
             <div
               class={cn(
-                "pt-10 pb-16 lg:pb-10",
-                "grid grid-cols-subgrid lg:col-span-12",
-                "items-center",
-                "lg:border-contentColor/10 lg:border-t"
+                "mt-4 lg:mt-0",
+                "lg:col-span-5 lg:col-start-2",
+                "text-[40px] leading-[150%] lg:text-[60px] xl:text-[80px]"
               )}
             >
-              {/* image */}
-              <div class={cn("h-[300px] w-full", "bg-[#eee]", "lg:hidden")} />
-
-              {/* <!-- title --> */}
-              <div
-                class={cn(
-                  "mt-4 lg:mt-0",
-                  "lg:col-span-5 lg:col-start-2",
-                  "text-[40px] leading-[150%] lg:text-[60px] xl:text-[80px]"
-                )}
-              >
-                Atlas
-              </div>
-
-              {/* <!-- categories --> */}
-              <div class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-end-12", "flex items-center gap-2 lg:justify-end")}>
-                <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
-                <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
-                <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
-              </div>
+              {item.name}
             </div>
-          ))
+
+            {/* <!-- categories --> */}
+
+            <div class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-end-12", "flex items-center gap-2 lg:justify-end")}>
+              {item.categories.map((category) => (
+                <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>{category}</div>
+              ))}
+            </div>
+          </div>
+        ))
       }
     </div>
 
@@ -62,22 +63,36 @@ const { class: className } = Astro.props
         View All Work <sup>(10)</sup>
       </div>
     </div>
+  </div>
 
+  <!-- desktop images -->
+  <div
+    data-work-images-position
+    role="tooltip"
+    aria-hidden="true"
+    class={cn("fixed top-0 left-0 z-[100]", "pointer-events-none", "will-change-transform")}
+  >
     <div
-      data-work-tooltip
-      role="tooltip"
-      aria-hidden="true"
+      data-work-images-scale
       class={cn(
-        "fixed z-[100]",
-        "pointer-events-none whitespace-nowrap",
-        "rounded px-3 py-1.5",
-        "bg-neutral-900/90 text-neutral-100",
-        "font-mono text-xs tracking-[0.02em]",
-        "translate-y-1 opacity-0",
-        "transition-[opacity,transform] duration-150 ease-out"
+        "aspect-[3/2] w-[25vw]",
+        "-translate-x-1/2 -translate-y-1/2",
+        "scale-0 opacity-0",
+        "will-change-transform"
       )}
     >
-      view case study
+      <div class={cn("absolute inset-0", "overflow-hidden bg-[#eee]")}>
+        <!-- transform container -->
+        <div data-work-images-track class={cn("w-full", "will-change-transform")}>
+          {
+            WORKS.map((item) => (
+              <div class={cn("aspect-[3/2] w-full", "p-2")}>
+                <img src={item.url} alt={item.name} class="h-full w-full object-cover" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>

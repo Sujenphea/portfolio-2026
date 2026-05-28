@@ -444,329 +444,152 @@ class HeroShader {
 /* -------------------------------------------------------------------------- */
 class Work {
   // html
-  el?: HTMLElement
+  sectionEl?: HTMLElement
   selectorContainer?: HTMLElement
-  diagram?: HTMLElement
-  names: HTMLElement[] = []
-  namesInner: HTMLElement[] = []
-  roles: HTMLElement[] = []
-  categories: HTMLElement[] = []
-  years: HTMLElement[] = []
-  selectors: HTMLElement[] = []
-
-  // split text instances
-  nameSplits: SplitText[] = []
-  nameInnerSplits: SplitText[] = []
-  roleSplits: SplitText[] = []
-  categorySplits: SplitText[] = []
-  yearSplits: SplitText[] = []
-
-  // components
-  // videoShader: VideoShader
 
   // variables
   prevActive = 0
-  private _onMouseMove: ((e: MouseEvent) => void) | null = null
-  private _onMouseLeave: (() => void) | null = null
 
-  // tooltip
-  private _tooltip: HTMLDivElement | null = null
-  private _typewriterInterval: ReturnType<typeof setInterval> | null = null
-  private _tooltipText = "view case study"
+  // hover preview
+  private _positionEl?: HTMLElement
+  private _scaleEl?: HTMLElement
+  private _trackEl?: HTMLElement
+  private _rows: HTMLElement[] = []
+  private _xTo?: gsap.QuickToFunc
+  private _yTo?: gsap.QuickToFunc
+  private _visible = false
+  private _activeIndex = -1
+  private _onPointerMove?: (e: PointerEvent) => void
+  private _onSectionLeave?: () => void
+  private _onRowEnter?: (e: PointerEvent) => void
 
-  /* --------------------------------- tooltip -------------------------------- */
-  private startTypewriter() {
-    if (!this._tooltip) return
-    this._tooltip.textContent = ""
+  /* --------------------------------- preview -------------------------------- */
+  private _setupHoverPreview() {
+    const section = document.getElementById("work")
+    if (!section) return
 
-    let i = 0
-    this._typewriterInterval = setInterval(() => {
-      if (!this._tooltip || i >= this._tooltipText.length) {
-        if (this._typewriterInterval) clearInterval(this._typewriterInterval)
-        this._typewriterInterval = null
-        return
+    const positionEl = section.querySelector<HTMLElement>("[data-work-images-position]")
+    const scaleEl = section.querySelector<HTMLElement>("[data-work-images-scale]")
+    const trackEl = section.querySelector<HTMLElement>("[data-work-images-track]")
+    const rows = Array.from(section.querySelectorAll<HTMLElement>("[data-work-row]"))
+    if (!positionEl || !scaleEl || !trackEl || rows.length === 0) return
+
+    const supportsHover = window.matchMedia("(hover: hover)").matches
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches
+    if (!supportsHover || !isDesktop) return
+
+    this._positionEl = positionEl
+    this._scaleEl = scaleEl
+    this._trackEl = trackEl
+    this._rows = rows
+
+    gsap.set(scaleEl, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 })
+    gsap.set(trackEl, { yPercent: 0 })
+
+    this._xTo = gsap.quickTo(positionEl, "x", { duration: 0.3, ease: "power3.out" })
+    this._yTo = gsap.quickTo(positionEl, "y", { duration: 0.3, ease: "power3.out" })
+
+    this._onPointerMove = (e: PointerEvent) => {
+      this._xTo?.(e.clientX)
+      this._yTo?.(e.clientY)
+    }
+
+    this._onRowEnter = (e: PointerEvent) => {
+      const target = e.currentTarget as HTMLElement
+      const index = Number(target.dataset.workRowIndex)
+      if (Number.isNaN(index) || index === this._activeIndex) return
+
+      this._activeIndex = index
+
+      if (!this._visible) {
+        this._visible = true
+        gsap.set(this._positionEl!, { x: e.clientX, y: e.clientY })
+        gsap.set(this._trackEl!, { yPercent: -index * 100 })
+        gsap.to(this._scaleEl!, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.4,
+          ease: "power2.out",
+          overwrite: true,
+        })
+      } else {
+        gsap.to(this._trackEl!, {
+          yPercent: -index * 100,
+          duration: 0.5,
+          ease: "power2.inOut",
+          overwrite: true,
+        })
       }
-      this._tooltip.textContent += this._tooltipText[i]
-      i++
-    }, 40)
-  }
-
-  private stopTypewriter() {
-    if (this._typewriterInterval) {
-      clearInterval(this._typewriterInterval)
-      this._typewriterInterval = null
     }
-  }
 
-  private onDiagramMouseMove = (e: MouseEvent) => {
-    if (!this._tooltip) return
-    this._tooltip.style.left = `${e.clientX + 16}px`
-    this._tooltip.style.top = `${e.clientY + 16}px`
-  }
-
-  private onDiagramMouseEnter = () => {
-    if (!this._tooltip) return
-    this.stopTypewriter()
-    this._tooltip.style.opacity = "1"
-    this._tooltip.style.transform = "translateY(0)"
-    this.startTypewriter()
-  }
-
-  private onDiagramMouseLeave = () => {
-    if (!this._tooltip) return
-    this.stopTypewriter()
-    this._tooltip.textContent = ""
-    this._tooltip.style.opacity = "0"
-    this._tooltip.style.transform = "translateY(4px)"
-  }
-
-  private onDiagramClick = () => {
-    const slug = WORKS[this.prevActive]?.slug
-    if (slug) Properties.routeManager.push(`case-study/${slug}`)
-  }
-
-  /* -------------------------------- selector -------------------------------- */
-  onClick = (e: Event) => {
-    const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
-    if (!btn) return
-
-    const index = Number(btn.dataset.videoSelectorItem)
-
-    // update active styling
-    const tl = gsap.timeline()
-
-    // animate out
-    tl.to(this.nameSplits[this.prevActive].words, { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" }, 0)
-    if (this.nameInnerSplits[this.prevActive]) {
-      tl.to(
-        this.nameInnerSplits[this.prevActive].words,
-        { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" },
-        0
-      )
+    this._onSectionLeave = () => {
+      if (!this._visible) return
+      this._visible = false
+      this._activeIndex = -1
+      gsap.to(this._scaleEl!, {
+        scale: 0,
+        opacity: 0,
+        duration: 0.35,
+        ease: "power2.in",
+        overwrite: true,
+      })
     }
-    tl.to(
-      this.roleSplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.1
-    )
-    tl.to(
-      this.categorySplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.2
-    )
-    tl.to(
-      this.yearSplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.3
-    )
-    tl.to(this.selectors[this.prevActive], { opacity: 0.4, duration: 0.3 }, 0) // fade non-active selector
 
-    // animate in
-    tl.fromTo(
-      this.nameSplits[index].words,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0
-    )
-    if (this.nameInnerSplits[index]) {
-      tl.fromTo(
-        this.nameInnerSplits[index].words,
-        { y: "100%" },
-        { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-        0
-      )
+    section.addEventListener("pointermove", this._onPointerMove)
+    section.addEventListener("pointerleave", this._onSectionLeave)
+    this._rows.forEach((row) => row.addEventListener("pointerenter", this._onRowEnter!))
+  }
+
+  private _teardownHoverPreview() {
+    const section = document.getElementById("work")
+    if (section) {
+      if (this._onPointerMove) section.removeEventListener("pointermove", this._onPointerMove)
+      if (this._onSectionLeave) section.removeEventListener("pointerleave", this._onSectionLeave)
     }
-    tl.fromTo(
-      this.roleSplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.1
-    )
-    tl.fromTo(
-      this.categorySplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.2
-    )
-    tl.fromTo(
-      this.yearSplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.3
-    )
-    tl.to(this.selectors[index], { opacity: 1, duration: 0.3 }, 0) // fade non-active selector
-
-    // item.classList.toggle("bg-neutral-900", i === index)
-    // item.classList.toggle("bg-neutral-400", i !== index)
-
-    // notify renderer
-    // this.videoShader.selectAsset(index)
-
-    // post update
-    this.prevActive = index
+    if (this._onRowEnter) {
+      this._rows.forEach((row) => row.removeEventListener("pointerenter", this._onRowEnter!))
+    }
+    if (this._positionEl || this._scaleEl || this._trackEl) {
+      gsap.killTweensOf([this._positionEl, this._scaleEl, this._trackEl].filter(Boolean) as HTMLElement[])
+    }
+    this._positionEl = undefined
+    this._scaleEl = undefined
+    this._trackEl = undefined
+    this._rows = []
+    this._xTo = undefined
+    this._yTo = undefined
+    this._visible = false
+    this._activeIndex = -1
+    this._onPointerMove = undefined
+    this._onSectionLeave = undefined
+    this._onRowEnter = undefined
   }
 
   /* ---------------------------------- main ---------------------------------- */
-  // constructor() {
-  //   // this.videoShader = new VideoShader()
-  // }
+  // constructor() {}
 
-  load() {
-    // this.videoShader.load()
-  }
+  load() {}
 
-  buildScene() {
-    // return this.videoShader.buildScene()
-  }
+  buildScene() {}
 
-  buildHtml(el: HTMLElement) {
+  buildHtml(sectionEl: HTMLElement) {
     this.destroy()
 
-    this.el = el
+    this.sectionEl = sectionEl
 
-    // selector is a sibling of el, so query from the closest section
-    const section = el.closest("section")
-    this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
-    if (this.selectorContainer) {
-      this.onClick = this.onClick.bind(this)
-      this.selectorContainer.addEventListener("click", this.onClick)
-    }
-
-    // find els
-    this.diagram = section?.querySelector<HTMLElement>("[data-video-diagram]") ?? undefined
-    this.names = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name]") ?? [])
-    this.namesInner = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name-inner]") ?? [])
-    this.roles = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-role]") ?? [])
-    this.categories = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-category]") ?? [])
-    this.years = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-year]") ?? [])
-    this.selectors = Array.from(
-      this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? []
-    )
-
-    gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
-    this.nameSplits = this.names.map((el, i) => {
-      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
-      if (i !== 0) gsap.set(split.words, { y: "100%" })
-
-      return split
-    })
-    this.nameInnerSplits = this.namesInner.map((el, i) => {
-      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
-      if (i !== 0) gsap.set(split.words, { y: "100%" })
-
-      return split
-    })
-    this.roleSplits = this.roles.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-    this.categorySplits = this.categories.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-    this.yearSplits = this.years.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-
-    // this.videoShader.buildHtml(el)
-
-    // hover tooltip on diagram
-    this._tooltip = section?.querySelector<HTMLDivElement>("[data-work-tooltip]") ?? null
-    if (this.diagram) {
-      this.diagram.addEventListener("mousemove", this.onDiagramMouseMove)
-      this.diagram.addEventListener("mouseenter", this.onDiagramMouseEnter)
-      this.diagram.addEventListener("mouseleave", this.onDiagramMouseLeave)
-      this.diagram.addEventListener("click", this.onDiagramClick)
-      this.diagram.style.cursor = "pointer"
-    }
-
-    // proximity-based scale on selector items
-    if (this.selectorContainer && this.selectors.length > 0) {
-      const RADIUS = 80 // px influence radius
-      const MAX_SCALE = 1.3
-      const MIN_SCALE = 1
-
-      this._onMouseMove = (e: MouseEvent) => {
-        for (const sel of this.selectors) {
-          const rect = sel.getBoundingClientRect()
-          const cx = rect.left + rect.width / 2
-          const cy = rect.top + rect.height / 2
-          const dist = Math.hypot(e.clientX - cx, e.clientY - cy)
-          const t = Math.max(0, 1 - dist / RADIUS)
-          const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t * t
-          sel.style.transform = `scale(${scale})`
-        }
-      }
-
-      this._onMouseLeave = () => {
-        for (const sel of this.selectors) {
-          sel.style.transform = "scale(1)"
-        }
-      }
-
-      this.selectorContainer.addEventListener("mousemove", this._onMouseMove)
-      this.selectorContainer.addEventListener("mouseleave", this._onMouseLeave)
-    }
+    this._setupHoverPreview()
   }
 
   /** Update mesh size on resize */
-  // resize(viewport: Viewport) {
-  //   // this.videoShader.resize(viewport)
-  // }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  resize(viewport: Viewport) {}
 
   /** Sync mesh position to the DOM element each frame */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  update(viewport: Viewport) {
-    // this.videoShader.update(viewport)
-    this.syncInnerLabels()
-  }
-
-  /** Position inner labels to match outer labels in screen space, offset by diagram rect */
-  private syncInnerLabels() {
-    if (!this.diagram || this.names.length === 0 || this.namesInner.length === 0) return
-    const dRect = this.diagram.getBoundingClientRect()
-
-    for (let i = 0; i < this.namesInner.length; i++) {
-      const outer = this.names[i]
-      if (!outer) continue
-      const oRect = outer.getBoundingClientRect()
-      this.namesInner[i].style.left = `${oRect.left - dRect.left}px`
-      this.namesInner[i].style.top = `${oRect.top - dRect.top}px`
-      this.namesInner[i].style.width = `${oRect.width}px`
-    }
-  }
+  update(viewport: Viewport) {}
 
   destroy() {
-    // this.videoShader.destroy()
-
-    // revert split text
-    ;[
-      ...this.nameSplits,
-      ...this.nameInnerSplits,
-      ...this.roleSplits,
-      ...this.categorySplits,
-      ...this.yearSplits,
-    ].forEach((s) => s.revert())
-
-    this.selectorContainer?.removeEventListener("click", this.onClick)
-    if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
-    if (this._onMouseLeave) this.selectorContainer?.removeEventListener("mouseleave", this._onMouseLeave)
-
-    // tooltip cleanup
-    this.stopTypewriter()
-    if (this.diagram) {
-      this.diagram.removeEventListener("mousemove", this.onDiagramMouseMove)
-      this.diagram.removeEventListener("mouseenter", this.onDiagramMouseEnter)
-      this.diagram.removeEventListener("mouseleave", this.onDiagramMouseLeave)
-      this.diagram.removeEventListener("click", this.onDiagramClick)
-    }
+    this._teardownHoverPreview()
   }
 }
 
@@ -1515,7 +1338,6 @@ export class HomeRenderer extends DefaultRenderer {
   // private _sceneBuilt = false
 
   // dom
-  private _targetEl: HTMLElement | null = null
   private _heroIntroTl: gsap.core.Timeline | null = null
   private _heroBodySplit: SplitText | null = null
 
@@ -1547,8 +1369,8 @@ export class HomeRenderer extends DefaultRenderer {
     // const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
     // if (heroEl) this.heroShader.buildHtml(heroEl)
 
-    this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
-    if (this._targetEl) this.work.buildHtml(this._targetEl)
+    const workSection = document.getElementById("work")
+    if (workSection) this.work.buildHtml(workSection)
 
     const archivesSection = document.getElementById("archives")
     if (archivesSection) this.archives.buildHtml(archivesSection)
