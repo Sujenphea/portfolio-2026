@@ -6,10 +6,33 @@ interface Props {
   class?: string
 }
 
+const SERVICES = [
+  {
+    name: "Frontend",
+    description:
+      "Websites and web apps engineered for speed, search visibility, and conversion, mobile-first, fast-loading, and fully yours.",
+  },
+  {
+    name: "Motion",
+    description:
+      "Fluid page transitions and polished interactions that make websites feel fast, responsive, and effortless to use.",
+  },
+  {
+    name: "3D",
+    description:
+      "From interactive product viewers to immersive 3D scenes, experiences designed to stay smooth even on mobile devices.",
+  },
+  {
+    name: "Migration",
+    description:
+      "Webflow, Wix, and WordPress sites rebuilt as fast, custom websites with better performance, lower hosting costs, and full ownership.",
+  },
+]
+
 const { class: className } = Astro.props
 ---
 
-<section data-intro-section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
+<section id="services" class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
   <div class={cn(sectionInnerCSS, "relative", "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- description -->
     <div class="lg:col-span-10 lg:col-start-2">
@@ -17,38 +40,39 @@ const { class: className } = Astro.props
     </div>
 
     <!-- services -->
-    <div class={cn("mt-20", "lg:col-span-12", "flex flex-col gap-10")}>
-      <div
-        class={cn(
-          "opacity-20",
-          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[80px] xl:text-[100px]"
-        )}
-      >
-        Custom <br />Websites
+    <div class={cn("mt-20", "lg:col-span-9 lg:col-start-3", "relative lg:grid lg:grid-cols-subgrid")}>
+      <div class={cn("lg:col-span-7", "flex flex-col gap-10")}>
+        {
+          SERVICES.map((service, i) => (
+            <div
+              data-services-title
+              data-index={i}
+              class={cn(
+                "opacity-20 will-change-transform",
+                "text-[48px] leading-[100%] font-bold tracking-[0em] lg:text-[60px] xl:text-[100px]"
+              )}
+            >
+              {service.name}
+            </div>
+          ))
+        }
       </div>
-      <div
-        class={cn(
-          "opacity-100",
-          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[80px] xl:text-[100px]"
-        )}
-      >
-        Motion, 3D
-      </div>
-      <div
-        class={cn(
-          "opacity-20",
-          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[80px] xl:text-[100px]"
-        )}
-      >
-        Webflow
-      </div>
-      <div
-        class={cn(
-          "opacity-20",
-          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[80px] xl:text-[100px]"
-        )}
-      >
-        Development
+
+      <!-- description -->
+      <div class={cn("hidden lg:block", "sticky top-1/2 h-[100px]", "lg:col-span-2")}>
+        {
+          SERVICES.map((service, i) => (
+            <div
+              data-services-description
+              data-index={i}
+              class={cn("absolute inset-0", "-translate-y-1/2", "opacity-0 will-change-transform")}
+            >
+              <div class="relative">
+                <p class="text-[18px] leading-[150%]">{service.description}</p>
+              </div>
+            </div>
+          ))
+        }
       </div>
     </div>
   </div>

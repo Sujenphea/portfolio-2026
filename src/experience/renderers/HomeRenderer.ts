@@ -845,6 +845,172 @@ class About {
   }
 }
 
+class Services {
+  private _mm: gsap.MatchMedia | null = null
+  private _trigger: ScrollTrigger | null = null
+  private _titles: HTMLElement[] = []
+  private _descriptions: HTMLElement[] = []
+  private _titleCenters: number[] = []
+  private _activeIndex = -1
+  private _reducedMotion = false
+
+  private static readonly INACTIVE_OPACITY = 0.2
+  private static readonly ACTIVE_OPACITY = 1.0
+  private static readonly DESC_X = 32
+  private static readonly TITLE_FADE_DURATION = 0.4
+  private static readonly DESC_ENTER_DURATION = 0.55
+  private static readonly DESC_EXIT_DURATION = 0.3
+
+  /* -------------------------------- functions ------------------------------- */
+  private cachePositions() {
+    const scroll = Properties.lenis?.scroll ?? window.scrollY
+    this._titleCenters = this._titles.map((t) => {
+      const rect = t.getBoundingClientRect()
+      return rect.top + scroll + rect.height / 2
+    })
+  }
+
+  private computeActiveIndex(): number {
+    const scroll = Properties.lenis?.scroll ?? window.scrollY
+    const viewportCenter = scroll + Properties.viewportHeight / 2
+
+    let minDist = Infinity
+    let idx = 0
+    for (let i = 0; i < this._titleCenters.length; i++) {
+      const dist = Math.abs(this._titleCenters[i] - viewportCenter)
+      if (dist < minDist) {
+        minDist = dist
+        idx = i
+      }
+    }
+    return idx
+  }
+
+  private setActiveIndex(nextIdx: number) {
+    if (nextIdx === this._activeIndex) return
+
+    const prevIdx = this._activeIndex
+    this._activeIndex = nextIdx
+
+    // titles: tween prev → inactive, next → active
+    if (prevIdx >= 0 && this._titles[prevIdx]) {
+      gsap.to(this._titles[prevIdx], {
+        opacity: Services.INACTIVE_OPACITY,
+        duration: Services.TITLE_FADE_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+    if (this._titles[nextIdx]) {
+      gsap.to(this._titles[nextIdx], {
+        opacity: Services.ACTIVE_OPACITY,
+        duration: Services.TITLE_FADE_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+
+    // descriptions: exit previous (x out + fade), enter next (x in + fade)
+    const directionDown = prevIdx === -1 || nextIdx > prevIdx
+    const exitX = this._reducedMotion ? 0 : directionDown ? Services.DESC_X : -Services.DESC_X
+    const enterFromX = this._reducedMotion ? 0 : directionDown ? -Services.DESC_X : Services.DESC_X
+
+    if (prevIdx >= 0 && this._descriptions[prevIdx]) {
+      gsap.timeline().to(this._descriptions[prevIdx], {
+        opacity: 0,
+        x: exitX,
+        scale: 0.8,
+        duration: Services.DESC_EXIT_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+    if (this._descriptions[nextIdx]) {
+      gsap.fromTo(
+        this._descriptions[nextIdx],
+        { opacity: 0, scale: 1, x: enterFromX },
+        {
+          opacity: 1,
+          x: 0,
+          scale: 1,
+          duration: Services.DESC_ENTER_DURATION,
+          ease: "power2.out",
+          overwrite: "auto",
+        }
+      )
+    }
+  }
+
+  private onUpdate = () => {
+    this.setActiveIndex(this.computeActiveIndex())
+  }
+
+  private clearStyles() {
+    for (const t of this._titles) {
+      gsap.killTweensOf(t)
+      t.style.opacity = ""
+      t.style.transform = ""
+    }
+    for (const d of this._descriptions) {
+      gsap.killTweensOf(d)
+      d.style.opacity = ""
+      d.style.transform = ""
+    }
+    this._activeIndex = -1
+  }
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    this.destroy()
+
+    this._titles = Array.from(section.querySelectorAll<HTMLElement>("[data-services-title]"))
+    this._descriptions = Array.from(section.querySelectorAll<HTMLElement>("[data-services-description]"))
+    if (this._titles.length === 0 || this._descriptions.length === 0) return
+
+    this._reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    this._mm = gsap.matchMedia()
+    this._mm.add("(min-width: 1024px)", () => {
+      this.cachePositions()
+
+      // initial state: all titles inactive, all descriptions hidden
+      gsap.set(this._titles, { opacity: Services.INACTIVE_OPACITY })
+      gsap.set(this._descriptions, { opacity: 0, x: 0 })
+
+      this._trigger = ScrollTrigger.create({
+        trigger: section,
+        start: "top bottom",
+        end: "bottom top",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+        onUpdate: this.onUpdate,
+        onRefresh: () => {
+          this.cachePositions()
+          this.onUpdate()
+        },
+      })
+
+      this.onUpdate()
+
+      return () => {
+        this._trigger?.kill()
+        this._trigger = null
+        this.clearStyles()
+      }
+    })
+  }
+
+  destroy() {
+    this._mm?.revert()
+    this._mm = null
+    this._trigger?.kill()
+    this._trigger = null
+    this.clearStyles()
+    this._titles = []
+    this._descriptions = []
+    this._titleCenters = []
+  }
+}
+
 class TechStack {
   private _titleSplit: SplitText | null = null
   private _titleTrigger: ScrollTrigger | null = null
@@ -1223,6 +1389,7 @@ export class HomeRenderer extends DefaultRenderer {
   archives: Archives
   craft: Craft
   techStack: TechStack
+  services: Services
   about: About
   blog: Blog
   footer: Footer
@@ -1272,6 +1439,9 @@ export class HomeRenderer extends DefaultRenderer {
     const techStackSection = document.getElementById("tech-stack")
     if (techStackSection) this.techStack.buildHtml(techStackSection)
 
+    const servicesSection = document.getElementById("services")
+    if (servicesSection) this.services.buildHtml(servicesSection)
+
     const aboutSection = document.getElementById("about")
     if (aboutSection) this.about.buildHtml(aboutSection)
 
@@ -1309,6 +1479,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.archives.destroy()
     this.craft.destroy()
     this.techStack.destroy()
+    this.services.destroy()
     this.about.destroy()
     this.blog.destroy()
     this.footer.destroy()
@@ -1432,6 +1603,7 @@ export class HomeRenderer extends DefaultRenderer {
     this.archives = new Archives()
     this.craft = new Craft()
     this.techStack = new TechStack()
+    this.services = new Services()
     this.about = new About()
     this.blog = new Blog()
     this.footer = new Footer()
