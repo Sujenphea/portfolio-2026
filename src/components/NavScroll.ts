@@ -3,8 +3,8 @@ import { SplitText } from "gsap/SplitText"
 
 gsap.registerPlugin(SplitText)
 
-const TEXT_IDLE = "#6f6760"
-const TEXT_ACTIVE = "#1c1c1c"
+const TEXT_IDLE = "#1d1d1d"
+const TEXT_ACTIVE = "#105446"
 
 export function initNavScroll(nav: HTMLElement, isOpenFn: () => boolean) {
   let lastScrollY = window.scrollY

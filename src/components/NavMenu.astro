@@ -17,8 +17,7 @@ const { items } = Astro.props
 <div
   id="mobile-nav-panel"
   data-mobile-nav-panel
-  class="pointer-events-none fixed top-2 right-2 z-[0] w-[300px] xl:hidden"
-  hidden
+  class={cn("fixed top-2 right-2", "pointer-events-none z-[0] w-[300px]", "xl:hidden")}
 >
   <div class="relative overflow-hidden rounded-[10px] pt-20">
     <div data-mobile-nav-bg class="absolute inset-0 bg-neutral-800"></div>
