@@ -33,13 +33,13 @@ const { class: className } = Astro.props
 
       <!-- grids -->
       <div class={cn("mt-20", "lg:col-span-full", "lg:grid lg:grid-cols-subgrid", "flex flex-col gap-4")}>
-        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-1">
+        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-auto">
           <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
             <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-0")}>
               From
             </div>
 
-            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$1,000</div>
+            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[60px]")}>$1,000</div>
 
             <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>
               Quick projects
@@ -59,13 +59,13 @@ const { class: className } = Astro.props
           </div>
         </div>
 
-        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-1">
+        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-auto">
           <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
             <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-0")}>
               From
             </div>
 
-            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$5,000</div>
+            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[60px]")}>$5,000</div>
 
             <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>
               Full projects
@@ -89,13 +89,13 @@ const { class: className } = Astro.props
           </div>
         </div>
 
-        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-1">
+        <div class="lg:col-span-5 lg:col-start-2 xl:col-span-4 xl:col-start-auto">
           <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
             <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-100")}>
               From
             </div>
 
-            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$15,000</div>
+            <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[60px]")}>$15,000</div>
 
             <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>
               Custom build
@@ -135,9 +135,7 @@ const { class: className } = Astro.props
       </div>
 
       <!-- content -->
-      <div
-        class={cn("mt-10", "lg:col-span-5 lg:col-start-2 xl:col-span-9 xl:col-start-3", "grid gap-x-4 xl:grid-cols-2")}
-      >
+      <div class={cn("mt-10", "lg:col-span-5 lg:col-start-2 xl:col-span-9 xl:col-start-3", "grid gap-x-4")}>
         <div class="py-4 pl-6 lg:py-6 lg:pl-0">
           <div class="leading-[100%] font-medium lg:text-[20px]">Websites, landing pages</div>
         </div>

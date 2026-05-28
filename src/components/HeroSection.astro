@@ -14,7 +14,7 @@ const { class: className } = Astro.props
     <!-- title -->
     <h1
       class={cn(
-        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16vw] lg:leading-[80%] xl:text-[16.8vw]"
+        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16vw] lg:leading-[80%]"
       )}
     >
       Sujen <br class="lg:hidden" />Phea
@@ -36,7 +36,7 @@ const { class: className } = Astro.props
     <div class={cn("mt-20 lg:mt-32 xl:mt-20", "flex flex-col", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
       <!-- left -->
       <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
-        <div class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[48px]", "text-center lg:text-right")}>
+        <div class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-right")}>
           Frontend
         </div>
       </div>
@@ -56,7 +56,7 @@ const { class: className } = Astro.props
       <!-- right -->
       <div class={cn("order-3", "relative lg:col-span-2 xl:col-start-9")}>
         <div class="lg:absolute lg:bottom-0">
-          <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[48px]", "text-center lg:text-left")}>
+          <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-left")}>
             Developer
           </p>
         </div>
