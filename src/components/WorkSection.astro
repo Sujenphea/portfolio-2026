@@ -11,7 +11,7 @@ const { class: className } = Astro.props
 ---
 
 <section id="work" class={cn(sectionCSS, "py-14 lg:py-30", className)}>
-  <div class={cn(sectionInnerCSS, "lg:grid lg:grid-cols-12 lg:gap-4")}>
+  <div data-section-inner class={cn(sectionInnerCSS, "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- title -->
     <div class="col-span-10 lg:col-start-2">
       <h2 class={cn("text-[16px] leading-[120%] whitespace-nowrap")}>Recent Work</h2>

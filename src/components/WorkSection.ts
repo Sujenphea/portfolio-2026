@@ -2,12 +2,17 @@ import gsap from "gsap"
 
 export class WorkHoverPreview {
   private _section: HTMLElement
+  private _sectionInner: HTMLElement | null
   private _positionEl?: HTMLElement
   private _scaleEl?: HTMLElement
   private _trackEl?: HTMLElement
   private _rows: HTMLElement[] = []
+
+  // gsap
   private _xTo?: gsap.QuickToFunc
   private _yTo?: gsap.QuickToFunc
+
+  // variables
   private _visible = false
   private _activeIndex = -1
 
@@ -16,6 +21,8 @@ export class WorkHoverPreview {
     this._xTo?.(e.clientX)
     this._yTo?.(e.clientY)
   }
+
+  private _trackStep = 0
 
   private _onRowEnter = (e: PointerEvent) => {
     const target = e.currentTarget as HTMLElement
@@ -27,7 +34,7 @@ export class WorkHoverPreview {
     if (!this._visible) {
       this._visible = true
       gsap.set(this._positionEl!, { x: e.clientX, y: e.clientY })
-      gsap.set(this._trackEl!, { yPercent: -index * 100 })
+      gsap.set(this._trackEl!, { yPercent: -index * this._trackStep })
       gsap.to(this._scaleEl!, {
         scale: 1,
         opacity: 1,
@@ -37,9 +44,9 @@ export class WorkHoverPreview {
       })
     } else {
       gsap.to(this._trackEl!, {
-        yPercent: -index * 100,
-        duration: 0.5,
-        ease: "power2.inOut",
+        yPercent: -index * this._trackStep,
+        duration: 0.4,
+        ease: "power3.out",
         overwrite: true,
       })
     }
@@ -61,6 +68,7 @@ export class WorkHoverPreview {
   /* ---------------------------------- main ---------------------------------- */
   constructor(section: HTMLElement) {
     this._section = section
+    this._sectionInner = section.querySelector("[data-section-inner]") as HTMLElement | null
   }
 
   init() {
@@ -78,6 +86,7 @@ export class WorkHoverPreview {
     this._scaleEl = scaleEl
     this._trackEl = trackEl
     this._rows = rows
+    this._trackStep = trackEl.children.length > 0 ? 100 / trackEl.children.length : 0
 
     gsap.set(scaleEl, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 })
     gsap.set(trackEl, { yPercent: 0 })
@@ -85,14 +94,14 @@ export class WorkHoverPreview {
     this._xTo = gsap.quickTo(positionEl, "x", { duration: 0.3, ease: "power3.out" })
     this._yTo = gsap.quickTo(positionEl, "y", { duration: 0.3, ease: "power3.out" })
 
-    this._section.addEventListener("pointermove", this._onPointerMove)
-    this._section.addEventListener("pointerleave", this._onSectionLeave)
+    this._sectionInner?.addEventListener("pointermove", this._onPointerMove)
+    this._sectionInner?.addEventListener("pointerleave", this._onSectionLeave)
     this._rows.forEach((row) => row.addEventListener("pointerenter", this._onRowEnter))
   }
 
   destroy() {
-    this._section.removeEventListener("pointermove", this._onPointerMove)
-    this._section.removeEventListener("pointerleave", this._onSectionLeave)
+    this._sectionInner?.removeEventListener("pointermove", this._onPointerMove)
+    this._sectionInner?.removeEventListener("pointerleave", this._onSectionLeave)
     this._rows.forEach((row) => row.removeEventListener("pointerenter", this._onRowEnter))
 
     const targets = [this._positionEl, this._scaleEl, this._trackEl].filter(Boolean) as HTMLElement[]
