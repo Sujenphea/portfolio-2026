@@ -80,9 +80,9 @@ const { class: className } = Astro.props
     )}
   >
     <div class="flex flex-col items-center gap-6">
-      <div class={"text-[48px] font-medium "}>Craft</div>
+      <div class="text-[24px] font-medium lg:text-[48px]">Craft</div>
 
-      <p class={cn("max-w-[20em] text-center text-[20px] leading-[150%] text-[#373737]")}>
+      <p class={cn("hidden lg:block", "max-w-[20em] text-center leading-[150%] text-[#373737] lg:text-[20px]")}>
         Motion studies, rendering experiments, interface prototypes. <br />Where ideas live before they ship to clients.
       </p>
     </div>

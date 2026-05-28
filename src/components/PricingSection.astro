@@ -9,31 +9,35 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section data-intro-section class={cn(sectionCSS, className, "py-30", "opacity-100")}>
-  <div class={cn(sectionInnerCSS, "relative", "grid grid-cols-12 gap-4")}>
+<section data-intro-section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative", "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- description -->
-    <div class={cn("col-span-6 col-start-2", "self-baseline-last")}>
-      <h2 class={cn("text-[32px] leading-[120%]")}>Pricing. <br />No Surprise Fees.</h2>
+    <div class={cn("lg:col-span-6 lg:col-start-2", "lg:self-baseline-last")}>
+      <h2 class={cn("text-[24px] leading-[120%] lg:text-[32px]")}>Pricing. <br />No Surprise Fees.</h2>
     </div>
 
-    <div class={cn("col-span-2 col-start-9", "self-baseline-last")}>
-      <p class={cn("text-[18px] leading-[150%]")}>Three engagement tiers. Same craft level.</p>
+    <div class={cn("mt-6 lg:mt-0", "lg:col-span-2 lg:col-start-9", "lg:self-baseline-last")}>
+      <p class={cn("leading-[150%] text-[#373737] lg:text-[18px]")}>Three engagement tiers. <br />Same craft level.</p>
     </div>
 
     <!-- grids -->
-    <div class={cn("mt-20", "col-span-12", "grid grid-cols-subgrid")}>
-      <div class="col-span-4">
-        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
-          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-0")}>From</div>
+    <div class={cn("mt-20", "lg:col-span-12", "lg:grid lg:grid-cols-subgrid", "flex flex-col gap-4")}>
+      <div class="lg:col-span-4">
+        <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
+          <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-0")}>
+            From
+          </div>
 
-          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$1,000</div>
+          <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$1,000</div>
 
-          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Quick projects</div>
+          <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>
+            Quick projects
+          </div>
 
-          <div class={cn("mt-16", "flex flex-col gap-8")}>
-            <div class="text-[18px] leading-[150%] text-[#373737]">2 - 5 days turnaround</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Landing pages</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Marketing pages</div>
+          <div class={cn("mt-16", "flex flex-col gap-4 lg:gap-8")}>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">2 - 5 days turnaround</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Landing pages</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Marketing pages</div>
           </div>
 
           <div class={cn("mt-16", "text-center")}>
@@ -44,20 +48,24 @@ const { class: className } = Astro.props
         </div>
       </div>
 
-      <div class="col-span-4">
-        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
-          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-0")}>From</div>
+      <div class="lg:col-span-4">
+        <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
+          <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-0")}>
+            From
+          </div>
 
-          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$5,000</div>
+          <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$5,000</div>
 
-          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Full projects</div>
+          <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>Full projects</div>
 
           <div class={cn("mt-16", "flex flex-col gap-8")}>
-            <div class="text-[18px] leading-[150%] text-[#373737]">1 - 4 weeks turnaround</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Complex animations</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Full websites (5–10 pages)</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Brand refreshes</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">The last 20% AI tools won't ship turnaround</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">1 - 4 weeks turnaround</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Complex animations</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Full websites (5–10 pages)</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Brand refreshes</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">
+              The last 20% AI tools won't ship turnaround
+            </div>
           </div>
 
           <div class={cn("mt-16", "text-center")}>
@@ -68,19 +76,23 @@ const { class: className } = Astro.props
         </div>
       </div>
 
-      <div class="col-span-4">
-        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
-          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-100")}>From</div>
+      <div class="lg:col-span-4">
+        <div class={cn("px-8 pt-10 pb-8 lg:pt-14", "flex flex-col", "bg-white")}>
+          <div class={cn("lg:pl-10", "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]", "opacity-100")}>
+            From
+          </div>
 
-          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$15,000</div>
+          <div class={cn("mt-3", "text-[32px] leading-[100%] lg:text-center lg:text-[80px]")}>$15,000</div>
 
-          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Custom build</div>
+          <div class={cn("mt-4 lg:mt-10", "text-left leading-[100%] lg:text-center lg:text-[18px]")}>Custom build</div>
 
-          <div class={cn("mt-16", "flex flex-col gap-8")}>
-            <div class="text-[18px] leading-[150%] text-[#373737]">8+ weeks turnaround</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Web applications</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Bespoke animation, 3D experiences</div>
-            <div class="text-[18px] leading-[150%] text-[#373737]">Multi-phase builds</div>
+          <div class={cn("mt-16", "flex flex-col gap-4 lg:gap-8")}>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">8+ weeks turnaround</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Web applications</div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">
+              Bespoke animation, 3D experiences
+            </div>
+            <div class="text-[14px] leading-[150%] text-[#373737] lg:text-[18px]">Multi-phase builds</div>
           </div>
 
           <div class={cn("mt-16", "text-center")}>
@@ -93,53 +105,53 @@ const { class: className } = Astro.props
     </div>
 
     <!-- footnote -->
-    <div class={cn("col-span-12 mt-10", "flex justify-center")}>
-      <div class={cn("max-w-[20em]", "text-center text-[18px] leading-[150%]")}>
-        Also available: Webflow rebuilds, motion / 3D layers forexisting sites, agency engineering.
+    <div class={cn("mt-10 lg:col-span-12", "flex justify-center")}>
+      <div class={cn("max-w-[20em]", "text-center text-[14px] leading-[150%] text-[#373737] lg:text-[18px]")}>
+        Also available: Webflow rebuilds, motion / 3D layers for existing sites, agency engineering.
         <br />Quote on request.
       </div>
     </div>
 
     <!-- includes -->
-    <div class={cn("mt-20", "col-span-12", "grid grid-cols-subgrid")}>
-      <div class={cn("col-span-6 col-start-2")}>
-        <h2 class={cn("text-[32px] leading-[120%]")}>What this includes</h2>
+    <div class={cn("mt-32 lg:mt-20", "lg:col-span-12", "lg:grid lg:grid-cols-subgrid")}>
+      <div class={cn("lg:col-span-6 lg:col-start-2")}>
+        <h2 class={cn("text-[24px] leading-[120%] lg:text-[32px]")}>What this includes</h2>
       </div>
 
       <!-- content -->
-      <div class={cn("mt-10", "col-span-9 col-start-3", "grid grid-cols-2 gap-x-4")}>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Websites, landing pages</div>
+      <div class={cn("mt-10", "lg:col-span-9 lg:col-start-3", "grid gap-x-4 lg:grid-cols-2")}>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Websites, landing pages</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">SEO optimisation</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">SEO optimisation</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Animation, Motion, 3D</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Animation, Motion, 3D</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Code ownership, no CMS lock-in</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Code ownership, no CMS lock-in</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Figma to production code</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Figma to production code</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Astro · Next.js · React · TypeScript</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Astro · Next.js · React · TypeScript</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Mobile-first, every device</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Mobile-first, every device</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Unlimited revisions</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Unlimited revisions</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Load time optimisation</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Load time optimisation</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Direct communication via Discord, Slack</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Direct communication via Discord, Slack</div>
         </div>
-        <div class="py-6">
-          <div class="text-[20px] leading-[100%] font-medium">Built by me, no outsourcing</div>
+        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
+          <div class="leading-[100%] font-medium lg:text-[20px]">Built by me, no outsourcing</div>
         </div>
       </div>
     </div>

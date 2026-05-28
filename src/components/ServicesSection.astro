@@ -9,25 +9,45 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section data-intro-section class={cn(sectionCSS, className, "py-30", "opacity-100")}>
-  <div class={cn(sectionInnerCSS, "relative", "grid grid-cols-12 gap-4")}>
+<section data-intro-section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative", "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- description -->
-    <div class="col-span-10 col-start-2">
-      <h2 class={cn("text-[32px] leading-[120%]")}>I can help you with ...</h2>
+    <div class="lg:col-span-10 lg:col-start-2">
+      <h2 class={cn("text-[20px] leading-[120%] lg:text-[32px]")}>I can help you with ...</h2>
     </div>
 
     <!-- services -->
-    <div class={cn("mt-20", "col-span-12", "flex flex-col gap-10")}>
-      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+    <div class={cn("mt-20", "lg:col-span-12", "flex flex-col gap-10")}>
+      <div
+        class={cn(
+          "opacity-20",
+          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[120px]"
+        )}
+      >
         Custom Websites
       </div>
-      <div class={cn("opacity-100", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+      <div
+        class={cn(
+          "opacity-100",
+          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[120px]"
+        )}
+      >
         Motion, 3D
       </div>
-      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+      <div
+        class={cn(
+          "opacity-20",
+          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[120px]"
+        )}
+      >
         Webflow
       </div>
-      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+      <div
+        class={cn(
+          "opacity-20",
+          "text-center text-[48px] leading-[100%] font-bold tracking-[-0.02em] uppercase lg:text-[120px]"
+        )}
+      >
         Development
       </div>
     </div>

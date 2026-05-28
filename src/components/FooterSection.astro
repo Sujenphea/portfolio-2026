@@ -19,38 +19,64 @@ const footerItems = [
 <section id="footer" class={cn(sectionCSS, "pt-30 pb-10", className)}>
   <div class={cn(sectionInnerCSS)}>
     <!-- title -->
-    <h2 class={cn("max-w-[20em] text-center text-[80px] leading-[120%]")}>Let’s Work <br />Together</h2>
+    <h2 class={cn("max-w-[20em] text-center text-[40px] leading-[120%] lg:text-[80px]")}>Let’s Work <br />Together</h2>
 
     <!-- content -->
-    <div class={cn("mt-20", "grid grid-cols-12 gap-4")}>
+    <div class={cn("mt-10 lg:mt-20", "lg:grid lg:grid-cols-12 lg:gap-4")}>
       <!-- left: image -->
-      <div class={cn("col-span-4 col-start-2", "h-full", "bg-[#eee]")}></div>
+      <div class={cn("hidden lg:block", "lg:col-span-4 lg:col-start-2", "h-full", "bg-[#eee]")}></div>
 
       <!-- right: content -->
-      <div class={cn("col-span-4 col-start-7", "flex flex-col gap-40")}>
-        <p class={cn("text-[24px] leading-[150%]")}>Book a 30 minute call or send us a message.</p>
+      <div class={cn("lg:col-span-4 lg:col-start-7", "flex flex-col gap-16 lg:gap-40")}>
+        <p
+          class={cn(
+            "mx-auto lg:mx-0",
+            "max-w-[10em]",
+            "lg:text-0 text-center text-[16px] leading-[150%] lg:text-[24px]"
+          )}
+        >
+          Book a 30 minute call or send us a message.
+        </p>
 
-        <div class="flex items-center gap-6">
-          <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
+        <div class="flex flex-col items-center gap-3 lg:flex-row lg:gap-6">
+          <div
+            class={cn(
+              "w-full lg:w-auto",
+              "px-10 py-4",
+              "text-center text-[16px] leading-[120%]",
+              "rounded-full border border-[#373737]/50"
+            )}
+          >
             hello@sujen.co
           </div>
-          <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
+          <div
+            class={cn(
+              "w-full lg:w-auto",
+              "px-10 py-4",
+              "text-center text-[16px] leading-[120%]",
+              "rounded-full border border-[#373737]/50"
+            )}
+          >
             +64 22 530 8438
           </div>
         </div>
 
-        <div class="flex items-end justify-between">
+        <div class="flex flex-col-reverse gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-0">
           <!-- left: time -->
-          <div class="flex flex-col gap-2">
-            <div>Local time</div>
+          <div class="flex flex-col justify-start gap-2">
+            <div class="text-[14px] text-[#878787]">Local time</div>
             <div>06:37 AM GMT+12</div>
           </div>
 
           <!-- right: socials -->
-          <div class="flex flex-col gap-2">
-            <div>Twitter</div>
-            <div>LinkedIn</div>
-            <div>Instagram</div>
+          <div class="flex flex-col justify-start gap-2">
+            <div class="text-[14px] text-[#878787]">Socials</div>
+
+            <div class="flex justify-between gap-2 lg:flex-col lg:justify-start">
+              <div>Twitter</div>
+              <div>LinkedIn</div>
+              <div>Instagram</div>
+            </div>
           </div>
         </div>
       </div>

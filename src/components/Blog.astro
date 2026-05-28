@@ -128,9 +128,11 @@ const NOTES = [
   <!-- label -->
   <div class={cn(sectionCSS, "absolute inset-0")}>
     <div class={cn(sectionInnerCSS, "sticky top-0 h-[100vh]", "flex flex-col items-center justify-center gap-6")}>
-      <div data-blog-title class={"text-[32px] leading-[120%]  "}>A glimpse into my thinking</div>
+      <div data-blog-title class="text-center text-[24px] leading-[120%] lg:text-[32px]">
+        A glimpse into my thinking
+      </div>
 
-      <p data-blog-desc class={cn("text-[20px] leading-[150%]", "max-w-[20em] text-center")}>
+      <p data-blog-desc class={cn("leading-[150%] lg:text-[20px]", "max-w-[20em] text-center")}>
         Notes, ideas, and explorations around frontend development, design, and building on the web.
       </p>
     </div>

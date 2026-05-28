@@ -12,38 +12,51 @@ const { class: className } = Astro.props
 <section data-hero-section class={cn(sectionCSS, className, "opacity-100")}>
   <div class={cn(sectionInnerCSS, "relative")}>
     <!-- title -->
-    <h1 class={cn("text-[16.8vw] leading-[80%] font-medium tracking-[-9px] whitespace-nowrap uppercase")}>
-      Sujen Phea
+    <h1
+      class={cn(
+        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16.8vw] lg:leading-[80%]"
+      )}
+    >
+      Sujen <br />Phea
     </h1>
 
     <!-- description -->
-    <div class={cn("absolute right-0 mt-10", "ml-auto max-w-[20em]")}>
-      <p class={cn("text-[24px] leading-[120%]", "text-right text-[#373737]")}>
-        I build sites that move. And land. And last.
+    <div class={cn("mt-10 lg:absolute lg:right-0", "mr-auto ml-auto max-w-[20em] lg:mr-0")}>
+      <p class={cn("text-[18px] leading-[120%] lg:text-[24px]", "text-center text-[#373737] lg:text-right")}>
+        I build sites that move. <br />And land. <br />And last.
       </p>
     </div>
 
     <!-- center -->
-    <div class={cn("mt-20", "grid grid-cols-12 gap-4")}>
+    <div class={cn("mt-20", "flex flex-col", "lg:grid lg:grid-cols-12 lg:gap-4")}>
       <!-- left -->
-      <div class="col-span-2 col-start-3">
-        <div class={cn("text-[48px] leading-[120%]", "text-right")}>Frontend</div>
+      <div class={cn("order-2 lg:order-1", "lg:col-span-2 lg:col-start-3")}>
+        <div class={cn("text-[48px] leading-[120%]", "text-center lg:text-right")}>Frontend</div>
       </div>
 
       <!-- center -->
-      <div class={cn("col-span-4 col-start-5", "h-[420px]")}></div>
+      <div class={cn("mb-6 lg:mb-0", "order-1 lg:order-2", "lg:col-span-4 lg:col-start-5", "h-[420px]", "bg-[#eee]")}>
+      </div>
 
       <!-- right -->
-      <div class="relative col-span-2 col-start-9">
-        <div class="absolute bottom-0">
-          <p class={cn("text-[48px] leading-[120%]", "text-left")}>Developer</p>
+      <div class={cn("order-3", "relative lg:col-span-2 lg:col-start-9")}>
+        <div class="lg:absolute lg:bottom-0">
+          <p class={cn("text-[48px] leading-[120%]", "text-center lg:text-left")}>Developer</p>
         </div>
       </div>
     </div>
   </div>
 
   <!-- location -->
-  <div class={cn("absolute bottom-20 left-0", "py-5 pr-10 pl-5", "bg-[#105446]", "rounded-l-[5px] rounded-r-full")}>
+  <div
+    class={cn(
+      "hidden lg:block",
+      "absolute bottom-20 left-0",
+      "py-5 pr-10 pl-5",
+      "bg-[#105446]",
+      "rounded-l-[5px] rounded-r-full"
+    )}
+  >
     <p class={cn("font-medium text-white")}>Located in <br />Auckland, NZ</p>
   </div>
 </section>

@@ -10,32 +10,39 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section id="work" class={cn(sectionCSS, "py-30", className)}>
-  <div class={cn(sectionInnerCSS, "grid grid-cols-12 gap-4")}>
+<section id="work" class={cn(sectionCSS, "py-14 lg:py-30", className)}>
+  <div class={cn(sectionInnerCSS, "lg:grid lg:grid-cols-12 lg:gap-4")}>
     <!-- title -->
-    <div class="col-start-2">
+    <div class="lg:col-start-2">
       <h2 class={cn("text-[16px] leading-[120%]")}>Recent Work</h2>
     </div>
 
     <!-- content -->
-    <div class={cn("mt-4", "col-span-12", "grid grid-cols-subgrid")}>
+    <div class={cn("mt-4", "lg:col-span-12", "grid grid-cols-subgrid")}>
       {
         Array(4)
           .fill(0)
           .map((_, i) => (
             <div
               class={cn(
-                "py-10",
-                "col-span-12 grid grid-cols-subgrid",
+                "pt-10 pb-16 lg:pb-10",
+                "grid grid-cols-subgrid lg:col-span-12",
                 "items-center",
-                "border-contentColor/10 border-t"
+                "lg:border-contentColor/10 lg:border-t"
               )}
             >
+              {/* image */}
+              <div class={cn("h-[300px] w-full", "bg-[#eee]")} />
+
               {/* <!-- title --> */}
-              <div class={cn("col-span-5 col-start-2", "text-[80px] leading-[150%]")}>Atlas</div>
+              <div
+                class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-start-2", "text-[40px] leading-[150%] lg:text-[80px]")}
+              >
+                Atlas
+              </div>
 
               {/* <!-- categories --> */}
-              <div class={cn("col-span-5 col-end-12", "flex items-center justify-end gap-2")}>
+              <div class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-end-12", "flex items-center gap-2 lg:justify-end")}>
                 <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
                 <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
                 <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>design</div>
@@ -46,7 +53,7 @@ const { class: className } = Astro.props
     </div>
 
     <!-- button -->
-    <div class={cn("mt-10", "col-span-12", "flex justify-center")}>
+    <div class={cn("mt-10", "lg:col-span-12", "flex justify-center", "hidden")}>
       <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
         View All Work <sup>(10)</sup>
       </div>
