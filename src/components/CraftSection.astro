@@ -72,18 +72,19 @@ const { class: className } = Astro.props
   <!-- content: centered text, fades in/out during scroll -->
   <div
     data-craft-content
-    class="pointer-events-none fixed top-0 left-0 flex h-dvh w-full items-center justify-center text-center opacity-0"
+    class={cn(
+      "fixed top-0 left-0 h-dvh w-full",
+      "flex items-center justify-center",
+      "text-center",
+      "pointer-events-none opacity-0"
+    )}
   >
     <div class="flex flex-col items-center gap-6">
-      <div class={textHeadingLg}>Craft</div>
+      <div class={"text-[48px] font-medium "}>Craft</div>
 
-      <p class={cn(textDesc, "max-w-[20em] text-center")}>
-        Motion studies, rendering experiments, and interface prototypes
-        <br />
-        that show how I test ideas before they become larger product work.
+      <p class={cn("max-w-[20em] text-center text-[20px] leading-[150%] text-[#373737]")}>
+        Motion studies, rendering experiments, interface prototypes. <br />Where ideas live before they ship to clients.
       </p>
-
-      <BubbleLink href="/craft" text="View More" />
     </div>
   </div>
 </section>

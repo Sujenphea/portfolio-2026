@@ -9,39 +9,41 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section data-hero-section class={cn(sectionCSS, className, "opacity-0")}>
-  <div class={cn(sectionInnerCSS, "flex flex-col gap-6 xl:gap-6")}>
-    <!-- content -->
-    <div class={cn("order-2 xl:order-1", "grid gap-20 xl:grid-cols-12 xl:gap-10")}>
-      <!-- frame  -->
-      <div data-hero-target class={cn("h-[550px] xl:col-span-9", "overflow-hidden rounded-[23px]")}></div>
+<section data-hero-section class={cn(sectionCSS, className, "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative")}>
+    <!-- title -->
+    <h1 class={cn("text-[16.8vw] leading-[80%] font-medium tracking-[-9px] whitespace-nowrap uppercase")}>
+      Sujen Phea
+    </h1>
 
-      <!-- content -->
-      <div data-hero-copy class={cn("xl:col-span-3 xl:col-start-10", "flex flex-col justify-end gap-4")}>
-        <div data-hero-intro class={cn(textHeadingLg)}>Hi, I'm Sujen</div>
+    <!-- description -->
+    <div class={cn("absolute right-0 mt-10", "ml-auto max-w-[20em]")}>
+      <p class={cn("text-[24px] leading-[120%]", "text-right text-[#373737]")}>
+        I build sites that move. And land. And last.
+      </p>
+    </div>
 
-        <div class={cn("max-w-[20em] space-y-[0.5em]", textDesc)}>
-          <p data-hero-body>
-            I build interactive websites and frontend experiences that try to feel as good as they look.
-          </p>
-          <p data-hero-body>
-            I care a lot about motion, rhythm, and visual detail, but also about performance, accessibility, and keeping
-            the implementation clean.
-          </p>
-          <p data-hero-body>Most of my work lives somewhere between design taste and engineering discipline.</p>
+    <!-- center -->
+    <div class={cn("mt-20", "grid grid-cols-12 gap-4")}>
+      <!-- left -->
+      <div class="col-span-2 col-start-3">
+        <div class={cn("text-[48px] leading-[120%]", "text-right")}>Frontend</div>
+      </div>
+
+      <!-- center -->
+      <div class={cn("col-span-4 col-start-5", "h-[420px]")}></div>
+
+      <!-- right -->
+      <div class="relative col-span-2 col-start-9">
+        <div class="absolute bottom-0">
+          <p class={cn("text-[48px] leading-[120%]", "text-left")}>Developer</p>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class={cn("order-1 xl:order-1")}>
-      <h1 class={textDisplayLg}>
-        <span class="block overflow-hidden">
-          <span data-hero-line-inner class="block">Frontend</span>
-        </span>
-        <span class="block overflow-hidden">
-          <span data-hero-line-inner class="block">Developer</span>
-        </span>
-      </h1>
-    </div>
+  <!-- location -->
+  <div class={cn("absolute bottom-20 left-0", "py-5 pr-10 pl-5", "bg-[#105446]", "rounded-l-[5px] rounded-r-full")}>
+    <p class={cn("font-medium text-white")}>Located in <br />Auckland, NZ</p>
   </div>
 </section>

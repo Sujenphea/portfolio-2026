@@ -5,6 +5,9 @@ import Blog from "../components/Blog.astro"
 import CraftSection from "../components/CraftSection.astro"
 import FooterSection from "../components/FooterSection.astro"
 import HeroSection from "../components/HeroSection.astro"
+import IntroSection from "../components/IntroSection.astro"
+import PricingSection from "../components/PricingSection.astro"
+import ServicesSection from "../components/ServicesSection.astro"
 import TechStackSection from "../components/TechStackSection.astro"
 import WorkSection from "../components/WorkSection.astro"
 import BaseLayout from "../layouts/baseLayout.astro"
@@ -12,14 +15,14 @@ import { cn } from "../utils/utils"
 ---
 
 <BaseLayout>
-  <div class={cn("page", "pb-10")}>
-    <HeroSection class="mt-20" />
-    <WorkSection class="mt-40" />
-    <!-- <ArchivesSection class="mt-40" /> -->
-    <CraftSection class="mt-40" />
-    <AboutSection class="mt-40 h-[200vh]" />
-    <TechStackSection class="mt-40" />
+  <div class={cn("page")}>
+    <HeroSection class="mt-[72px] h-[calc(100vh-72px)]" />
+    <IntroSection />
+    <WorkSection />
+    <ServicesSection />
+    <CraftSection class="mt-40 min-h-[100vh]" />
+    <PricingSection />
     <Blog />
-    <FooterSection class="mt-20 pb-10 lg:pb-0 xl:mt-40" />
+    <FooterSection />
   </div>
 </BaseLayout>

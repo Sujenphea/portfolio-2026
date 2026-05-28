@@ -1,8 +1,6 @@
 ---
-import { EmailLink, GithubLink, TwitterLink } from "../constants/Links"
-import { sectionCSS, sectionInnerCSS, textDesc, textDescSm } from "../utils/textStyles"
+import { sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
-import AnimatedLink from "./AnimatedLink.astro"
 
 interface Props {
   class?: string
@@ -18,282 +16,44 @@ const footerItems = [
 ]
 ---
 
-<section id="footer" class={cn(sectionCSS, className)}>
-  <div class={cn(sectionInnerCSS, "xl:min-h-screen")}>
-    <!-- desktop top -->
-    <div data-footer-top class={cn("w-full", "py-10", "hidden items-center justify-between lg:flex")}>
-      {
-        footerItems.map((item) => (
-          <div class={`flex flex-col ${item.alignment} relative flex-1 grow justify-center`}>
-            <div class={cn("relative w-fit", textDescSm, "text-neutral-600")}>{item.label}</div>
-            <div class={cn("relative w-fit", textDescSm, "text-medium")}>{item.sublabel}</div>
-          </div>
-        ))
-      }
-    </div>
+<section id="footer" class={cn(sectionCSS, "pt-30 pb-10", className)}>
+  <div class={cn(sectionInnerCSS)}>
+    <!-- title -->
+    <h2 class={cn("max-w-[20em] text-center text-[80px] leading-[120%]")}>Let’s Work <br />Together</h2>
 
     <!-- content -->
-    <div data-footer-content>
-      <div
-        data-footer-heading
-        class={cn(
-          "xl:mt-10",
-          "font-heading text-[40px] leading-[1] tracking-[0] lg:text-[60px] xl:text-[80px]",
-          "text-accent-600"
-        )}
-      >
-        Let's build <br />something together
-      </div>
+    <div class={cn("mt-20", "grid grid-cols-12 gap-4")}>
+      <!-- left: image -->
+      <div class={cn("col-span-4 col-start-2", "h-full", "bg-[#eee]")}></div>
 
-      <!-- columns -->
-      <div class={cn("mt-6", "grid gap-10 xl:grid-cols-2")}>
-        <!-- left -->
-        <div>
-          <p data-footer-desc class={cn("max-w-[20em]", textDesc)}>
-            I am usually at my best on marketing sites, portfolios, and product surfaces that need a strong visual
-            sense, thoughtful motion, and frontend work that still holds up in production.
-          </p>
+      <!-- right: content -->
+      <div class={cn("col-span-4 col-start-7", "flex flex-col gap-40")}>
+        <p class={cn("text-[24px] leading-[150%]")}>Book a 30 minute call or send us a message.</p>
 
-          <div data-footer-bottom class={cn("xl:mt-20", "hidden xl:block")}>
-            <!-- socials -->
-            <div class={cn("flex flex-col items-start gap-[13px]")}>
-              <AnimatedLink href={EmailLink} label="hello@sujen.co" />
-              <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
-              <AnimatedLink href={TwitterLink} label="Twitter" />
-              <AnimatedLink href={GithubLink} label="Github" />
-            </div>
+        <div class="flex items-center gap-6">
+          <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
+            hello@sujen.co
+          </div>
+          <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
+            +64 22 530 8438
           </div>
         </div>
 
-        <!-- right -->
-        <form class="flex flex-col gap-8" novalidate>
-          {/* honeypot - hidden from users, catches bots */}
-          <div class="absolute -left-[9999px]" aria-hidden="true">
-            <input type="text" name="website" tabindex={-1} autocomplete="off" />
-          </div>
-          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
-            <label for="contact-name" class="sr-only">Name</label>
-            <input id="contact-name" name="name" placeholder="Name" required class={cn("px-3 py-4", "w-full")} />
-          </div>
-          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
-            <label for="contact-email" class="sr-only">Email</label>
-            <input
-              id="contact-email"
-              name="email"
-              placeholder="Email"
-              type="email"
-              required
-              class={cn("px-3 py-4", "w-full")}
-            />
-          </div>
-          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
-            <label for="contact-enquiry" class="sr-only">Enquiry</label>
-            <input
-              id="contact-enquiry"
-              name="enquiry"
-              placeholder="Enquiry"
-              required
-              class={cn("px-3 py-4", "w-full")}
-            />
-          </div>
-          <div data-footer-form-item class={cn("border-b border-b-neutral-300")}>
-            <label for="contact-message" class="sr-only">Message</label>
-            <textarea
-              id="contact-message"
-              name="message"
-              placeholder="Message"
-              required
-              rows={3}
-              class={cn("px-3 py-4", "w-full resize-none")}></textarea>
+        <div class="flex items-end justify-between">
+          <!-- left: time -->
+          <div class="flex flex-col gap-2">
+            <div>Local time</div>
+            <div>06:37 AM GMT+12</div>
           </div>
 
-          <div class="relative w-fit">
-            <button
-              data-footer-send
-              type="submit"
-              class={cn("px-5 py-2", "overflow-visible", "border border-neutral-600", "text-neutral-800")}
-              ><span data-footer-send-label>Send</span></button
-            >
-
-            <div class={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", "pointer-events-none")}>
-              <img src="/assets/contact/heart.webp" class={cn("h-20 w-20 max-w-none", "scale-0")} />
-            </div>
+          <!-- right: socials -->
+          <div class="flex flex-col gap-2">
+            <div>Twitter</div>
+            <div>LinkedIn</div>
+            <div>Instagram</div>
           </div>
-        </form>
-        <p data-form-status class="sr-only" aria-live="polite"></p>
-      </div>
-    </div>
-
-    <!-- bottom -->
-    <div data-footer-bottom class="mt-20 xl:hidden">
-      <!-- socials -->
-      <div class={cn("flex flex-col items-start gap-[13px]")}>
-        <AnimatedLink href={EmailLink} label="hello@sujen.co" />
-        <!-- <AnimatedLink href="https://instagram.com" label="Instagram" /> -->
-        <AnimatedLink href={TwitterLink} label="Twitter" />
-        <AnimatedLink href={GithubLink} label="Github" />
+        </div>
       </div>
     </div>
   </div>
 </section>
-
-<script>
-  import gsap from "gsap"
-  import { Properties } from "../utils/properties"
-
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  const ERR_CLASS = "border-accent-500"
-
-  const form = document.querySelector("#footer form") as HTMLFormElement | null
-  if (form) {
-    // cache elements once
-    const inputs = {
-      name: form.querySelector<HTMLInputElement>("[name='name']")!,
-      email: form.querySelector<HTMLInputElement>("[name='email']")!,
-      enquiry: form.querySelector<HTMLInputElement>("[name='enquiry']")!,
-      message: form.querySelector<HTMLTextAreaElement>("[name='message']")!,
-    }
-    const btn = form.querySelector<HTMLElement>("[data-footer-send]")!
-    const heart = btn.parentElement!.querySelector<HTMLElement>("img")!
-
-    // set heart perspective once
-    gsap.set(heart.parentElement, { perspective: 800 })
-    gsap.set(heart, { scale: 0, opacity: 0, rotateY: -90 })
-
-    const clearErrors = () => {
-      form.querySelectorAll("[data-error]").forEach((el) => el.remove())
-      form.querySelectorAll(`.${ERR_CLASS}`).forEach((el) => el.classList.remove(ERR_CLASS))
-      form.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"))
-      form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"))
-    }
-
-    const showError = (input: HTMLElement, msg: string) => {
-      const wrapper = input.closest("[data-footer-form-item]")
-      if (!wrapper) return
-      wrapper.classList.add(ERR_CLASS)
-      const errId = `err-${input.getAttribute("name") || Math.random().toString(36).slice(2)}`
-      const err = document.createElement("p")
-      err.id = errId
-      err.dataset.error = ""
-      err.className = "text-accent-500 mt-1 text-xs"
-      err.setAttribute("role", "alert")
-      err.textContent = msg
-      wrapper.appendChild(err)
-      input.setAttribute("aria-describedby", errId)
-      input.setAttribute("aria-invalid", "true")
-    }
-
-    const validate = (): boolean => {
-      clearErrors()
-      const d = new FormData(form)
-      let valid = true
-
-      const check = (key: keyof typeof inputs, msg: string) => {
-        if (!(d.get(key) as string)?.trim()) {
-          showError(inputs[key], msg)
-          valid = false
-        }
-      }
-
-      check("name", "Name is required")
-
-      const email = (d.get("email") as string)?.trim()
-      if (!email) {
-        showError(inputs.email, "Email is required")
-        valid = false
-      } else if (!EMAIL_RE.test(email)) {
-        showError(inputs.email, "Please enter a valid email")
-        valid = false
-      }
-
-      check("enquiry", "Enquiry is required")
-      check("message", "Message is required")
-
-      if (!valid) requestAnimationFrame(() => Properties.lenis.resize())
-      return valid
-    }
-
-    const statusEl = document.querySelector("[data-form-status]")
-
-    const animateSuccess = () => {
-      if (statusEl) statusEl.textContent = "Message sent successfully."
-      const tl = gsap.timeline()
-
-      // button out
-      tl.to(btn, {
-        scale: 0.8,
-        opacity: 0,
-        y: 10,
-        duration: 0.3,
-        ease: "power2.in",
-        onComplete: () => {
-          btn.style.visibility = "hidden"
-        },
-      })
-
-      // heart in (3D pop)
-      tl.to(heart, {
-        scale: 1,
-        opacity: 1,
-        rotateY: 0,
-        duration: 0.5,
-        ease: "back.out(2)",
-      })
-
-      // hold then reset
-      tl.to(
-        {},
-        {
-          duration: 1.5,
-          onComplete: () => {
-            gsap.to(heart, { scale: 0, opacity: 0, rotateY: 90, duration: 0.3, ease: "power2.in" })
-
-            btn.style.visibility = "visible"
-            gsap.fromTo(
-              btn,
-              { scale: 0.8, opacity: 0, y: -10 },
-              { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "power2.out", delay: 0.2 }
-            )
-
-            form.reset()
-          },
-        }
-      )
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault()
-      if (!validate()) return
-
-      const submitBtn = btn.querySelector("button") ?? btn
-      ;(submitBtn as HTMLButtonElement).disabled = true
-
-      try {
-        const d = new FormData(form)
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: (d.get("name") as string).trim(),
-            email: (d.get("email") as string).trim(),
-            enquiry: (d.get("enquiry") as string).trim(),
-            message: (d.get("message") as string).trim(),
-            website: (d.get("website") as string) ?? "",
-          }),
-        })
-
-        if (!res.ok) {
-          const body = await res.json()
-          throw new Error(body.error || "Failed")
-        }
-
-        animateSuccess()
-      } catch {
-        showError(inputs.name, "Something went wrong. Please try again.")
-        requestAnimationFrame(() => Properties.lenis.resize())
-      } finally {
-        ;(submitBtn as HTMLButtonElement).disabled = false
-      }
-    })
-  }
-</script>

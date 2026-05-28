@@ -54,6 +54,7 @@ class BackgroundShader {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class VideoShader {
   _tween: gsap.core.Tween | null = null
   private _textures: Texture[] = []
@@ -293,6 +294,7 @@ class VideoShader {
   destroy() {}
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class HeroShader {
   // html
   el?: HTMLElement
@@ -460,7 +462,7 @@ class Work {
   yearSplits: SplitText[] = []
 
   // components
-  videoShader: VideoShader
+  // videoShader: VideoShader
 
   // variables
   prevActive = 0
@@ -598,23 +600,23 @@ class Work {
     // item.classList.toggle("bg-neutral-400", i !== index)
 
     // notify renderer
-    this.videoShader.selectAsset(index)
+    // this.videoShader.selectAsset(index)
 
     // post update
     this.prevActive = index
   }
 
   /* ---------------------------------- main ---------------------------------- */
-  constructor() {
-    this.videoShader = new VideoShader()
-  }
+  // constructor() {
+  //   // this.videoShader = new VideoShader()
+  // }
 
   load() {
-    this.videoShader.load()
+    // this.videoShader.load()
   }
 
   buildScene() {
-    return this.videoShader.buildScene()
+    // return this.videoShader.buildScene()
   }
 
   buildHtml(el: HTMLElement) {
@@ -673,7 +675,7 @@ class Work {
       return split
     })
 
-    this.videoShader.buildHtml(el)
+    // this.videoShader.buildHtml(el)
 
     // hover tooltip on diagram
     this._tooltip = section?.querySelector<HTMLDivElement>("[data-work-tooltip]") ?? null
@@ -715,13 +717,14 @@ class Work {
   }
 
   /** Update mesh size on resize */
-  resize(viewport: Viewport) {
-    this.videoShader.resize(viewport)
-  }
+  // resize(viewport: Viewport) {
+  //   // this.videoShader.resize(viewport)
+  // }
 
   /** Sync mesh position to the DOM element each frame */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(viewport: Viewport) {
-    this.videoShader.update(viewport)
+    // this.videoShader.update(viewport)
     this.syncInnerLabels()
   }
 
@@ -741,7 +744,7 @@ class Work {
   }
 
   destroy() {
-    this.videoShader.destroy()
+    // this.videoShader.destroy()
 
     // revert split text
     ;[
@@ -1501,7 +1504,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // components
   // backgroundShader: BackgroundShader
-  heroShader: HeroShader
+  // heroShader: HeroShader
   work: Work
   archives: Archives
   craft: Craft
@@ -1525,14 +1528,14 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   load(): void {
-    this.heroShader.load()
+    // this.heroShader.load()
     this.work.load()
   }
 
   buildScene() {
     // this.scene.add(this.backgroundShader.buildScene())
-    this.scene.add(this.heroShader.buildScene())
-    this.scene.add(this.work.buildScene())
+    // this.scene.add(this.heroShader.buildScene())
+    // this.scene.add(this.work.buildScene())
 
     // post update
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
@@ -1541,8 +1544,8 @@ export class HomeRenderer extends DefaultRenderer {
   buildHtml(): void {
     super.buildHtml()
 
-    const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
-    if (heroEl) this.heroShader.buildHtml(heroEl)
+    // const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
+    // if (heroEl) this.heroShader.buildHtml(heroEl)
 
     this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
     if (this._targetEl) this.work.buildHtml(this._targetEl)
@@ -1573,8 +1576,8 @@ export class HomeRenderer extends DefaultRenderer {
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
 
     // reset shader opacities (may have been zeroed by transitionOut)
-    this.heroShader.uniforms.u_globalOpacity.value = 1.0
-    this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
+    // this.heroShader.uniforms.u_globalOpacity.value = 1.0
+    // this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
 
     Properties.composer.addPass(this.renderPass, 0)
     Properties.lenis.scrollTo(0, { immediate: true })
@@ -1588,7 +1591,7 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroIntroTl = null
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
-    this.heroShader.destroy()
+    // this.heroShader.destroy()
     this.sceneDisposer.destroy()
     this.archives.destroy()
     this.craft.destroy()
@@ -1602,8 +1605,8 @@ export class HomeRenderer extends DefaultRenderer {
   resize(width: number, height: number): void {
     super.resize(width, height)
 
-    this.heroShader.resize(this.viewport)
-    this.work.resize(this.viewport)
+    // this.heroShader.resize(this.viewport)
+    // this.work.resize(this.viewport)
     this.craft.resize()
 
     // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
@@ -1613,7 +1616,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(_delta: number): void {
-    this.heroShader.update(this.viewport)
+    // this.heroShader.update(this.viewport)
     this.work.update(this.viewport)
   }
 
@@ -1633,7 +1636,7 @@ export class HomeRenderer extends DefaultRenderer {
     const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
     const bodyEl = root.querySelectorAll<HTMLElement>("[data-hero-body]")
 
-    const heroRevealTween = this.heroShader.animateIn()
+    // const heroRevealTween = this.heroShader.animateIn()
 
     if (!sectionEl && !lineEls.length) return Promise.resolve()
 
@@ -1674,7 +1677,7 @@ export class HomeRenderer extends DefaultRenderer {
       tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
 
       // hero shader
-      if (heroRevealTween) tl.add(heroRevealTween, 0)
+      // if (heroRevealTween) tl.add(heroRevealTween, 0)
 
       // hero text
       tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
@@ -1701,8 +1704,8 @@ export class HomeRenderer extends DefaultRenderer {
       if (sectionEl) tl.to(sectionEl, { autoAlpha: 0, duration: 0.3 }, 0)
 
       // WebGL shader fade out via uniform
-      tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
-      tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      // tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      // tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
     })
   }
 
@@ -1711,7 +1714,7 @@ export class HomeRenderer extends DefaultRenderer {
     super(containerId)
 
     // this.backgroundShader = new BackgroundShader()
-    this.heroShader = new HeroShader()
+    // this.heroShader = new HeroShader()
     this.work = new Work()
     this.archives = new Archives()
     this.craft = new Craft()

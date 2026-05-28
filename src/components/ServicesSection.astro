@@ -1,0 +1,35 @@
+---
+import { textDisplayLg, textHeadingLg, textDesc, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section data-intro-section class={cn(sectionCSS, className, "py-30", "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative", "grid grid-cols-12 gap-4")}>
+    <!-- description -->
+    <div class="col-span-10 col-start-2">
+      <h2 class={cn("text-[32px] leading-[120%]")}>I can help you with ...</h2>
+    </div>
+
+    <!-- services -->
+    <div class={cn("mt-20", "col-span-12", "flex flex-col gap-10")}>
+      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+        Custom Websites
+      </div>
+      <div class={cn("opacity-100", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+        Motion, 3D
+      </div>
+      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+        Webflow
+      </div>
+      <div class={cn("opacity-20", "text-center text-[120px] leading-[100%] font-bold tracking-[-4px] uppercase")}>
+        Development
+      </div>
+    </div>
+  </div>
+</section>

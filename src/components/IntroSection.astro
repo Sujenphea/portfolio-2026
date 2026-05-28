@@ -1,0 +1,61 @@
+---
+import { textDisplayLg, textHeadingLg, textDesc, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section data-intro-section class={cn(sectionCSS, className, "py-30", "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative", "grid grid-cols-12 gap-4")}>
+    <!-- description -->
+    <div class={cn("col-span-6 col-start-2", "self-baseline-last")}>
+      <h2 class={cn("text-[32px] leading-[120%]")}>
+        For ambitious brands. <br />Hand-coded, performance-first. <br />Motion and 3D where the design calls for it.
+      </h2>
+    </div>
+
+    <div class={cn("col-span-2 col-start-9", "self-baseline-last")}>
+      <p class={cn("text-[18px] leading-[150%]")}>
+        20+ projects shipped. <br />Direct work, no middlemen.
+      </p>
+    </div>
+  </div>
+
+  <!-- carousel -->
+  <div class="mt-[256px] max-w-full overflow-hidden">
+    <div class={cn("flex items-center gap-10", "text-[22px] leading-[120%]")}>
+      <div class={cn("flex items-center gap-10")}>
+        <p>GSAP</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Astro</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Next.js</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Vue</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Typescript</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Three.js</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+      </div>
+      <div class={cn("flex items-center gap-10")}>
+        <p>GSAP</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Astro</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Next.js</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Vue</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Typescript</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+        <p>Three.js</p>
+        <div class={cn("h-[6px] w-[6px]", "rounded-full bg-[#373737]")}></div>
+      </div>
+    </div>
+  </div>
+</section>

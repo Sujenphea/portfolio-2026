@@ -1,0 +1,147 @@
+---
+import { textDisplayLg, textHeadingLg, textDesc, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
+import { cn } from "../utils/utils"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<section data-intro-section class={cn(sectionCSS, className, "py-30", "opacity-100")}>
+  <div class={cn(sectionInnerCSS, "relative", "grid grid-cols-12 gap-4")}>
+    <!-- description -->
+    <div class={cn("col-span-6 col-start-2", "self-baseline-last")}>
+      <h2 class={cn("text-[32px] leading-[120%]")}>Pricing. <br />No Surprise Fees.</h2>
+    </div>
+
+    <div class={cn("col-span-2 col-start-9", "self-baseline-last")}>
+      <p class={cn("text-[18px] leading-[150%]")}>Three engagement tiers. Same craft level.</p>
+    </div>
+
+    <!-- grids -->
+    <div class={cn("mt-20", "col-span-12", "grid grid-cols-subgrid")}>
+      <div class="col-span-4">
+        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
+          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-0")}>From</div>
+
+          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$1,000</div>
+
+          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Quick projects</div>
+
+          <div class={cn("mt-16", "flex flex-col gap-8")}>
+            <div class="text-[18px] leading-[150%] text-[#373737]">2 - 5 days turnaround</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Landing pages</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Marketing pages</div>
+          </div>
+
+          <div class={cn("mt-16", "text-center")}>
+            <button class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
+              >Get started</button
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="col-span-4">
+        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
+          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-0")}>From</div>
+
+          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$5,000</div>
+
+          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Full projects</div>
+
+          <div class={cn("mt-16", "flex flex-col gap-8")}>
+            <div class="text-[18px] leading-[150%] text-[#373737]">1 - 4 weeks turnaround</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Complex animations</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Full websites (5–10 pages)</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Brand refreshes</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">The last 20% AI tools won't ship turnaround</div>
+          </div>
+
+          <div class={cn("mt-16", "text-center")}>
+            <button class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
+              >Get started</button
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="col-span-4">
+        <div class={cn("px-8 pt-14 pb-8", "flex flex-col", "bg-white")}>
+          <div class={cn("pl-10", "text-[18px] leading-[150%] text-[#373737]", "opacity-100")}>From</div>
+
+          <div class={cn("mt-3", "text-center text-[80px] leading-[100%]")}>$15,000</div>
+
+          <div class={cn("mt-10", "text-center text-[18px] leading-[100%]")}>Custom build</div>
+
+          <div class={cn("mt-16", "flex flex-col gap-8")}>
+            <div class="text-[18px] leading-[150%] text-[#373737]">8+ weeks turnaround</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Web applications</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Bespoke animation, 3D experiences</div>
+            <div class="text-[18px] leading-[150%] text-[#373737]">Multi-phase builds</div>
+          </div>
+
+          <div class={cn("mt-16", "text-center")}>
+            <button class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
+              >Get started</button
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- footnote -->
+    <div class={cn("col-span-12 mt-10", "flex justify-center")}>
+      <div class={cn("max-w-[20em]", "text-center text-[18px] leading-[150%]")}>
+        Also available: Webflow rebuilds, motion / 3D layers forexisting sites, agency engineering.
+        <br />Quote on request.
+      </div>
+    </div>
+
+    <!-- includes -->
+    <div class={cn("mt-20", "col-span-12", "grid grid-cols-subgrid")}>
+      <div class={cn("col-span-6 col-start-2")}>
+        <h2 class={cn("text-[32px] leading-[120%]")}>What this includes</h2>
+      </div>
+
+      <!-- content -->
+      <div class={cn("mt-10", "col-span-9 col-start-3", "grid grid-cols-2 gap-x-4")}>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Websites, landing pages</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">SEO optimisation</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Animation, Motion, 3D</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Code ownership, no CMS lock-in</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Figma to production code</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Astro · Next.js · React · TypeScript</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Mobile-first, every device</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Unlimited revisions</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Load time optimisation</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Direct communication via Discord, Slack</div>
+        </div>
+        <div class="py-6">
+          <div class="text-[20px] leading-[100%] font-medium">Built by me, no outsourcing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

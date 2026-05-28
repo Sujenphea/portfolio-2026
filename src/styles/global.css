@@ -133,8 +133,7 @@
   --font-heading:
     "PPNeueMontreal", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
-  --font-serif:
-    "PPNeueMontreal", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: "PPNeueMontreal", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     "PPNeueMontreal", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
@@ -145,8 +144,8 @@
   --breakpoint-2xl: 1280px;
   --breakpoint-3xl: 1536px;
 
-  --color-bgColor: rgba(247, 244, 240, 1);
-  --color-contentColor: rgba(28, 28, 28, 1);
+  --color-bgColor: #f9f9f9;
+  --color-contentColor: #1d1d1d;
 
   --color-accent-300: rgba(242, 207, 203, 1);
   --color-accent-400: rgba(224, 90, 82, 1);
