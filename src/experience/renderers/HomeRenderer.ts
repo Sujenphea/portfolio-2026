@@ -15,6 +15,7 @@ import {
   Vector3,
 } from "three"
 import { BubbleLinkAnim } from "../../components/BubbleLink"
+import { WorkHoverPreview } from "../../components/WorkSection"
 import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -450,120 +451,8 @@ class Work {
   // variables
   prevActive = 0
 
-  // hover preview
-  private _positionEl?: HTMLElement
-  private _scaleEl?: HTMLElement
-  private _trackEl?: HTMLElement
-  private _rows: HTMLElement[] = []
-  private _xTo?: gsap.QuickToFunc
-  private _yTo?: gsap.QuickToFunc
-  private _visible = false
-  private _activeIndex = -1
-  private _onPointerMove?: (e: PointerEvent) => void
-  private _onSectionLeave?: () => void
-  private _onRowEnter?: (e: PointerEvent) => void
-
-  /* --------------------------------- preview -------------------------------- */
-  private _setupHoverPreview() {
-    const section = document.getElementById("work")
-    if (!section) return
-
-    const positionEl = section.querySelector<HTMLElement>("[data-work-images-position]")
-    const scaleEl = section.querySelector<HTMLElement>("[data-work-images-scale]")
-    const trackEl = section.querySelector<HTMLElement>("[data-work-images-track]")
-    const rows = Array.from(section.querySelectorAll<HTMLElement>("[data-work-row]"))
-    if (!positionEl || !scaleEl || !trackEl || rows.length === 0) return
-
-    const supportsHover = window.matchMedia("(hover: hover)").matches
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches
-    if (!supportsHover || !isDesktop) return
-
-    this._positionEl = positionEl
-    this._scaleEl = scaleEl
-    this._trackEl = trackEl
-    this._rows = rows
-
-    gsap.set(scaleEl, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 })
-    gsap.set(trackEl, { yPercent: 0 })
-
-    this._xTo = gsap.quickTo(positionEl, "x", { duration: 0.3, ease: "power3.out" })
-    this._yTo = gsap.quickTo(positionEl, "y", { duration: 0.3, ease: "power3.out" })
-
-    this._onPointerMove = (e: PointerEvent) => {
-      this._xTo?.(e.clientX)
-      this._yTo?.(e.clientY)
-    }
-
-    this._onRowEnter = (e: PointerEvent) => {
-      const target = e.currentTarget as HTMLElement
-      const index = Number(target.dataset.workRowIndex)
-      if (Number.isNaN(index) || index === this._activeIndex) return
-
-      this._activeIndex = index
-
-      if (!this._visible) {
-        this._visible = true
-        gsap.set(this._positionEl!, { x: e.clientX, y: e.clientY })
-        gsap.set(this._trackEl!, { yPercent: -index * 100 })
-        gsap.to(this._scaleEl!, {
-          scale: 1,
-          opacity: 1,
-          duration: 0.4,
-          ease: "power2.out",
-          overwrite: true,
-        })
-      } else {
-        gsap.to(this._trackEl!, {
-          yPercent: -index * 100,
-          duration: 0.5,
-          ease: "power2.inOut",
-          overwrite: true,
-        })
-      }
-    }
-
-    this._onSectionLeave = () => {
-      if (!this._visible) return
-      this._visible = false
-      this._activeIndex = -1
-      gsap.to(this._scaleEl!, {
-        scale: 0,
-        opacity: 0,
-        duration: 0.35,
-        ease: "power2.in",
-        overwrite: true,
-      })
-    }
-
-    section.addEventListener("pointermove", this._onPointerMove)
-    section.addEventListener("pointerleave", this._onSectionLeave)
-    this._rows.forEach((row) => row.addEventListener("pointerenter", this._onRowEnter!))
-  }
-
-  private _teardownHoverPreview() {
-    const section = document.getElementById("work")
-    if (section) {
-      if (this._onPointerMove) section.removeEventListener("pointermove", this._onPointerMove)
-      if (this._onSectionLeave) section.removeEventListener("pointerleave", this._onSectionLeave)
-    }
-    if (this._onRowEnter) {
-      this._rows.forEach((row) => row.removeEventListener("pointerenter", this._onRowEnter!))
-    }
-    if (this._positionEl || this._scaleEl || this._trackEl) {
-      gsap.killTweensOf([this._positionEl, this._scaleEl, this._trackEl].filter(Boolean) as HTMLElement[])
-    }
-    this._positionEl = undefined
-    this._scaleEl = undefined
-    this._trackEl = undefined
-    this._rows = []
-    this._xTo = undefined
-    this._yTo = undefined
-    this._visible = false
-    this._activeIndex = -1
-    this._onPointerMove = undefined
-    this._onSectionLeave = undefined
-    this._onRowEnter = undefined
-  }
+  // components
+  private _hoverPreview?: WorkHoverPreview
 
   /* ---------------------------------- main ---------------------------------- */
   // constructor() {}
@@ -577,7 +466,8 @@ class Work {
 
     this.sectionEl = sectionEl
 
-    this._setupHoverPreview()
+    this._hoverPreview = new WorkHoverPreview(sectionEl)
+    this._hoverPreview.init()
   }
 
   /** Update mesh size on resize */
@@ -589,7 +479,8 @@ class Work {
   update(viewport: Viewport) {}
 
   destroy() {
-    this._teardownHoverPreview()
+    this._hoverPreview?.destroy()
+    this._hoverPreview = undefined
   }
 }
 
