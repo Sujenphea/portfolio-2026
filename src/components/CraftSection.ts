@@ -135,33 +135,10 @@ export class CraftSection {
 
     this._imagesTrigger = ScrollTrigger.create({
       trigger: this._section,
-      start: "top 40%",
-      end: "bottom 90%",
+      start: "top 80%",
+      end: "bottom 30%",
       scrub: true,
       animation: tl,
-    })
-  }
-
-  /* ----------------------------- text animations --------------------------- */
-  private _setupTextAnimations() {
-    if (!this._textContainer) return
-    const target = this._textContainer
-
-    gsap.set(target, { y: 60, opacity: 0, pointerEvents: "none" })
-
-    const animateIn = () => gsap.to(target, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", overwrite: true })
-    const animateOut = () => gsap.to(target, { y: -20, opacity: 0, duration: 0.4, ease: "power2.in", overwrite: true })
-    const animateOutBack = () =>
-      gsap.to(target, { y: 20, opacity: 0, duration: 0.4, ease: "power2.in", overwrite: true })
-
-    this._textTrigger = ScrollTrigger.create({
-      trigger: this._section,
-      start: "top 20%",
-      end: "bottom 80%",
-      onEnter: animateIn,
-      onLeave: animateOut,
-      onEnterBack: animateIn,
-      onLeaveBack: animateOutBack,
     })
   }
 
@@ -218,7 +195,6 @@ export class CraftSection {
 
     this._setupGridAnimation()
     this._setupImagesFadeAnimation()
-    this._setupTextAnimations()
     this._setupBodySplitAnimation()
   }
 

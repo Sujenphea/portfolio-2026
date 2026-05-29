@@ -89,21 +89,14 @@ const alignToFlex = (align?: "start" | "center" | "end") =>
 <section id="craft" class={cn(sectionCSS, "relative w-full", className)}>
   <div
     data-craft-text
-    class={cn(
-      "pointer-events-none fixed inset-0",
-      "flex items-center justify-center",
-      "opacity-0 will-change-transform"
-    )}
+    class={cn("sticky top-0 h-screen w-full", "flex items-center justify-center", "pointer-events-none")}
     style="backface-visibility: hidden;"
   >
     <div class="flex flex-col items-center gap-6 text-center">
       <div class="text-[24px] font-medium lg:text-[48px]">Craft</div>
       <p
         data-craft-body
-        class={cn(
-          "hidden lg:block",
-          "max-w-[20em] text-center leading-[150%] text-[#373737] lg:text-[20px]"
-        )}
+        class={cn("hidden lg:block", "max-w-[20em] text-center leading-[150%] text-[#373737] lg:text-[20px]")}
       >
         Motion studies, rendering experiments, interface prototypes. <br />Where ideas live before they ship to clients.
       </p>
@@ -113,7 +106,7 @@ const alignToFlex = (align?: "start" | "center" | "end") =>
   <div
     data-craft-grid
     class={cn(
-      "pt-[40vh]",
+      "pt-[0vh]",
       "relative mx-auto max-w-[1440px]",
       "px-5 lg:px-[60px]",
       "grid grid-cols-6 gap-x-5 lg:grid-cols-12"
