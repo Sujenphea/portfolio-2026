@@ -74,12 +74,7 @@ const { class: className } = Astro.props
   >
     <div
       data-work-images-scale
-      class={cn(
-        "aspect-[3/2] w-[25vw]",
-        "-translate-x-1/2 -translate-y-1/2",
-        "scale-0 opacity-0",
-        "will-change-transform"
-      )}
+      class={cn("aspect-[3/2] w-[25vw]", "scale-0 opacity-0", "will-change-transform")}
     >
       <div class={cn("absolute inset-0", "overflow-hidden bg-[#eee]")}>
         <!-- transform container -->
