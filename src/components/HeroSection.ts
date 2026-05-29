@@ -26,6 +26,9 @@ export class HeroImageStack {
   private _leftText: HTMLElement | null = null
   private _rightText: HTMLElement | null = null
   private _listenersAttached = false
+  private _hoverMql: MediaQueryList | null = null
+  private _desktopMql: MediaQueryList | null = null
+  private _reducedMotionMql: MediaQueryList | null = null
 
   /* -------------------------------- functions ------------------------------- */
   private _applyResting = () => {
@@ -42,7 +45,18 @@ export class HeroImageStack {
     })
   }
 
+  private _setWillChange = (on: boolean) => {
+    const value = on ? "transform" : ""
+    this._cards.forEach((card) => {
+      card.style.willChange = value
+    })
+    if (this._leftText) this._leftText.style.willChange = value
+    if (this._rightText) this._rightText.style.willChange = value
+  }
+
   private _onEnter = () => {
+    this._setWillChange(true)
+
     this._cards.forEach((card, i) => {
       const s = EXPANDED[i] ?? EXPANDED[EXPANDED.length - 1]
       gsap.to(card, {
@@ -103,6 +117,12 @@ export class HeroImageStack {
   }
 
   private _onLeave = () => {
+    let remaining = this._cards.length + (this._leftText ? 1 : 0) + (this._rightText ? 1 : 0)
+    const clearOnDone = () => {
+      remaining -= 1
+      if (remaining <= 0) this._setWillChange(false)
+    }
+
     this._cards.forEach((card, i) => {
       const s = RESTING[i] ?? RESTING[RESTING.length - 1]
       gsap.to(card, {
@@ -112,14 +132,15 @@ export class HeroImageStack {
         duration: 0.5,
         ease: "power3.inOut",
         overwrite: true,
+        onComplete: clearOnDone,
       })
     })
 
     if (this._leftText) {
-      gsap.to(this._leftText, { x: 0, duration: 0.5, ease: "power3.inOut", overwrite: true })
+      gsap.to(this._leftText, { x: 0, duration: 0.5, ease: "power3.inOut", overwrite: true, onComplete: clearOnDone })
     }
     if (this._rightText) {
-      gsap.to(this._rightText, { x: 0, duration: 0.5, ease: "power3.inOut", overwrite: true })
+      gsap.to(this._rightText, { x: 0, duration: 0.5, ease: "power3.inOut", overwrite: true, onComplete: clearOnDone })
     }
   }
 
@@ -144,17 +165,47 @@ export class HeroImageStack {
     if (this._leftText) gsap.set(this._leftText, { x: 0 })
     if (this._rightText) gsap.set(this._rightText, { x: 0 })
 
-    const supportsHover = window.matchMedia("(hover: hover)").matches
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!supportsHover || !isDesktop || reducedMotion) return
+    this._hoverMql = window.matchMedia("(hover: hover)")
+    this._desktopMql = window.matchMedia("(min-width: 1024px)")
+    this._reducedMotionMql = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this._hoverMql.addEventListener("change", this._syncInteractivity)
+    this._desktopMql.addEventListener("change", this._syncInteractivity)
+    this._reducedMotionMql.addEventListener("change", this._syncInteractivity)
 
-    this._stackEl.addEventListener("pointerenter", this._onEnter)
-    this._stackEl.addEventListener("pointerleave", this._onLeave)
-    this._listenersAttached = true
+    this._syncInteractivity()
+  }
+
+  private _syncInteractivity = () => {
+    const shouldEnable = !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
+
+    if (shouldEnable && !this._listenersAttached && this._stackEl) {
+      this._stackEl.addEventListener("pointerenter", this._onEnter)
+      this._stackEl.addEventListener("pointerleave", this._onLeave)
+      this._listenersAttached = true
+    } else if (!shouldEnable && this._listenersAttached && this._stackEl) {
+      this._stackEl.removeEventListener("pointerenter", this._onEnter)
+      this._stackEl.removeEventListener("pointerleave", this._onLeave)
+      this._listenersAttached = false
+
+      // snap back to resting in case we were mid-hover
+      const targets: HTMLElement[] = [...this._cards]
+      if (this._leftText) targets.push(this._leftText)
+      if (this._rightText) targets.push(this._rightText)
+      if (targets.length) gsap.killTweensOf(targets)
+      this._applyResting()
+      if (this._leftText) gsap.set(this._leftText, { x: 0 })
+      if (this._rightText) gsap.set(this._rightText, { x: 0 })
+    }
   }
 
   destroy() {
+    this._hoverMql?.removeEventListener("change", this._syncInteractivity)
+    this._desktopMql?.removeEventListener("change", this._syncInteractivity)
+    this._reducedMotionMql?.removeEventListener("change", this._syncInteractivity)
+    this._hoverMql = null
+    this._desktopMql = null
+    this._reducedMotionMql = null
+
     if (this._listenersAttached && this._stackEl) {
       this._stackEl.removeEventListener("pointerenter", this._onEnter)
       this._stackEl.removeEventListener("pointerleave", this._onLeave)

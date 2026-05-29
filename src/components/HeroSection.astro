@@ -38,11 +38,7 @@ const { class: className } = Astro.props
       <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
         <div
           data-hero-left-text
-          class={cn(
-            "text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]",
-            "text-center lg:text-right",
-            "will-change-transform"
-          )}
+          class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-right")}
         >
           Frontend
         </div>
@@ -75,7 +71,7 @@ const { class: className } = Astro.props
                   "overflow-hidden rounded-[8px]",
                   "shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)]",
                   "bg-[#eee]",
-                  "will-change-transform select-none"
+                  "select-none"
                 )}
               >
                 <img
