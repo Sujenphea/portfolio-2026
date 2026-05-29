@@ -14,7 +14,7 @@ import {
   Vector2,
   Vector3,
 } from "three"
-import { BubbleLinkAnim } from "../../components/BubbleLink"
+import { CraftSection } from "../../components/CraftSection"
 import { WorkHoverPreview } from "../../components/WorkSection"
 import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
@@ -484,6 +484,7 @@ class Work {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class Archives {
   private _titleSplit: SplitText | null = null
   private _tl: gsap.core.Timeline | null = null
@@ -625,96 +626,7 @@ class Archives {
   }
 }
 
-class Craft {
-  private _section: HTMLElement | null = null
-  private _slidesContainer: HTMLElement | null = null
-  private _contentContainer: HTMLElement | null = null
-  private _slides: HTMLElement[] = []
-  private _totalScrollHeight = 0
-  private _scrollHandler: (() => void) | null = null
-  private _bubble: BubbleLinkAnim | null = null
-
-  /* ---------------------------------- main ---------------------------------- */
-  buildHtml(section: HTMLElement) {
-    this.destroy()
-
-    this._section = section
-    this._slidesContainer = section.querySelector<HTMLElement>("[data-craft-slides]")
-    this._contentContainer = section.querySelector<HTMLElement>("[data-craft-content]")
-    this._slides = Array.from(section.querySelectorAll<HTMLElement>("[data-craft-slide]"))
-
-    if (!this._slidesContainer || !this._contentContainer || this._slides.length === 0) return
-
-    // each slide needs 30% of viewport height of scroll distance
-    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
-    section.style.height = `${this._totalScrollHeight}px`
-
-    this._scrollHandler = () => this.onScroll()
-    Properties.lenis.on("scroll", this._scrollHandler)
-
-    const bubbleEl = section.querySelector<HTMLElement>("[data-bubble-link]")
-    if (bubbleEl) this._bubble = new BubbleLinkAnim(bubbleEl)
-  }
-
-  private onScroll() {
-    if (!this._section || !this._slidesContainer || !this._contentContainer) return
-
-    const scroll = Properties.lenis.scroll
-    const rect = this._section.getBoundingClientRect()
-    const sectionTop = rect.top + scroll
-    const scrollStart = sectionTop - 0.5 * window.innerHeight
-    const vh = window.innerHeight
-
-    // animate each slide: fly toward camera, fade in, deblur
-    this._slides.forEach((slide, index) => {
-      const progress = Math.min(1, Math.max(0, (scroll - scrollStart - index * vh * 0.2) / vh))
-
-      // Z translation: -300vh → +100vh
-      const z = 400 * progress - 300
-      slide.style.transform = `translate3d(0, 0, ${z}vh)`
-
-      // fade in during first half
-      slide.style.opacity = String(Math.min(1, 2 * progress))
-
-      // deblur: 20px → 0px during first half
-      const blur = 20 - 20 * Math.min(1, 2 * progress)
-      slide.style.filter = `blur(${blur}px)`
-    })
-
-    // content opacity: fade in then out
-    const scrollInto = scroll - sectionTop
-    const fadeOutThreshold = this._totalScrollHeight - 0.75 * vh
-
-    let opacity = 0
-    if (scrollInto < fadeOutThreshold) {
-      opacity = Math.min(1, Math.max(0, scrollInto / (0.5 * vh)))
-    } else {
-      const fadeOut = scrollInto - fadeOutThreshold
-      opacity = 1 - Math.min(1, Math.max(0, fadeOut / (0.25 * vh)))
-    }
-
-    this._contentContainer.style.opacity = String(opacity)
-    this._contentContainer.style.pointerEvents = opacity > 0 ? "auto" : "none"
-
-    // trigger bubble animation once when content fades in
-    if (opacity > 0.5 && this._bubble) {
-      this._bubble.trigger()
-    }
-  }
-
-  resize() {
-    if (!this._section || this._slides.length === 0) return
-    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
-    this._section.style.height = `${this._totalScrollHeight}px`
-  }
-
-  destroy() {
-    if (this._scrollHandler) {
-      Properties.lenis.off("scroll", this._scrollHandler)
-    }
-  }
-}
-
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class About {
   private _mm: gsap.MatchMedia | null = null
   private _typeTrigger: ScrollTrigger | null = null
@@ -999,6 +911,7 @@ class Services {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class TechStack {
   private _titleSplit: SplitText | null = null
   private _titleTrigger: ScrollTrigger | null = null
@@ -1205,6 +1118,7 @@ class Blog {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class Footer {
   private _headingSplit: SplitText | null = null
   private _descSplit: SplitText | null = null
@@ -1374,13 +1288,13 @@ export class HomeRenderer extends DefaultRenderer {
   // backgroundShader: BackgroundShader
   // heroShader: HeroShader
   work: Work
-  archives: Archives
-  craft: Craft
-  techStack: TechStack
+  // archives: Archives
+  craft: CraftSection | null = null
+  // techStack: TechStack
   services: Services
-  about: About
+  // about: About
   blog: Blog
-  footer: Footer
+  // footer: Footer
   // private _sceneBuilt = false
 
   // dom
@@ -1418,26 +1332,30 @@ export class HomeRenderer extends DefaultRenderer {
     const workSection = document.getElementById("work")
     if (workSection) this.work.buildHtml(workSection)
 
-    const archivesSection = document.getElementById("archives")
-    if (archivesSection) this.archives.buildHtml(archivesSection)
+    // const archivesSection = document.getElementById("archives")
+    // if (archivesSection) this.archives.buildHtml(archivesSection)
 
     const craftSection = document.getElementById("craft")
-    if (craftSection) this.craft.buildHtml(craftSection)
+    if (craftSection) {
+      this.craft?.destroy()
+      this.craft = new CraftSection(craftSection)
+      this.craft.init()
+    }
 
-    const techStackSection = document.getElementById("tech-stack")
-    if (techStackSection) this.techStack.buildHtml(techStackSection)
+    // const techStackSection = document.getElementById("tech-stack")
+    // if (techStackSection) this.techStack.buildHtml(techStackSection)
 
     const servicesSection = document.getElementById("services")
     if (servicesSection) this.services.buildHtml(servicesSection)
 
-    const aboutSection = document.getElementById("about")
-    if (aboutSection) this.about.buildHtml(aboutSection)
+    // const aboutSection = document.getElementById("about")
+    // if (aboutSection) this.about.buildHtml(aboutSection)
 
     const blogSection = document.getElementById("blog")
     if (blogSection) this.blog.buildHtml(blogSection)
 
-    const footerSection = document.getElementById("footer")
-    if (footerSection) this.footer.buildHtml(footerSection)
+    // const footerSection = document.getElementById("footer")
+    // if (footerSection) this.footer.buildHtml(footerSection)
   }
 
   enable(): void {
@@ -1464,13 +1382,14 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroBodySplit = null
     // this.heroShader.destroy()
     this.sceneDisposer.destroy()
-    this.archives.destroy()
-    this.craft.destroy()
-    this.techStack.destroy()
+    // this.archives.destroy()
+    this.craft?.destroy()
+    this.craft = null
+    // this.techStack.destroy()
     this.services.destroy()
-    this.about.destroy()
+    // this.about.destroy()
     this.blog.destroy()
-    this.footer.destroy()
+    // this.footer.destroy()
     Properties.composer.removePass(this.renderPass)
   }
 
@@ -1479,7 +1398,7 @@ export class HomeRenderer extends DefaultRenderer {
 
     // this.heroShader.resize(this.viewport)
     // this.work.resize(this.viewport)
-    this.craft.resize()
+    this.craft?.resize()
 
     // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
     Properties.lenis?.resize()
@@ -1588,13 +1507,12 @@ export class HomeRenderer extends DefaultRenderer {
     // this.backgroundShader = new BackgroundShader()
     // this.heroShader = new HeroShader()
     this.work = new Work()
-    this.archives = new Archives()
-    this.craft = new Craft()
-    this.techStack = new TechStack()
+    // this.archives = new Archives()
+    // this.techStack = new TechStack()
     this.services = new Services()
-    this.about = new About()
+    // this.about = new About()
     this.blog = new Blog()
-    this.footer = new Footer()
+    // this.footer = new Footer()
 
     this.setup()
     this.load()
