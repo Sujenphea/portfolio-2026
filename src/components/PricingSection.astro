@@ -6,15 +6,29 @@ interface Props {
   class?: string
 }
 
+const INCLUDES = [
+  "Websites, landing pages",
+  "SEO optimisation",
+  "Animation, Motion, 3D",
+  "Code ownership, no CMS lock-in",
+  "Figma to production code",
+  "Astro · Next.js · React · TypeScript",
+  "Mobile-first, every device",
+  "Unlimited revisions",
+  "Load time optimisation",
+  "Direct communication via Discord, Slack",
+  "Built by me, no outsourcing",
+]
+
 const { class: className } = Astro.props
 ---
 
-<section data-intro-section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
+<section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
   <div class={cn(sectionInnerCSS, "relative", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
     <!-- pricing -->
     <div class={cn("lg:col-span-full", "lg:grid lg:grid-cols-subgrid")}>
       <!-- title -->
-      <div class={cn("lg:col-span-5 lg:col-start-2 xl:col-span-6", "lg:self-baseline-last")}>
+      <div class={cn("lg:col-span-5 lg:col-start-2 xl:col-span-6 xl:col-start-2", "lg:self-baseline-last")}>
         <h2 class={cn("text-[24px] leading-[120%] lg:text-[32px]")}>Pricing. <br />No Surprise Fees.</h2>
       </div>
 
@@ -129,46 +143,35 @@ const { class: className } = Astro.props
     </div>
 
     <!-- includes -->
-    <div class={cn("mt-32 lg:mt-20", "lg:col-span-full", "lg:grid lg:grid-cols-subgrid", "hidden")}>
-      <div class={cn("lg:col-span-full xl:col-start-2")}>
+    <div class={cn("mt-32 lg:mt-20", "lg:col-span-full")}>
+      <div class={cn("mx-auto w-full max-w-[36em]", "flex flex-col items-center")}>
         <h2 class={cn("text-[24px] leading-[120%] lg:text-[32px]")}>What this includes</h2>
-      </div>
 
-      <!-- content -->
-      <div class={cn("mt-10", "lg:col-span-5 lg:col-start-2 xl:col-span-9 xl:col-start-3", "grid gap-x-4")}>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Websites, landing pages</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">SEO optimisation</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Animation, Motion, 3D</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Code ownership, no CMS lock-in</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Figma to production code</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Astro · Next.js · React · TypeScript</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Mobile-first, every device</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Unlimited revisions</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Load time optimisation</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Direct communication via Discord, Slack</div>
-        </div>
-        <div class="py-4 pl-6 lg:py-6 lg:pl-0">
-          <div class="leading-[100%] font-medium lg:text-[20px]">Built by me, no outsourcing</div>
-        </div>
+        <div class={cn("mt-6 h-px w-full", "bg-[#373737]/20")}></div>
+
+        <ul class={cn("mt-8 w-full", "flex list-none flex-col gap-3")}>
+          {
+            INCLUDES.map((item) => (
+              <li
+                class={cn(
+                  "flex items-baseline gap-3",
+                  "text-[14px] leading-[150%] text-[#373737] lg:text-[18px]"
+                )}
+              >
+                <span>{item}</span>
+                <span
+                  class={cn(
+                    "flex-1 -translate-y-[0.25em]",
+                    "border-b border-dotted border-[#373737]/40"
+                  )}
+                />
+                <span aria-hidden="true">✓</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class={cn("mt-8 h-px w-full", "bg-[#373737]/20")}></div>
       </div>
     </div>
   </div>
