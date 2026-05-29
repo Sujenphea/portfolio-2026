@@ -34,8 +34,8 @@ export class Nav {
   private hoverTl!: gsap.core.Timeline
   private toggleTl!: gsap.core.Timeline
 
-  // menu timeline + caches (rebuilt on resize)
-  private menuTl: gsap.core.Timeline | null = null
+  // currently-playing menu tween (open or close); replaced on every click
+  private activeMenuTl: gsap.core.Timeline | null = null
   private mobileSplits: SplitText[] = []
   private mobileChars: Element[] = []
   private desktopSplits: SplitText[] = []
@@ -166,111 +166,124 @@ export class Nav {
   }
 
   /* -------------------------- mobile menu morph + stagger -------------------------- */
+  // each open/close click kills the previous tween and builds a fresh forward-only
+  // tween. GSAP captures current values as "from" lazily, so resize and spam are
+  // both handled naturally — no cached state to invalidate.
 
-  private ensureMenuTl(): gsap.core.Timeline {
-    if (this.menuTl) return this.menuTl
-
-    console.log("dbg - build")
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    this.menuTl = reduced ? this.buildReducedMenuTl() : this.buildMenuTl()
-    return this.menuTl
-  }
-
-  private buildMenuTl(): gsap.core.Timeline {
-    // measure panel rect at build time (viewport coords)
+  private buildOpenTl(): gsap.core.Timeline {
     const panelRect = this.panel.getBoundingClientRect()
-    console.log("dbg - width , height: ", panelRect.width, panelRect.height, this.panel)
+    const vw = window.innerWidth
 
     const tl = gsap.timeline({
-      paused: true,
-      onStart: () => {
-        this.panel.hidden = false
-        this.panel.classList.remove("pointer-events-none")
-        this.applyFrameStart()
-      },
-      onReverseComplete: () => {
-        this.panel.hidden = true
-        this.panel.classList.add("pointer-events-none")
+      onComplete: () => {
+        // hand off to CSS so resize-while-open tracks viewport for free
+        gsap.set(this.frame, { clearProps: "top,right,left,width,height" })
       },
     })
 
-    // autoAlpha snaps on so the frame is visible for the whole morph
-    tl.to(this.frame, { autoAlpha: 1, duration: 0.1, ease: "none" }, 0)
-
-    // frame morph: viewport-coord position + size + per-corner radii
     tl.to(
       this.frame,
       {
         top: panelRect.top,
+        right: vw - panelRect.right,
         left: panelRect.left,
-        width: panelRect.width,
         height: panelRect.height,
         borderTopLeftRadius: 10,
         borderTopRightRadius: 24,
         borderBottomLeftRadius: 10,
         borderBottomRightRadius: 10,
+        autoAlpha: 1,
         duration: 0.6,
         ease: "power3.inOut",
       },
       0
     )
 
-    // nav link chars stagger in once frame is ~60% morphed
     tl.to(this.mobileChars, { yPercent: 0, autoAlpha: 1, duration: 0.3, ease: "power2.out", stagger: 0.01 }, 0.36)
-
-    // socials slide-up ~0.2s after nav chars start
     tl.to(this.socialItems, { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out", stagger: 0.06 }, 0.56)
 
     return tl
   }
 
-  private buildReducedMenuTl(): gsap.core.Timeline {
+  private buildCloseTl(): gsap.core.Timeline {
+    const btnRect = this.toggle.getBoundingClientRect()
+    const vw = window.innerWidth
+    const r = btnRect.width / 2
+
+    // pin inline pos to the frame's current visual rect so GSAP's lazy "from" capture
+    // matches what the user sees (CSS may currently own layout after a previous open's
+    // clearProps). without this, the border-radius "from" would be unknown and the
+    // top/right/left/height interpolation could jump on the first frame.
+    const currentRect = this.frame.getBoundingClientRect()
+    gsap.set(this.frame, {
+      top: currentRect.top,
+      right: vw - currentRect.right,
+      left: currentRect.left,
+      height: currentRect.height,
+    })
+
     const tl = gsap.timeline({
-      paused: true,
-      onStart: () => {
-        this.panel.hidden = false
-        this.panel.classList.remove("pointer-events-none")
-        // frame snaps to final state, no morph (viewport coords)
-        const panelRect = this.panel.getBoundingClientRect()
-        gsap.set(this.frame, {
-          top: panelRect.top,
-          left: panelRect.left,
-          width: panelRect.width,
-          height: panelRect.height,
-          borderTopLeftRadius: 10,
-          borderTopRightRadius: 24,
-          borderBottomLeftRadius: 10,
-          borderBottomRightRadius: 10,
-          autoAlpha: 1,
-        })
-        // snap items into place so the autoAlpha fade isn't fading hidden offset content
-        gsap.set(this.mobileChars, { yPercent: 0 })
-        gsap.set(this.socialItems, { yPercent: 0 })
-      },
-      onReverseComplete: () => {
+      onComplete: () => {
         this.panel.hidden = true
         this.panel.classList.add("pointer-events-none")
       },
     })
 
-    tl.to([this.mobileChars, this.socialItems].flat(), { autoAlpha: 1, duration: 0.2, ease: "none" }, 0)
+    tl.to(
+      this.frame,
+      {
+        top: btnRect.top,
+        right: vw - btnRect.right,
+        left: btnRect.left,
+        height: btnRect.height,
+        borderTopLeftRadius: r,
+        borderTopRightRadius: r,
+        borderBottomLeftRadius: r,
+        borderBottomRightRadius: r,
+        autoAlpha: 0,
+        duration: 0.6,
+        ease: "power3.inOut",
+      },
+      0
+    )
+
+    tl.to(this.mobileChars, { yPercent: 110, autoAlpha: 0, duration: 0.25, ease: "power2.in", stagger: 0.005 }, 0)
+    tl.to(this.socialItems, { yPercent: 30, autoAlpha: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 }, 0)
+
     return tl
   }
 
-  private applyFrameStart(): void {
-    const btnRect = this.toggle.getBoundingClientRect()
-    // frame is position: fixed, so coords are already viewport-relative
-    gsap.set(this.frame, {
-      top: btnRect.top,
-      left: btnRect.left,
-      width: btnRect.width,
-      height: btnRect.height,
-      borderTopLeftRadius: btnRect.width / 2,
-      borderTopRightRadius: btnRect.width / 2,
-      borderBottomLeftRadius: btnRect.width / 2,
-      borderBottomRightRadius: btnRect.width / 2,
-      autoAlpha: 0,
+  private buildReducedOpenTl(): gsap.core.Timeline {
+    const panelRect = this.panel.getBoundingClientRect()
+    const vw = window.innerWidth
+    const tl = gsap.timeline()
+    tl.set(this.frame, {
+      top: panelRect.top,
+      right: vw - panelRect.right,
+      left: panelRect.left,
+      height: panelRect.height,
+      borderTopLeftRadius: 10,
+      borderTopRightRadius: 24,
+      borderBottomLeftRadius: 10,
+      borderBottomRightRadius: 10,
+      autoAlpha: 1,
     })
+    tl.set(this.mobileChars, { yPercent: 0, autoAlpha: 1 })
+    tl.set(this.socialItems, { yPercent: 0, autoAlpha: 1 })
+    return tl
+  }
+
+  private buildReducedCloseTl(): gsap.core.Timeline {
+    const tl = gsap.timeline({
+      onComplete: () => {
+        this.panel.hidden = true
+        this.panel.classList.add("pointer-events-none")
+      },
+    })
+    tl.set(this.frame, { autoAlpha: 0 })
+    tl.set(this.mobileChars, { yPercent: 110, autoAlpha: 0 })
+    tl.set(this.socialItems, { yPercent: 30, autoAlpha: 0 })
+    return tl
   }
 
   /* -------------------------------- open/close -------------------------------- */
@@ -281,14 +294,24 @@ export class Nav {
     this.showNav()
     this.resetToggle()
     this.toggleTl.play()
-    this.ensureMenuTl().play()
+
+    this.activeMenuTl?.kill()
+    this.panel.hidden = false
+    this.panel.classList.remove("pointer-events-none")
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.activeMenuTl = reduced ? this.buildReducedOpenTl() : this.buildOpenTl()
   }
 
   private closeMenu(): void {
     this.isOpen = false
     this.setExpanded(false)
     this.toggleTl.reverse()
-    this.menuTl?.reverse()
+
+    this.activeMenuTl?.kill()
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.activeMenuTl = reduced ? this.buildReducedCloseTl() : this.buildCloseTl()
   }
 
   /* --------------------------- color (reactive) --------------------------- */
@@ -408,17 +431,16 @@ export class Nav {
   }
 
   resize(): void {
-    // hoverTl / toggleTl don't depend on viewport — leave them alone.
-    // menuTl bakes in panel.getBoundingClientRect() at build time, so rebuild it.
-    this.menuTl?.kill()
-    this.menuTl = null
+    // no-op for the menu: CSS owns the open-state layout via the frame's classes,
+    // and each new open/close click reads fresh rects and builds a fresh tween.
+    // hoverTl / toggleTl don't depend on viewport either.
   }
 
   destroy(): void {
     // timelines
     this.hoverTl?.kill()
     this.toggleTl?.kill()
-    this.menuTl?.kill()
+    this.activeMenuTl?.kill()
 
     // any tweens still in flight on managed targets
     gsap.killTweensOf([

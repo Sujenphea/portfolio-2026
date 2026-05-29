@@ -20,10 +20,16 @@ const { items } = Astro.props
   class={cn("fixed top-4 right-5 left-5 h-[calc(100vh-4rem)]", "pointer-events-none z-[0]", "xl:hidden")}
 >
   <div class="relative h-full">
-    <!-- morphing frame: bordered + bg, animates from hamburger rect to panel rect -->
+    <!-- morphing frame: bordered + bg. CSS positions it at the open state so once
+         the morph completes, GSAP clears inline styles and CSS owns resize. -->
     <div
       data-mobile-nav-frame
-      class={cn("absolute top-0 left-0", "pointer-events-none", "border border-[#373737]/50 bg-neutral-800")}
+      class={cn(
+        "fixed top-4 right-5 left-5 h-[calc(100vh-4rem)]",
+        "xl:hidden",
+        "pointer-events-none",
+        "border border-[#373737]/50 bg-neutral-800"
+      )}
     >
     </div>
 
