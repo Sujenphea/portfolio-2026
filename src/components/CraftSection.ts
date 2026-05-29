@@ -30,8 +30,6 @@ type ImageEntry = {
   baseOpacity: number
   factor: number
   mouseAmount: number
-  fadeStart: number
-  fadeEnd: number
   parallaxStart: number
   parallaxEnd: number
   parallaxRange: number
@@ -47,6 +45,7 @@ export class CraftSection {
   private _images: ImageEntry[] = []
 
   private _gridTrigger: ScrollTrigger | null = null
+  private _imagesTrigger: ScrollTrigger | null = null
   private _textTrigger: ScrollTrigger | null = null
   private _linesTrigger: ScrollTrigger | null = null
   private _bodySplit: SplitText | null = null
@@ -70,14 +69,12 @@ export class CraftSection {
         baseOpacity,
         factor: PARALLAX_FACTORS[size],
         mouseAmount: MOUSE_PARALLAX[size],
-        fadeStart: 0,
-        fadeEnd: 1,
         parallaxStart: 0,
         parallaxEnd: 1,
         parallaxRange: 0,
       })
 
-      gsap.set(wrapper, { opacity: 0 })
+      gsap.set(wrapper, { opacity: baseOpacity })
     })
   }
 
@@ -106,10 +103,6 @@ export class CraftSection {
       const top = rect.top + currentScroll
       const bottom = rect.bottom + currentScroll
 
-      // Fade: from when wrapper top crosses viewport bottom to when it reaches mid-viewport.
-      e.fadeStart = top - vh
-      e.fadeEnd = top - vh * 0.5
-
       // Parallax: spans from before wrapper enters bottom of viewport to after it leaves the top.
       e.parallaxStart = top - vh * (1 + e.factor)
       e.parallaxEnd = bottom + vh * e.factor - vh * 0.5
@@ -119,10 +112,6 @@ export class CraftSection {
 
   private _applyImageTransforms(scroll: number) {
     for (const e of this._images) {
-      const fadeSpan = e.fadeEnd - e.fadeStart
-      const fadeProgress = fadeSpan > 0 ? clamp01((scroll - e.fadeStart) / fadeSpan) : 1
-      e.wrapper.style.opacity = String(e.baseOpacity * fadeProgress)
-
       if (e.factor > 0) {
         const parallaxSpan = e.parallaxEnd - e.parallaxStart
         const t = parallaxSpan > 0 ? clamp01((scroll - e.parallaxStart) / parallaxSpan) : 0
@@ -130,6 +119,27 @@ export class CraftSection {
         e.scrollLayer.style.transform = `translate3d(0, ${y}px, 0)`
       }
     }
+  }
+
+  /* --------------------------- images fade in/out -------------------------- */
+  private _setupImagesFadeAnimation() {
+    const grid = queryOrNull<HTMLElement>("[data-craft-grid]", this._section)
+    if (!grid) return
+
+    gsap.set(grid, { opacity: 0 })
+
+    const tl = gsap.timeline()
+    tl.fromTo(grid, { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.3 })
+      .to(grid, { opacity: 1, ease: "none", duration: 0.4 })
+      .to(grid, { opacity: 0, ease: "none", duration: 0.3 })
+
+    this._imagesTrigger = ScrollTrigger.create({
+      trigger: this._section,
+      start: "top 40%",
+      end: "bottom 90%",
+      scrub: true,
+      animation: tl,
+    })
   }
 
   /* ----------------------------- text animations --------------------------- */
@@ -207,15 +217,18 @@ export class CraftSection {
     if (this._images.length === 0) return
 
     this._setupGridAnimation()
+    this._setupImagesFadeAnimation()
     this._setupTextAnimations()
     this._setupBodySplitAnimation()
   }
 
   destroy() {
     this._gridTrigger?.kill()
+    this._imagesTrigger?.kill()
     this._textTrigger?.kill()
     this._linesTrigger?.kill()
     this._gridTrigger = null
+    this._imagesTrigger = null
     this._textTrigger = null
     this._linesTrigger = null
 
