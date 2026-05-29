@@ -36,7 +36,14 @@ const { class: className } = Astro.props
     <div class={cn("mt-20 lg:mt-32 xl:mt-20", "flex flex-col", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
       <!-- left -->
       <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
-        <div class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-right")}>
+        <div
+          data-hero-left-text
+          class={cn(
+            "text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]",
+            "text-center lg:text-right",
+            "will-change-transform"
+          )}
+        >
           Frontend
         </div>
       </div>
@@ -47,15 +54,49 @@ const { class: className } = Astro.props
           "mb-6 lg:mb-0",
           "order-1 lg:order-2",
           "lg:col-span-3 xl:col-span-4 xl:col-start-5",
-          "h-[420px]",
-          "bg-[#eee]"
+          "h-[420px]"
         )}
       >
+        <div data-hero-stack class={cn("relative h-full w-full", "overflow-visible")}>
+          {
+            [
+              "/images/image-1HP4rCZNjiE2iBfgjbGRXLZu4JMJ8v.webp",
+              "/images/image-4odmGDqrQSQUkLmtIO3qisLYdL9DFg.webp",
+              "/images/image-AGLgnwhPy2LmmXVbBR8tXEJ0aYzo5u.webp",
+              "/images/image-EzQNCCV8X3VrL96zWUgjNlxbjPuTiK.webp",
+              "/images/image-gc7Ny5K8bI4ufLMNokakrAy5FBhSum.webp",
+            ].map((src, i) => (
+              <div
+                data-hero-card
+                data-hero-card-index={i}
+                class={cn(
+                  "absolute top-1/2 left-1/2",
+                  "h-[360px] w-[270px]",
+                  "overflow-hidden rounded-[8px]",
+                  "shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)]",
+                  "bg-[#eee]",
+                  "will-change-transform select-none"
+                )}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  width="540"
+                  height="720"
+                  loading="eager"
+                  decoding="async"
+                  draggable="false"
+                  class={cn("pointer-events-none h-full w-full object-cover")}
+                />
+              </div>
+            ))
+          }
+        </div>
       </div>
 
       <!-- right -->
       <div class={cn("order-3", "relative lg:col-span-2 xl:col-start-9")}>
-        <div class="lg:absolute lg:bottom-0">
+        <div data-hero-right-text class={cn("will-change-transform", "lg:absolute lg:bottom-0")}>
           <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-left")}>
             Developer
           </p>

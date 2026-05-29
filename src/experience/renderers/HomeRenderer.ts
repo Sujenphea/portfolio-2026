@@ -15,6 +15,7 @@ import {
   Vector3,
 } from "three"
 import { CraftSection } from "../../components/CraftSection"
+import { HeroImageStack } from "../../components/HeroSection"
 import { PricingSection } from "../../components/PricingSection"
 import { WorkHoverPreview } from "../../components/WorkSection"
 import { WORKS } from "../../constants/Works"
@@ -1351,6 +1352,7 @@ export class HomeRenderer extends DefaultRenderer {
   // dom
   private _heroIntroTl: gsap.core.Timeline | null = null
   private _heroBodySplit: SplitText | null = null
+  private _heroStack: HeroImageStack | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1379,6 +1381,13 @@ export class HomeRenderer extends DefaultRenderer {
 
     // const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
     // if (heroEl) this.heroShader.buildHtml(heroEl)
+
+    const heroSection = document.querySelector<HTMLElement>("[data-hero-section]")
+    if (heroSection) {
+      this._heroStack?.destroy()
+      this._heroStack = new HeroImageStack(heroSection)
+      this._heroStack.init()
+    }
 
     const workSection = document.getElementById("work")
     if (workSection) this.work.buildHtml(workSection)
@@ -1438,6 +1447,8 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroIntroTl = null
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
+    this._heroStack?.destroy()
+    this._heroStack = null
     // this.heroShader.destroy()
     this.sceneDisposer.destroy()
     // this.archives.destroy()
