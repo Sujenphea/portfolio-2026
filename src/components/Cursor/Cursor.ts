@@ -1,3 +1,4 @@
+import gsap from "gsap"
 import { queryOrThrow } from "../../utils/utils"
 import { type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
@@ -6,14 +7,31 @@ export class CursorManager {
   private shape: HTMLElement
   private label: HTMLElement
 
+  private xTo: (x: number) => void
+  private yTo: (y: number) => void
+
+  lastPointer = { x: 0, y: 0 }
+
+  private boundPointerMove = (e: PointerEvent) => {
+    this.lastPointer.x = e.clientX
+    this.lastPointer.y = e.clientY
+    this.xTo(e.clientX)
+    this.yTo(e.clientY)
+  }
+
   constructor() {
     this.root = queryOrThrow<HTMLElement>("[data-cursor-root]")
     this.shape = queryOrThrow<HTMLElement>("[data-cursor-shape]", this.root)
     this.label = queryOrThrow<HTMLElement>("[data-cursor-label]", this.root)
+
+    this.xTo = gsap.quickTo(this.root, "x", { duration: 0.25, ease: "power3" })
+    this.yTo = gsap.quickTo(this.root, "y", { duration: 0.25, ease: "power3" })
+
+    window.addEventListener("pointermove", this.boundPointerMove, { passive: true })
   }
 
   show(): void {
-    // implemented in Task 4
+    gsap.to(this.root, { opacity: 1, duration: 0.2, ease: "power2.out" })
   }
 
   morph(variant: CursorVariant): void {
@@ -26,7 +44,9 @@ export class CursorManager {
   }
 
   destroy(): void {
-    // implemented in Task 7
+    window.removeEventListener("pointermove", this.boundPointerMove)
+    gsap.killTweensOf(this.root)
+    gsap.killTweensOf(this.shape)
   }
 }
 

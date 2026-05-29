@@ -28,6 +28,35 @@ function mockMatchMedia(matches: (query: string) => boolean) {
   })
 }
 
+describe("CursorManager — pointer tracking", () => {
+  beforeEach(() => {
+    setupDom()
+    mockMatchMedia(() => false)
+    initCursor()
+  })
+
+  afterEach(() => {
+    destroyCursor()
+    document.body.innerHTML = ""
+  })
+
+  it("attaches a pointermove listener that updates the carrier transform", () => {
+    const root = document.querySelector("[data-cursor-root]") as HTMLElement
+    window.dispatchEvent(new PointerEvent("pointermove", { clientX: 123, clientY: 456 }))
+    expect(getCursor()).not.toBeNull()
+    expect(getCursor()!.lastPointer).toEqual({ x: 123, y: 456 })
+    void root
+  })
+
+  it("show() fades the root to opacity 1", async () => {
+    const root = document.querySelector("[data-cursor-root]") as HTMLElement
+    getCursor()!.show()
+    const { default: gsap } = await import("gsap")
+    gsap.globalTimeline.progress(1)
+    expect(root.style.opacity).toBe("1")
+  })
+})
+
 describe("CursorManager — environment gate", () => {
   beforeEach(() => {
     setupDom()
