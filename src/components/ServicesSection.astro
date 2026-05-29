@@ -59,17 +59,15 @@ const { class: className } = Astro.props
       </div>
 
       <!-- description -->
-      <div class={cn("hidden lg:block", "sticky top-1/2 h-[50px]", "lg:col-span-3")}>
+      <div class={cn("hidden lg:block", "sticky top-1/2 h-fit", "lg:col-span-3")}>
         {
           SERVICES.map((service, i) => (
             <div
               data-services-description
               data-index={i}
-              class={cn("absolute inset-0", "-translate-y-1/2", "opacity-0 will-change-transform")}
+              class={cn(i === 0 ? "relative" : "absolute inset-0", "opacity-0 will-change-transform")}
             >
-              <div class="relative">
-                <p class="max-w-[20em] leading-[150%] xl:text-[18px]">{service.description}</p>
-              </div>
+              <p class="max-w-[20em] leading-[150%] xl:text-[18px]">{service.description}</p>
             </div>
           ))
         }
