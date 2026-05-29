@@ -170,6 +170,22 @@ export class Nav {
   // tween. GSAP captures current values as "from" lazily, so resize and spam are
   // both handled naturally — no cached state to invalidate.
 
+  private pinFrameToButtonRect(): void {
+    const btnRect = this.toggle.getBoundingClientRect()
+    const r = btnRect.width / 2
+    const vw = window.innerWidth
+    gsap.set(this.frame, {
+      top: btnRect.top,
+      right: vw - btnRect.right,
+      left: btnRect.left,
+      height: btnRect.height,
+      borderTopLeftRadius: r,
+      borderTopRightRadius: r,
+      borderBottomLeftRadius: r,
+      borderBottomRightRadius: r,
+    })
+  }
+
   private buildOpenTl(): gsap.core.Timeline {
     const panelRect = this.panel.getBoundingClientRect()
     const vw = window.innerWidth
@@ -178,9 +194,11 @@ export class Nav {
       onComplete: () => {
         // hand off to CSS so resize-while-open tracks viewport for free
         gsap.set(this.frame, { clearProps: "top,right,left,width,height" })
+        this.activeMenuTl = null
       },
     })
 
+    tl.to(this.frame, { autoAlpha: 1, duration: 0.2, ease: "power3.inOut" }, 0)
     tl.to(
       this.frame,
       {
@@ -192,7 +210,6 @@ export class Nav {
         borderTopRightRadius: 24,
         borderBottomLeftRadius: 10,
         borderBottomRightRadius: 10,
-        autoAlpha: 1,
         duration: 0.6,
         ease: "power3.inOut",
       },
@@ -226,6 +243,7 @@ export class Nav {
       onComplete: () => {
         this.panel.hidden = true
         this.panel.classList.add("pointer-events-none")
+        this.activeMenuTl = null
       },
     })
 
@@ -241,14 +259,14 @@ export class Nav {
         borderBottomLeftRadius: r,
         borderBottomRightRadius: r,
         autoAlpha: 0,
-        duration: 0.6,
-        ease: "power3.inOut",
+        duration: 0.3,
+        ease: "power2.in",
       },
       0
     )
 
-    tl.to(this.mobileChars, { yPercent: 110, autoAlpha: 0, duration: 0.25, ease: "power2.in", stagger: 0.005 }, 0)
-    tl.to(this.socialItems, { yPercent: 30, autoAlpha: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 }, 0)
+    tl.to(this.mobileChars, { yPercent: 110, autoAlpha: 0, duration: 0.3, ease: "power2.out", stagger: 0.005 }, 0)
+    tl.to(this.socialItems, { yPercent: 30, autoAlpha: 0, duration: 0.3, ease: "power2.out", stagger: 0.03 }, 0)
 
     return tl
   }
@@ -278,6 +296,7 @@ export class Nav {
       onComplete: () => {
         this.panel.hidden = true
         this.panel.classList.add("pointer-events-none")
+        this.activeMenuTl = null
       },
     })
     tl.set(this.frame, { autoAlpha: 0 })
@@ -295,9 +314,16 @@ export class Nav {
     this.resetToggle()
     this.toggleTl.play()
 
+    // if no menu tween is running, we're transitioning from idle (either initial state
+    // or after a fully-completed open/close). pin inline to button rect so the open
+    // tween's lazy "from" capture is the hamburger position — otherwise it'd read
+    // whatever CSS or stale inline says (typically the panel rect → no morph).
+    const fromIdle = this.activeMenuTl === null
     this.activeMenuTl?.kill()
     this.panel.hidden = false
     this.panel.classList.remove("pointer-events-none")
+
+    if (fromIdle) this.pinFrameToButtonRect()
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.activeMenuTl = reduced ? this.buildReducedOpenTl() : this.buildOpenTl()
