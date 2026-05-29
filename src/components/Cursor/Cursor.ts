@@ -1,6 +1,6 @@
 import gsap from "gsap"
 import { queryOrThrow } from "../../utils/utils"
-import { type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
+import { VARIANTS, type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
 export class CursorManager {
   private root: HTMLElement
@@ -11,6 +11,8 @@ export class CursorManager {
   private yTo: (y: number) => void
 
   lastPointer = { x: 0, y: 0 }
+  currentVariant: CursorVariant = "default"
+  private shapeTween: gsap.core.Tween | null = null
 
   private boundPointerMove = (e: PointerEvent) => {
     this.lastPointer.x = e.clientX
@@ -35,8 +37,22 @@ export class CursorManager {
   }
 
   morph(variant: CursorVariant): void {
-    void variant
-    // implemented in Task 5
+    const target = VARIANTS[variant]
+    this.currentVariant = variant
+    this.label.innerHTML = target.labelHtml
+
+    this.shapeTween?.progress(1).kill()
+    this.shapeTween = gsap.to(this.shape, {
+      width: target.width,
+      height: target.height,
+      paddingLeft: target.paddingInline,
+      paddingRight: target.paddingInline,
+      borderRadius: target.borderRadius,
+      backgroundColor: target.background,
+      color: target.color,
+      duration: 0.35,
+      ease: "power3.out",
+    })
   }
 
   reset(): void {
@@ -45,6 +61,7 @@ export class CursorManager {
 
   destroy(): void {
     window.removeEventListener("pointermove", this.boundPointerMove)
+    this.shapeTween?.kill()
     gsap.killTweensOf(this.root)
     gsap.killTweensOf(this.shape)
   }

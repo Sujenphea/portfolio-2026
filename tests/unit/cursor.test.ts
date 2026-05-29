@@ -35,9 +35,11 @@ describe("CursorManager — pointer tracking", () => {
     initCursor()
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     destroyCursor()
     document.body.innerHTML = ""
+    const { default: gsap } = await import("gsap")
+    gsap.globalTimeline.clear()
   })
 
   it("attaches a pointermove listener that updates the carrier transform", () => {
@@ -83,5 +85,49 @@ describe("CursorManager — environment gate", () => {
     mockMatchMedia(() => false)
     initCursor()
     expect(getCursor()).toBeInstanceOf(CursorManager)
+  })
+})
+
+describe("CursorManager — morph engine", () => {
+  beforeEach(() => {
+    setupDom()
+    mockMatchMedia(() => false)
+    initCursor()
+  })
+
+  afterEach(() => {
+    destroyCursor()
+    document.body.innerHTML = ""
+  })
+
+  it("morph('view') swaps the label html immediately and sets the target variant", () => {
+    const label = document.querySelector("[data-cursor-label]") as HTMLElement
+    getCursor()!.morph("view")
+    expect(label.innerHTML).toBe("View")
+    expect(getCursor()!.currentVariant).toBe("view")
+  })
+
+  it("morph('arrow') swaps the label to the inline svg", () => {
+    const label = document.querySelector("[data-cursor-label]") as HTMLElement
+    getCursor()!.morph("arrow")
+    expect(label.innerHTML).toContain("<svg")
+    expect(getCursor()!.currentVariant).toBe("arrow")
+  })
+
+  it("morph kills the in-flight shape tween before starting a new one", async () => {
+    const { default: gsap } = await import("gsap")
+    const shape = document.querySelector("[data-cursor-shape]") as HTMLElement
+    getCursor()!.morph("view")
+    const firstTween = gsap.getTweensOf(shape)[0]
+    getCursor()!.morph("arrow")
+    expect(firstTween.progress()).toBeGreaterThanOrEqual(1) // killed tweens report as complete
+  })
+
+  it("reset() returns to the default variant", () => {
+    const label = document.querySelector("[data-cursor-label]") as HTMLElement
+    getCursor()!.morph("view")
+    getCursor()!.reset()
+    expect(getCursor()!.currentVariant).toBe("default")
+    expect(label.innerHTML).toBe("")
   })
 })
