@@ -8,6 +8,7 @@ import { NotFoundDomManager } from "../domManagers/NotFoundDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
 import { destroyCursor, getCursor, initCursor } from "../components/Cursor/Cursor"
+import { Nav } from "../components/Nav"
 import { Input } from "../utils/input"
 import { Properties } from "../utils/properties"
 import { RAFCollection } from "../utils/RAFCollection"
@@ -21,6 +22,7 @@ class AppManager {
   // components
   preloaderManager: PreloaderManager
   pageDomController: PageDomController
+  nav: Nav | null = null
 
   // variables
   size = { width: 0, height: 0 }
@@ -86,6 +88,7 @@ class AppManager {
       Properties.domScrollManager?.resize()
 
       this.gl.resize(newWidth, newHeight)
+      this.nav?.resize()
     }
   }
 
@@ -168,6 +171,13 @@ class AppManager {
     this.pageDomController.register("case-study/atlas", (root) => new CaseStudyDomManager(root))
     this.pageDomController.register("404", (root) => new NotFoundDomManager(root))
 
+    // nav (persists across routes)
+    const navRoot = document.querySelector("[data-main-nav]")
+    if (navRoot instanceof HTMLElement) {
+      this.nav = new Nav(navRoot)
+      this.nav.init()
+    }
+
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()
     Properties.loader.onBeforeResolve.addOnce(this.onInitialAssetsLoaded.bind(this))
@@ -201,6 +211,8 @@ class AppManager {
     Properties.lenis?.destroy()
     Properties.loader?.destroy()
     this.pageDomController?.destroy()
+    this.nav?.destroy()
+    this.nav = null
     Properties.cursorManager = null
     destroyCursor()
 
