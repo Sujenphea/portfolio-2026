@@ -93,6 +93,16 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "PPNeueMontrealMono";
+  src:
+    url("/fonts/PPNeueMontrealMono/PPNeueMontrealMono-Regular.woff2") format("woff2"),
+    url("/fonts/PPNeueMontrealMono/PPNeueMontrealMono-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   button,
   input,
@@ -135,7 +145,8 @@
     "Noto Color Emoji";
   --font-serif: "PPNeueMontreal", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
-    "PPNeueMontreal", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    "PPNeueMontrealMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
 
   --breakpoint-sm: 320px;
   --breakpoint-md: 480px;
@@ -280,6 +291,11 @@ button {
   to {
     transform: translateY(calc(-100% - var(--gap)));
   }
+}
+
+/* -------------------------------- receipt --------------------------------- */
+.receipt-ink {
+  text-shadow: 0.4px 0 0 rgba(55, 55, 55, 0.35);
 }
 
 /* --------------------------------- noise ---------------------------------- */

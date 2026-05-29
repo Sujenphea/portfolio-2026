@@ -144,7 +144,7 @@ const { class: className } = Astro.props
 
     <!-- includes -->
     <div class={cn("mt-32 lg:mt-40", "lg:col-span-full")}>
-      <div data-pricing-includes class={cn("relative mx-auto w-[500px]", "flex flex-col items-center")}>
+      <div data-pricing-includes class={cn("relative mx-auto w-full max-w-[380px]", "flex flex-col items-center")}>
         <!-- decor top -->
         <div class={cn("absolute inset-x-0 top-0 -translate-y-full", "w-full text-[#ede8e0]")}>
           <svg viewBox="0 0 500 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -155,15 +155,34 @@ const { class: className } = Astro.props
         </div>
 
         <!-- title -->
-        <div class={cn("w-full bg-[#ede8e0]", "pt-20 pb-16", "flex justify-center")}>
-          <h2 class={cn("text-center text-[24px] leading-[120%] lg:text-[32px]")}>
-            What's included <br />in my package ...
-          </h2>
+        <div
+          class={cn(
+            "w-full",
+            "px-10 pt-14 pb-10",
+            "flex flex-col items-center gap-1",
+            "bg-[#ede8e0]",
+            "font-mono uppercase"
+          )}
+        >
+          <div class={cn("text-[28px] leading-[100%] font-bold tracking-[0.04em]", "receipt-ink")}>
+            Included in my package
+          </div>
+
+          <div
+            class={cn(
+              "mt-4 w-full",
+              "flex items-baseline justify-between",
+              "text-[11px] tracking-[0.15em] text-[#373737]/70"
+            )}
+          >
+            <span>Invoice #2026&#8209;0042</span>
+            <span>2026&#8209;05&#8209;29</span>
+          </div>
         </div>
 
         <!-- perforation -->
         <div class={cn("w-full text-[#ede8e0]")}>
-          <svg width="500" height="16" viewBox="0 0 500 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="block w-full" viewBox="0 0 500 16" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"
@@ -175,20 +194,50 @@ const { class: className } = Astro.props
         <!-- content -->
         <ul
           data-pricing-includes-list
-          class={cn("w-full pt-16 pb-20", "flex list-none flex-col items-center gap-3", "bg-[#ede8e0]")}
+          class={cn(
+            "w-full",
+            "px-10 pt-12 pb-16",
+            "flex list-none flex-col gap-4",
+            "bg-[#ede8e0]",
+            "font-mono uppercase"
+          )}
         >
           {
             INCLUDES.map((item) => (
-              <li
-                class={cn(
-                  "flex items-baseline gap-3",
-                  "text-center text-[14px] leading-[150%] text-[#373737] lg:text-[18px]"
-                )}
-              >
-                <span>{item}</span>
+              <li class={cn("flex items-baseline gap-2", "receipt-ink text-[12px] tracking-[0.05em] text-[#373737]")}>
+                <span class="min-w-0 break-words">{item}</span>
+                <span
+                  aria-hidden="true"
+                  class={cn(
+                    "min-w-[2ch] flex-1 -translate-y-[0.25em]",
+                    "border-b border-dotted border-[#373737]/40"
+                  )}
+                />
+                <span class="shrink-0 text-[20px] opacity-60" aria-label="Included">
+                  ✓
+                </span>
               </li>
             ))
           }
+
+          <li
+            class={cn(
+              "mt-6 flex items-baseline gap-2",
+              "receipt-ink text-[14px] font-bold tracking-[0.08em] text-[#373737]"
+            )}
+          >
+            <span class="shrink-0">Total</span>
+            <span
+              aria-hidden="true"
+              class={cn("min-w-[2ch] flex-1 -translate-y-[0.25em]", "border-b border-dotted border-[#373737]/60")}
+            />
+            <span class="min-w-0 break-words text-right">No balance due</span>
+          </li>
+
+          <li class={cn("my-8 text-center text-[10px] tracking-[0.4em] text-[#373737]/40")}>* * *</li>
+
+          <li class={cn("text-center text-[11px] tracking-[0.2em] text-[#373737]/70")}>Thank you for your interest</li>
+          <li class={cn("text-center text-[10px] tracking-[0.2em] text-[#373737]/40")}>Retain for your records</li>
         </ul>
 
         <!-- decor bottom -->
