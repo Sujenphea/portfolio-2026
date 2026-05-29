@@ -133,3 +133,60 @@ describe("CursorManager — morph engine", () => {
     expect(label.innerHTML).toBe("")
   })
 })
+
+describe("CursorManager — declarative data-cursor", () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <a id="view-link" href="#" data-cursor="view">view link</a>
+      <a id="arrow-link" href="#" data-cursor="arrow">arrow link</a>
+      <span id="plain">plain</span>
+      <div data-cursor-root style="opacity:0">
+        <div data-cursor-shape style="width:8px;height:8px">
+          <span data-cursor-label></span>
+        </div>
+      </div>
+    `
+    mockMatchMedia(() => false)
+    initCursor()
+  })
+
+  afterEach(() => {
+    destroyCursor()
+    document.body.innerHTML = ""
+  })
+
+  it("morphs to the variant on pointerover of a [data-cursor] element", () => {
+    const link = document.getElementById("view-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("view")
+  })
+
+  it("does not morph on pointerover of a plain element", () => {
+    const plain = document.getElementById("plain") as HTMLElement
+    plain.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("default")
+  })
+
+  it("resets on pointerout when leaving the element entirely", () => {
+    const link = document.getElementById("view-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    link.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("default")
+  })
+
+  it("does not reset when pointerout moves into a descendant", () => {
+    document.body.innerHTML = `
+      <a id="parent" href="#" data-cursor="view"><span id="child">x</span></a>
+      <div data-cursor-root style="opacity:0">
+        <div data-cursor-shape style="width:8px;height:8px"><span data-cursor-label></span></div>
+      </div>
+    `
+    destroyCursor()
+    initCursor()
+    const parent = document.getElementById("parent") as HTMLElement
+    const child = document.getElementById("child") as HTMLElement
+    parent.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    parent.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: child }))
+    expect(getCursor()!.currentVariant).toBe("view")
+  })
+})

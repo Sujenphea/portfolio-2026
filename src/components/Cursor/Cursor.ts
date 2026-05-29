@@ -21,6 +21,22 @@ export class CursorManager {
     this.yTo(e.clientY)
   }
 
+  private boundPointerOver = (e: PointerEvent) => {
+    const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-cursor]") : null
+    if (!target) return
+    const variant = target.dataset.cursor as CursorVariant | undefined
+    if (!variant || !(variant in VARIANTS)) return
+    this.morph(variant)
+  }
+
+  private boundPointerOut = (e: PointerEvent) => {
+    const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-cursor]") : null
+    if (!target) return
+    const related = e.relatedTarget instanceof Node ? e.relatedTarget : null
+    if (related && target.contains(related)) return
+    this.reset()
+  }
+
   constructor() {
     this.root = queryOrThrow<HTMLElement>("[data-cursor-root]")
     this.shape = queryOrThrow<HTMLElement>("[data-cursor-shape]", this.root)
@@ -30,6 +46,8 @@ export class CursorManager {
     this.yTo = gsap.quickTo(this.root, "y", { duration: 0.25, ease: "power3" })
 
     window.addEventListener("pointermove", this.boundPointerMove, { passive: true })
+    document.addEventListener("pointerover", this.boundPointerOver)
+    document.addEventListener("pointerout", this.boundPointerOut)
   }
 
   show(): void {
@@ -61,6 +79,8 @@ export class CursorManager {
 
   destroy(): void {
     window.removeEventListener("pointermove", this.boundPointerMove)
+    document.removeEventListener("pointerover", this.boundPointerOver)
+    document.removeEventListener("pointerout", this.boundPointerOut)
     this.shapeTween?.kill()
     gsap.killTweensOf(this.root)
     gsap.killTweensOf(this.shape)
