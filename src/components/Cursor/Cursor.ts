@@ -13,6 +13,7 @@ export class CursorManager {
   lastPointer = { x: 0, y: 0 }
   currentVariant: CursorVariant = "default"
   private shapeTween: gsap.core.Tween | null = null
+  private locked = false
 
   private boundPointerMove = (e: PointerEvent) => {
     this.lastPointer.x = e.clientX
@@ -22,19 +23,21 @@ export class CursorManager {
   }
 
   private boundPointerOver = (e: PointerEvent) => {
+    if (this.locked) return
     const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-cursor]") : null
     if (!target) return
     const variant = target.dataset.cursor as CursorVariant | undefined
     if (!variant || !(variant in VARIANTS)) return
-    this.morph(variant)
+    this.applyVariant(variant)
   }
 
   private boundPointerOut = (e: PointerEvent) => {
+    if (this.locked) return
     const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-cursor]") : null
     if (!target) return
     const related = e.relatedTarget instanceof Node ? e.relatedTarget : null
     if (related && target.contains(related)) return
-    this.reset()
+    this.applyVariant("default")
   }
 
   constructor() {
@@ -55,6 +58,16 @@ export class CursorManager {
   }
 
   morph(variant: CursorVariant): void {
+    this.locked = true
+    this.applyVariant(variant)
+  }
+
+  reset(): void {
+    this.locked = false
+    this.applyVariant("default")
+  }
+
+  private applyVariant(variant: CursorVariant): void {
     const target = VARIANTS[variant]
     this.currentVariant = variant
     this.label.innerHTML = target.labelHtml
@@ -71,10 +84,6 @@ export class CursorManager {
       duration: 0.35,
       ease: "power3.out",
     })
-  }
-
-  reset(): void {
-    this.morph("default")
   }
 
   destroy(): void {

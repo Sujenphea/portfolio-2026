@@ -190,3 +190,36 @@ describe("CursorManager — declarative data-cursor", () => {
     expect(getCursor()!.currentVariant).toBe("view")
   })
 })
+
+describe("CursorManager — imperative lock", () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <a id="arrow-link" href="#" data-cursor="arrow">arrow link</a>
+      <div data-cursor-root style="opacity:0">
+        <div data-cursor-shape style="width:8px;height:8px"><span data-cursor-label></span></div>
+      </div>
+    `
+    mockMatchMedia(() => false)
+    initCursor()
+  })
+
+  afterEach(() => {
+    destroyCursor()
+    document.body.innerHTML = ""
+  })
+
+  it("imperative morph locks the variant against the delegated listener", () => {
+    getCursor()!.morph("view")
+    const link = document.getElementById("arrow-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("view")
+  })
+
+  it("reset() releases the lock", () => {
+    getCursor()!.morph("view")
+    getCursor()!.reset()
+    const link = document.getElementById("arrow-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("arrow")
+  })
+})
