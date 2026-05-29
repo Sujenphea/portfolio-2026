@@ -11,15 +11,37 @@ export class WorkHoverPreview {
   // gsap
   private _xTo?: gsap.QuickToFunc
   private _yTo?: gsap.QuickToFunc
+  private _rotationXTo?: gsap.QuickToFunc
+  private _rotationYTo?: gsap.QuickToFunc
 
   // variables
   private _visible = false
   private _activeIndex = -1
+  private _oldPosX = 0
+  private _oldPosY = 0
+  private _idleTimer = 0
+  private _reducedMotion = false
 
   /* -------------------------------- functions ------------------------------- */
   private _onPointerMove = (e: PointerEvent) => {
     this._xTo?.(e.clientX)
     this._yTo?.(e.clientY)
+
+    if (this._visible && !this._reducedMotion) {
+      const dx = e.clientX - this._oldPosX
+      const dy = e.clientY - this._oldPosY
+      this._rotationYTo?.(dx * 2)
+      this._rotationXTo?.(-dy * 2)
+
+      window.clearTimeout(this._idleTimer)
+      this._idleTimer = window.setTimeout(() => {
+        this._rotationYTo?.(0)
+        this._rotationXTo?.(0)
+      }, 66)
+    }
+
+    this._oldPosX = e.clientX
+    this._oldPosY = e.clientY
   }
 
   private _trackStep = 0
@@ -33,7 +55,10 @@ export class WorkHoverPreview {
 
     if (!this._visible) {
       this._visible = true
+      this._oldPosX = e.clientX
+      this._oldPosY = e.clientY
       gsap.set(this._positionEl!, { x: e.clientX, y: e.clientY })
+      gsap.set(this._scaleEl!, { rotationX: 0, rotationY: 0 })
       gsap.set(this._trackEl!, { yPercent: -index * this._trackStep })
       gsap.to(this._scaleEl!, {
         scale: 1,
@@ -56,6 +81,9 @@ export class WorkHoverPreview {
     if (!this._visible) return
     this._visible = false
     this._activeIndex = -1
+    window.clearTimeout(this._idleTimer)
+    this._rotationYTo?.(0)
+    this._rotationXTo?.(0)
     gsap.to(this._scaleEl!, {
       scale: 0,
       opacity: 0,
@@ -87,12 +115,25 @@ export class WorkHoverPreview {
     this._trackEl = trackEl
     this._rows = rows
     this._trackStep = trackEl.children.length > 0 ? 100 / trackEl.children.length : 0
+    this._reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-    gsap.set(scaleEl, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 })
+    gsap.set(scaleEl, {
+      xPercent: -50,
+      yPercent: -50,
+      scale: 0,
+      opacity: 0,
+      transformPerspective: 1500,
+      rotationX: 0,
+      rotationY: 0,
+    })
     gsap.set(trackEl, { yPercent: 0 })
 
     this._xTo = gsap.quickTo(positionEl, "x", { duration: 0.3, ease: "power3.out" })
     this._yTo = gsap.quickTo(positionEl, "y", { duration: 0.3, ease: "power3.out" })
+    if (!this._reducedMotion) {
+      this._rotationYTo = gsap.quickTo(scaleEl, "rotationY", { duration: 1.8, ease: "power4" })
+      this._rotationXTo = gsap.quickTo(scaleEl, "rotationX", { duration: 1.8, ease: "power4" })
+    }
 
     this._sectionInner?.addEventListener("pointermove", this._onPointerMove)
     this._sectionInner?.addEventListener("pointerleave", this._onSectionLeave)
@@ -104,6 +145,8 @@ export class WorkHoverPreview {
     this._sectionInner?.removeEventListener("pointerleave", this._onSectionLeave)
     this._rows.forEach((row) => row.removeEventListener("pointerenter", this._onRowEnter))
 
+    window.clearTimeout(this._idleTimer)
+
     const targets = [this._positionEl, this._scaleEl, this._trackEl].filter(Boolean) as HTMLElement[]
     if (targets.length) gsap.killTweensOf(targets)
 
@@ -113,6 +156,8 @@ export class WorkHoverPreview {
     this._rows = []
     this._xTo = undefined
     this._yTo = undefined
+    this._rotationXTo = undefined
+    this._rotationYTo = undefined
     this._visible = false
     this._activeIndex = -1
   }
