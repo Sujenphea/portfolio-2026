@@ -19,12 +19,17 @@ const { items } = Astro.props
   data-mobile-nav-panel
   class={cn("fixed top-4 right-5 left-5 h-[calc(100vh-4rem)]", "pointer-events-none z-[0]", "xl:hidden")}
 >
-  <div class={cn("relative h-full pt-10", "overflow-hidden rounded-tl-[10px] rounded-tr-[24px] rounded-b-[10px]")}>
-    <div data-mobile-nav-bg class="absolute inset-0 bg-neutral-800"></div>
+  <div class="relative h-full">
+    <!-- morphing frame: bordered + bg, animates from hamburger rect to panel rect -->
+    <div
+      data-mobile-nav-frame
+      class={cn("absolute top-0 left-0", "pointer-events-none", "border border-[#373737]/50 bg-neutral-800")}
+    >
+    </div>
 
     <div
       data-mobile-nav-content
-      class={cn(sectionInnerCSS, "relative z-[1] h-full", "p-6", "flex flex-col justify-between")}
+      class={cn(sectionInnerCSS, "relative z-[1] h-full pt-10", "p-6", "flex flex-col justify-between")}
     >
       <div class="flex flex-col gap-2">
         {
@@ -44,18 +49,18 @@ const { items } = Astro.props
           href={"/#footer"}
           class={cn("overflow-hidden px-2 py-3", "text-[40px] leading-none font-medium")}
         >
-          <span>Get in Touch</span>
+          <p data-main-nav-mobile-label>Get in Touch</p>
         </a>
       </div>
 
-      <!-- right: socials -->
-      <div class="flex flex-col justify-start gap-2">
-        <div class="text-[14px] text-[#878787]">Socials</div>
+      <!-- socials -->
+      <div data-mobile-nav-socials class="flex flex-col justify-start gap-2">
+        <div data-mobile-nav-social-item class="text-[14px] text-[#878787]">Socials</div>
 
         <div class={cn("flex flex-col justify-start gap-2", "text-[18px] text-white")}>
-          <div class="py-1">Twitter</div>
-          <div class="py-1">LinkedIn</div>
-          <div class="py-1">Instagram</div>
+          <div data-mobile-nav-social-item class="py-1">Twitter</div>
+          <div data-mobile-nav-social-item class="py-1">LinkedIn</div>
+          <div data-mobile-nav-social-item class="py-1">Instagram</div>
         </div>
       </div>
     </div>

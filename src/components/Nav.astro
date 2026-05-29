@@ -26,7 +26,7 @@ const navItems = [
   if (nav) {
     const toggle = nav.querySelector("[data-main-nav-toggle]") as HTMLButtonElement
     const panel = nav.querySelector("[data-mobile-nav-panel]") as HTMLElement
-    const panelBg = nav.querySelector("[data-mobile-nav-bg]") as HTMLElement
+    const frame = nav.querySelector("[data-mobile-nav-frame]") as HTMLElement
     const dot = nav.querySelector("[data-main-nav-toggle-dot]") as HTMLElement
     const lines = nav.querySelector("[data-main-nav-toggle-lines]") as HTMLElement
     const topLine = nav.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement
@@ -45,8 +45,8 @@ const navItems = [
     const { resetToggle, setExpanded, toggleTl } = initNavToggle(toggleEls, isOpenFn)
 
     /* ----- mobile menu ----- */
-    const { mobileLinks, chars } = initNavMenu(nav, { panel, panelBg })
-    const menuTl = buildMenuTimeline({ panel, panelBg }, chars)
+    const { mobileLinks, chars, socialItems } = initNavMenu(nav, { panel, frame, toggle })
+    const menuTl = buildMenuTimeline({ panel, frame, toggle, chars, socialItems })
 
     /* ----- open / close ----- */
     const openMenu = () => {
