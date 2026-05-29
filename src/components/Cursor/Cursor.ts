@@ -1,7 +1,5 @@
 import { queryOrThrow } from "../../utils/utils"
-import { VARIANTS, type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
-
-let _cursor: CursorManager | null = null
+import { type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
 export class CursorManager {
   private root: HTMLElement
@@ -18,7 +16,8 @@ export class CursorManager {
     // implemented in Task 4
   }
 
-  morph(_variant: CursorVariant): void {
+  morph(variant: CursorVariant): void {
+    void variant
     // implemented in Task 5
   }
 
@@ -30,6 +29,8 @@ export class CursorManager {
     // implemented in Task 7
   }
 }
+
+let _cursor: CursorManager | null = null
 
 export function initCursor(): void {
   if (_cursor) return
