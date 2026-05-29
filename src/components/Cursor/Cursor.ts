@@ -2,6 +2,8 @@ import gsap from "gsap"
 import { queryOrThrow } from "../../utils/utils"
 import { VARIANTS, type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
+const DECLARATIVE_DEBOUNCE_MS = 40
+
 export class CursorManager {
   private root: HTMLElement
   private shape: HTMLElement
@@ -14,6 +16,7 @@ export class CursorManager {
   currentVariant: CursorVariant = "default"
   private shapeTween: gsap.core.Tween | null = null
   private locked = false
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null
 
   private boundPointerMove = (e: PointerEvent) => {
     this.lastPointer.x = e.clientX
@@ -28,7 +31,7 @@ export class CursorManager {
     if (!target) return
     const variant = target.dataset.cursor as CursorVariant | undefined
     if (!variant || !(variant in VARIANTS)) return
-    this.applyVariant(variant)
+    this.requestVariant(variant)
   }
 
   private boundPointerOut = (e: PointerEvent) => {
@@ -37,7 +40,11 @@ export class CursorManager {
     if (!target) return
     const related = e.relatedTarget instanceof Node ? e.relatedTarget : null
     if (related && target.contains(related)) return
-    this.applyVariant("default")
+    if (related instanceof Element) {
+      const relatedCursor = related.closest<HTMLElement>("[data-cursor]")
+      if (relatedCursor && relatedCursor !== target) return
+    }
+    this.requestVariant("default")
   }
 
   constructor() {
@@ -58,16 +65,43 @@ export class CursorManager {
   }
 
   morph(variant: CursorVariant): void {
+    this.clearPending()
     this.locked = true
     this.applyVariant(variant)
   }
 
   reset(): void {
+    this.clearPending()
     this.locked = false
     this.applyVariant("default")
   }
 
+  private clearPending(): void {
+    if (this.pendingTimer !== null) {
+      clearTimeout(this.pendingTimer)
+      this.pendingTimer = null
+    }
+  }
+
+  private requestVariant(variant: CursorVariant): void {
+    if (this.currentVariant === variant) {
+      if (this.pendingTimer !== null) {
+        clearTimeout(this.pendingTimer)
+        this.pendingTimer = null
+      }
+      return
+    }
+    if (this.pendingTimer !== null) {
+      clearTimeout(this.pendingTimer)
+    }
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = null
+      this.applyVariant(variant)
+    }, DECLARATIVE_DEBOUNCE_MS)
+  }
+
   private applyVariant(variant: CursorVariant): void {
+    if (this.currentVariant === variant) return
     const target = VARIANTS[variant]
     this.currentVariant = variant
     this.label.innerHTML = target.labelHtml
@@ -87,6 +121,7 @@ export class CursorManager {
   }
 
   destroy(): void {
+    this.clearPending()
     window.removeEventListener("pointermove", this.boundPointerMove)
     document.removeEventListener("pointerover", this.boundPointerOver)
     document.removeEventListener("pointerout", this.boundPointerOut)

@@ -132,10 +132,20 @@ describe("CursorManager — morph engine", () => {
     expect(getCursor()!.currentVariant).toBe("default")
     expect(label.innerHTML).toBe("")
   })
+
+  it("re-applying the same variant is a no-op (no tween restart)", async () => {
+    const { default: gsap } = await import("gsap")
+    const shape = document.querySelector("[data-cursor-shape]") as HTMLElement
+    getCursor()!.morph("view")
+    const firstTween = gsap.getTweensOf(shape)[0]
+    getCursor()!.morph("view") // same variant
+    expect(gsap.getTweensOf(shape)).toContain(firstTween)
+  })
 })
 
 describe("CursorManager — declarative data-cursor", () => {
   beforeEach(() => {
+    vi.useFakeTimers()
     document.body.innerHTML = `
       <a id="view-link" href="#" data-cursor="view">view link</a>
       <a id="arrow-link" href="#" data-cursor="arrow">arrow link</a>
@@ -151,6 +161,7 @@ describe("CursorManager — declarative data-cursor", () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     destroyCursor()
     document.body.innerHTML = ""
   })
@@ -158,19 +169,23 @@ describe("CursorManager — declarative data-cursor", () => {
   it("morphs to the variant on pointerover of a [data-cursor] element", () => {
     const link = document.getElementById("view-link") as HTMLAnchorElement
     link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     expect(getCursor()!.currentVariant).toBe("view")
   })
 
   it("does not morph on pointerover of a plain element", () => {
     const plain = document.getElementById("plain") as HTMLElement
     plain.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     expect(getCursor()!.currentVariant).toBe("default")
   })
 
   it("resets on pointerout when leaving the element entirely", () => {
     const link = document.getElementById("view-link") as HTMLAnchorElement
     link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     link.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     expect(getCursor()!.currentVariant).toBe("default")
   })
 
@@ -186,8 +201,33 @@ describe("CursorManager — declarative data-cursor", () => {
     const parent = document.getElementById("parent") as HTMLElement
     const child = document.getElementById("child") as HTMLElement
     parent.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     parent.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: child }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     expect(getCursor()!.currentVariant).toBe("view")
+  })
+
+  it("debounces declarative variant changes by ~40ms", () => {
+    const link = document.getElementById("view-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    expect(getCursor()!.currentVariant).toBe("default") // pending, not applied yet
+    vi.advanceTimersByTime(45)
+    expect(getCursor()!.currentVariant).toBe("view")
+  })
+
+  it("does not flash default when crossing between two [data-cursor] elements", () => {
+    const viewLink = document.getElementById("view-link") as HTMLAnchorElement
+    const arrowLink = document.getElementById("arrow-link") as HTMLAnchorElement
+
+    viewLink.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    expect(getCursor()!.currentVariant).toBe("view")
+
+    // pointerout from view-link toward arrow-link should NOT queue a default reset
+    viewLink.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: arrowLink }))
+    arrowLink.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: viewLink }))
+    vi.advanceTimersByTime(45)
+    expect(getCursor()!.currentVariant).toBe("arrow")
   })
 })
 
@@ -216,10 +256,40 @@ describe("CursorManager — imperative lock", () => {
   })
 
   it("reset() releases the lock", () => {
+    vi.useFakeTimers()
     getCursor()!.morph("view")
     getCursor()!.reset()
     const link = document.getElementById("arrow-link") as HTMLAnchorElement
     link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45) // > DECLARATIVE_DEBOUNCE_MS (40)
     expect(getCursor()!.currentVariant).toBe("arrow")
+    vi.useRealTimers()
+  })
+
+  it("imperative morph clears a pending debounced declarative change", () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = `
+      <a id="view-link" href="#" data-cursor="view">view link</a>
+      <div data-cursor-root style="opacity:0">
+        <div data-cursor-shape style="width:8px;height:8px"><span data-cursor-label></span></div>
+      </div>
+    `
+    destroyCursor()
+    initCursor()
+
+    const link = document.getElementById("view-link") as HTMLAnchorElement
+    link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    // pending "view"; not yet applied
+    expect(getCursor()!.currentVariant).toBe("default")
+
+    // imperative morph wins and clears the pending timer
+    getCursor()!.morph("arrow")
+    expect(getCursor()!.currentVariant).toBe("arrow")
+
+    // even after the debounce window, the pending "view" should not fire
+    vi.advanceTimersByTime(60)
+    expect(getCursor()!.currentVariant).toBe("arrow")
+
+    vi.useRealTimers()
   })
 })
