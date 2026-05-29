@@ -47,9 +47,7 @@ export class CraftSection {
   private _images: ImageEntry[] = []
 
   private _gridTrigger: ScrollTrigger | null = null
-  private _textVisibilityTrigger: ScrollTrigger | null = null
-  private _textEnterTrigger: ScrollTrigger | null = null
-  private _textExitTrigger: ScrollTrigger | null = null
+  private _textTrigger: ScrollTrigger | null = null
   private _linesTrigger: ScrollTrigger | null = null
   private _bodySplit: SplitText | null = null
 
@@ -137,34 +135,23 @@ export class CraftSection {
   /* ----------------------------- text animations --------------------------- */
   private _setupTextAnimations() {
     if (!this._textContainer) return
-    const vh = window.innerHeight
+    const target = this._textContainer
 
-    gsap.set(this._textContainer, { y: -60, opacity: 0, pointerEvents: "none" })
+    gsap.set(target, { y: 60, opacity: 0, pointerEvents: "none" })
 
-    this._textVisibilityTrigger = ScrollTrigger.create({
+    const animateIn = () => gsap.to(target, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", overwrite: true })
+    const animateOut = () => gsap.to(target, { y: -20, opacity: 0, duration: 0.4, ease: "power2.in", overwrite: true })
+    const animateOutBack = () =>
+      gsap.to(target, { y: 20, opacity: 0, duration: 0.4, ease: "power2.in", overwrite: true })
+
+    this._textTrigger = ScrollTrigger.create({
       trigger: this._section,
-      start: "top 60%",
-      end: "bottom 20%",
-      onEnter: () => gsap.to(this._textContainer!, { opacity: 1, duration: 0.3 }),
-      onLeave: () => gsap.to(this._textContainer!, { opacity: 0, duration: 0.3 }),
-      onEnterBack: () => gsap.to(this._textContainer!, { opacity: 1, duration: 0.3 }),
-      onLeaveBack: () => gsap.to(this._textContainer!, { opacity: 0, duration: 0.3 }),
-    })
-
-    this._textEnterTrigger = ScrollTrigger.create({
-      trigger: this._section,
-      start: "top bottom",
-      end: "top top",
-      scrub: true,
-      animation: gsap.fromTo(this._textContainer, { y: 300, force3D: true }, { y: 0, ease: "none", force3D: true }),
-    })
-
-    this._textExitTrigger = ScrollTrigger.create({
-      trigger: this._section,
-      start: "bottom bottom",
-      end: "bottom top",
-      scrub: true,
-      animation: gsap.fromTo(this._textContainer, { y: 0, force3D: true }, { y: -vh, ease: "none", force3D: true }),
+      start: "top 20%",
+      end: "bottom 80%",
+      onEnter: animateIn,
+      onLeave: animateOut,
+      onEnterBack: animateIn,
+      onLeaveBack: animateOutBack,
     })
   }
 
@@ -190,14 +177,15 @@ export class CraftSection {
         return gsap.to(split.lines, {
           y: "0%",
           opacity: 1,
-          stagger: 0.05,
+          duration: 0.6,
+          stagger: 0.08,
           ease: "power2.out",
           scrollTrigger: {
             id: "craft-lines-trigger",
             trigger: this._section,
-            start: "top 50%",
-            end: "top top",
-            scrub: 0.4,
+            start: "top 20%",
+            end: "bottom 20%",
+            toggleActions: "play reverse play reverse",
           },
         })
       },
@@ -225,14 +213,10 @@ export class CraftSection {
 
   destroy() {
     this._gridTrigger?.kill()
-    this._textVisibilityTrigger?.kill()
-    this._textEnterTrigger?.kill()
-    this._textExitTrigger?.kill()
+    this._textTrigger?.kill()
     this._linesTrigger?.kill()
     this._gridTrigger = null
-    this._textVisibilityTrigger = null
-    this._textEnterTrigger = null
-    this._textExitTrigger = null
+    this._textTrigger = null
     this._linesTrigger = null
 
     this._bodySplit?.revert()
