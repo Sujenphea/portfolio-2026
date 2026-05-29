@@ -89,11 +89,28 @@ const alignToFlex = (align?: "start" | "center" | "end") =>
 <section id="craft" class={cn(sectionCSS, "relative w-full", className)}>
   <div
     data-craft-text
-    class={cn("sticky top-0 h-screen w-full", "flex items-center justify-center", "pointer-events-none")}
+    class={cn("sticky top-0 h-screen w-full", "flex items-center justify-center")}
     style="backface-visibility: hidden;"
   >
     <div class="flex flex-col items-center gap-6 text-center">
-      <div class="text-[24px] font-medium lg:text-[48px]">Craft</div>
+      <button class={cn("relative", "group")}>
+        <div
+          class={cn(
+            "absolute inset-x-0 bottom-0 h-px",
+            "pointer-events-none",
+            "border-b border-[#373737]/50",
+            "origin-left scale-x-0",
+            "group-hover:scale-x-100",
+            "transition-transform duration-300 ease-out"
+          )}
+        >
+        </div>
+
+        <p class="text-[24px] font-medium lg:text-[48px]">
+          All Craft <sup class="text-[14px] font-normal lg:top-[-28px]">(11)</sup>
+        </p>
+      </button>
+
       <p
         data-craft-body
         class={cn("hidden lg:block", "max-w-[20em] text-center leading-[150%] text-[#373737] lg:text-[20px]")}
@@ -109,7 +126,8 @@ const alignToFlex = (align?: "start" | "center" | "end") =>
       "pt-[0vh]",
       "relative mx-auto max-w-[1440px]",
       "px-5 lg:px-[60px]",
-      "grid grid-cols-6 gap-x-5 lg:grid-cols-12"
+      "grid grid-cols-6 gap-x-5 lg:grid-cols-12",
+      "pointer-events-none"
     )}
   >
     {
