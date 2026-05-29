@@ -41,7 +41,7 @@ export class CursorManager {
     this.currentVariant = variant
     this.label.innerHTML = target.labelHtml
 
-    this.shapeTween?.progress(1).kill()
+    this.shapeTween?.kill()
     this.shapeTween = gsap.to(this.shape, {
       width: target.width,
       height: target.height,

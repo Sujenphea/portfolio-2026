@@ -119,8 +119,10 @@ describe("CursorManager — morph engine", () => {
     const shape = document.querySelector("[data-cursor-shape]") as HTMLElement
     getCursor()!.morph("view")
     const firstTween = gsap.getTweensOf(shape)[0]
+    expect(firstTween).toBeDefined()
     getCursor()!.morph("arrow")
-    expect(firstTween.progress()).toBeGreaterThanOrEqual(1) // killed tweens report as complete
+    // After kill, the original tween is no longer in GSAP's active list for the shape.
+    expect(gsap.getTweensOf(shape)).not.toContain(firstTween)
   })
 
   it("reset() returns to the default variant", () => {
