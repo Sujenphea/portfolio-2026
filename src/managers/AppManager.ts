@@ -125,6 +125,7 @@ class AppManager {
     Input.preInit()
 
     initCursor()
+    Properties.cursorManager = getCursor()
 
     // Initialize scroll
     Properties.lenis = new Lenis({
@@ -200,6 +201,7 @@ class AppManager {
     Properties.lenis?.destroy()
     Properties.loader?.destroy()
     this.pageDomController?.destroy()
+    Properties.cursorManager = null
     destroyCursor()
 
     // Clear RAF collection

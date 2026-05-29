@@ -9,8 +9,16 @@ type MenuElements = {
   toggle: HTMLElement
 }
 
+type BuildContext = {
+  panel: HTMLElement
+  frame: HTMLElement
+  toggle: HTMLElement
+  chars: Element[]
+  socialItems: HTMLElement[]
+}
+
 export function initNavMenu(nav: HTMLElement, els: MenuElements) {
-  const { frame } = els
+  const { panel, frame, toggle } = els
 
   const mobileLinks = Array.from(nav.querySelectorAll("[data-main-nav-mobile-item]")) as HTMLAnchorElement[]
   const mobileLabels = Array.from(nav.querySelectorAll("[data-main-nav-mobile-label]")) as HTMLElement[]
@@ -24,18 +32,34 @@ export function initNavMenu(nav: HTMLElement, els: MenuElements) {
   gsap.set(socialItems, { yPercent: 30, autoAlpha: 0 })
   gsap.set(frame, { autoAlpha: 0 })
 
-  return { mobileLinks, chars, socialItems }
+  let tl: gsap.core.Timeline | null = null
+  let dirty = false
+
+  const ensureTl = () => {
+    if (tl && !dirty) return tl
+    tl?.kill()
+    tl = buildMenuTimeline({ panel, frame, toggle, chars, socialItems })
+    dirty = false
+    return tl
+  }
+
+  // resize invalidates the cached timeline; next play() rebuilds with fresh dims
+  window.addEventListener("resize", () => {
+    dirty = true
+  })
+
+  return {
+    mobileLinks,
+    play: () => ensureTl().play(),
+    reverse: () => {
+      // close uses whatever tl was built for the open we're reversing — don't rebuild here
+      if (!tl) return
+      tl.reverse()
+    },
+  }
 }
 
-type BuildContext = {
-  panel: HTMLElement
-  frame: HTMLElement
-  toggle: HTMLElement
-  chars: Element[]
-  socialItems: HTMLElement[]
-}
-
-export function buildMenuTimeline(ctx: BuildContext) {
+function buildMenuTimeline(ctx: BuildContext) {
   const { panel, frame, toggle, chars, socialItems } = ctx
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -47,7 +71,6 @@ export function buildMenuTimeline(ctx: BuildContext) {
     onStart: () => {
       panel.hidden = false
       panel.classList.remove("pointer-events-none")
-      // re-measure button on every open; viewport may have changed
       applyFrameStart(frame, toggle)
     },
     onReverseComplete: () => {
@@ -59,14 +82,15 @@ export function buildMenuTimeline(ctx: BuildContext) {
   // autoAlpha snaps on so the frame is visible for the whole morph
   tl.to(frame, { autoAlpha: 1, duration: 0.1, ease: "none" }, 0)
 
-  // frame morph: position + size + per-corner radii
+  // frame morph: position + size + per-corner radii. Plain values resolve at
+  // build time; ensureTl() rebuilds on resize so dims stay fresh.
   tl.to(
     frame,
     {
       top: 0,
       left: 0,
-      width: () => panel.clientWidth,
-      height: () => panel.clientHeight,
+      width: panel.clientWidth,
+      height: panel.clientHeight,
       borderTopLeftRadius: 10,
       borderTopRightRadius: 24,
       borderBottomLeftRadius: 10,
@@ -78,7 +102,7 @@ export function buildMenuTimeline(ctx: BuildContext) {
   )
 
   // nav link chars stagger in once frame is ~60% morphed
-  tl.to(chars, { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out", stagger: 0.02 }, 0.36)
+  tl.to(chars, { yPercent: 0, autoAlpha: 1, duration: 0.3, ease: "power2.out", stagger: 0.01 }, 0.36)
 
   // socials slide-up ~0.2s after nav chars start
   tl.to(socialItems, { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out", stagger: 0.06 }, 0.56)

@@ -20,7 +20,7 @@ const navItems = [
 <script>
   import { initNavScroll, initDesktopLinkHovers } from "./NavScroll"
   import { initNavToggle } from "./NavToggle"
-  import { initNavMenu, buildMenuTimeline } from "./NavMenu"
+  import { initNavMenu } from "./NavMenu"
 
   const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
   if (nav) {
@@ -45,8 +45,7 @@ const navItems = [
     const { resetToggle, setExpanded, toggleTl } = initNavToggle(toggleEls, isOpenFn)
 
     /* ----- mobile menu ----- */
-    const { mobileLinks, chars, socialItems } = initNavMenu(nav, { panel, frame, toggle })
-    const menuTl = buildMenuTimeline({ panel, frame, toggle, chars, socialItems })
+    const { mobileLinks, play: menuPlay, reverse: menuReverse } = initNavMenu(nav, { panel, frame, toggle })
 
     /* ----- open / close ----- */
     const openMenu = () => {
@@ -55,14 +54,14 @@ const navItems = [
       scroll.show()
       resetToggle()
       toggleTl.play()
-      menuTl.play()
+      menuPlay()
     }
 
     const closeMenu = () => {
       isOpen = false
       setExpanded(false)
       toggleTl.reverse()
-      menuTl.reverse()
+      menuReverse()
     }
 
     /* ----- events ----- */
