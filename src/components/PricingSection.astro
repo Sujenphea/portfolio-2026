@@ -23,7 +23,7 @@ const INCLUDES = [
 const { class: className } = Astro.props
 ---
 
-<section class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
+<section id="pricing" class={cn(sectionCSS, className, "py-14 lg:py-30", "opacity-100")}>
   <div class={cn(sectionInnerCSS, "relative", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
     <!-- pricing -->
     <div class={cn("lg:col-span-full", "lg:grid lg:grid-cols-subgrid")}>
@@ -143,8 +143,8 @@ const { class: className } = Astro.props
     </div>
 
     <!-- includes -->
-    <div class={cn("mt-32 lg:mt-20", "lg:col-span-full")}>
-      <div class={cn("relative mx-auto w-[500px]", "flex flex-col items-center")}>
+    <div class={cn("mt-32 lg:mt-40", "lg:col-span-full")}>
+      <div data-pricing-includes class={cn("relative mx-auto w-[500px]", "flex flex-col items-center")}>
         <!-- decor top -->
         <div class={cn("absolute inset-x-0 top-0 -translate-y-full", "w-full text-[#ede8e0]")}>
           <svg viewBox="0 0 500 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -173,7 +173,10 @@ const { class: className } = Astro.props
         </div>
 
         <!-- content -->
-        <ul class={cn("w-full pt-16 pb-20", "flex list-none flex-col items-center gap-3", "bg-[#ede8e0]")}>
+        <ul
+          data-pricing-includes-list
+          class={cn("w-full pt-16 pb-20", "flex list-none flex-col items-center gap-3", "bg-[#ede8e0]")}
+        >
           {
             INCLUDES.map((item) => (
               <li
@@ -189,7 +192,10 @@ const { class: className } = Astro.props
         </ul>
 
         <!-- decor bottom -->
-        <div class={cn("absolute inset-x-0 bottom-0 translate-y-full", "w-full rotate-180 text-[#ede8e0]")}>
+        <div
+          data-pricing-includes-tear
+          class={cn("absolute inset-x-0 bottom-0 translate-y-full", "w-full rotate-180 text-[#ede8e0]")}
+        >
           <svg viewBox="0 0 500 14" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M500 14H0V0H11.6279C11.6279 4.51033 15.2721 8.16667 19.7674 8.16667C24.2628 8.16667 27.907 4.51033 27.907 0H37.2093C37.2093 4.51033 40.8535 8.16667 45.3488 8.16667C49.8442 8.16667 53.4884 4.51033 53.4884 0H62.7907C62.7907 4.51033 66.4349 8.16667 70.9302 8.16667C75.4256 8.16667 79.0698 4.51033 79.0698 0H88.3721C88.3721 4.51033 92.0163 8.16667 96.5116 8.16667C101.007 8.16667 104.651 4.51033 104.651 0H113.953C113.953 4.51033 117.598 8.16667 122.093 8.16667C126.588 8.16667 130.233 4.51033 130.233 0H139.535C139.535 4.51033 143.179 8.16667 147.674 8.16667C152.17 8.16667 155.814 4.51033 155.814 0H165.116C165.116 4.51033 168.76 8.16667 173.256 8.16667C177.751 8.16667 181.395 4.51033 181.395 0H190.698C190.698 4.51033 194.342 8.16667 198.837 8.16667C203.333 8.16667 206.977 4.51033 206.977 0H216.279C216.279 4.51033 219.923 8.16667 224.419 8.16667C228.914 8.16667 232.558 4.51033 232.558 0H241.86C241.86 4.51033 245.505 8.16667 250 8.16667C254.495 8.16667 258.14 4.51033 258.14 0H267.442C267.442 4.51033 271.086 8.16667 275.581 8.16667C280.077 8.16667 283.721 4.51033 283.721 0H293.023C293.023 4.51033 296.667 8.16667 301.163 8.16667C305.658 8.16667 309.302 4.51033 309.302 0H318.605C318.605 4.51033 322.249 8.16667 326.744 8.16667C331.24 8.16667 334.884 4.51033 334.884 0H344.186C344.186 4.51033 347.83 8.16667 352.326 8.16667C356.821 8.16667 360.465 4.51033 360.465 0H369.767C369.767 4.51033 373.412 8.16667 377.907 8.16667C382.402 8.16667 386.046 4.51033 386.046 0H395.349C395.349 4.51033 398.993 8.16667 403.488 8.16667C407.984 8.16667 411.628 4.51033 411.628 0H420.93C420.93 4.51033 424.574 8.16667 429.07 8.16667C433.565 8.16667 437.209 4.51033 437.209 0H446.512C446.512 4.51033 450.156 8.16667 454.651 8.16667C459.146 8.16667 462.791 4.51033 462.791 0H472.093C472.093 4.51033 475.737 8.16667 480.233 8.16667C484.728 8.16667 488.372 4.51033 488.372 0H500V14Z"

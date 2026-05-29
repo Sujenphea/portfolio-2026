@@ -15,6 +15,7 @@ import {
   Vector3,
 } from "three"
 import { CraftSection } from "../../components/CraftSection"
+import { PricingSection } from "../../components/PricingSection"
 import { WorkHoverPreview } from "../../components/WorkSection"
 import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
@@ -1290,6 +1291,7 @@ export class HomeRenderer extends DefaultRenderer {
   work: Work
   // archives: Archives
   craft: CraftSection | null = null
+  pricing: PricingSection | null = null
   // techStack: TechStack
   services: Services
   // about: About
@@ -1348,6 +1350,13 @@ export class HomeRenderer extends DefaultRenderer {
     const servicesSection = document.getElementById("services")
     if (servicesSection) this.services.buildHtml(servicesSection)
 
+    const pricingSection = document.getElementById("pricing")
+    if (pricingSection) {
+      this.pricing?.destroy()
+      this.pricing = new PricingSection(pricingSection)
+      this.pricing.init()
+    }
+
     // const aboutSection = document.getElementById("about")
     // if (aboutSection) this.about.buildHtml(aboutSection)
 
@@ -1385,6 +1394,8 @@ export class HomeRenderer extends DefaultRenderer {
     // this.archives.destroy()
     this.craft?.destroy()
     this.craft = null
+    this.pricing?.destroy()
+    this.pricing = null
     // this.techStack.destroy()
     this.services.destroy()
     // this.about.destroy()
