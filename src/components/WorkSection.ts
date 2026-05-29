@@ -3,6 +3,7 @@ import gsap from "gsap"
 export class WorkHoverPreview {
   private _section: HTMLElement
   private _sectionInner: HTMLElement | null
+  private _itemsContainer: HTMLElement | null
   private _positionEl?: HTMLElement
   private _scaleEl?: HTMLElement
   private _trackEl?: HTMLElement
@@ -97,6 +98,7 @@ export class WorkHoverPreview {
   constructor(section: HTMLElement) {
     this._section = section
     this._sectionInner = section.querySelector("[data-section-inner]") as HTMLElement | null
+    this._itemsContainer = section.querySelector("[data-work-items-container]") as HTMLElement | null
   }
 
   init() {
@@ -135,14 +137,14 @@ export class WorkHoverPreview {
       this._rotationXTo = gsap.quickTo(scaleEl, "rotationX", { duration: 1.8, ease: "power4" })
     }
 
-    this._sectionInner?.addEventListener("pointermove", this._onPointerMove)
-    this._sectionInner?.addEventListener("pointerleave", this._onSectionLeave)
+    this._itemsContainer?.addEventListener("pointermove", this._onPointerMove)
+    this._itemsContainer?.addEventListener("pointerleave", this._onSectionLeave)
     this._rows.forEach((row) => row.addEventListener("pointerenter", this._onRowEnter))
   }
 
   destroy() {
-    this._sectionInner?.removeEventListener("pointermove", this._onPointerMove)
-    this._sectionInner?.removeEventListener("pointerleave", this._onSectionLeave)
+    this._itemsContainer?.removeEventListener("pointermove", this._onPointerMove)
+    this._itemsContainer?.removeEventListener("pointerleave", this._onSectionLeave)
     this._rows.forEach((row) => row.removeEventListener("pointerenter", this._onRowEnter))
 
     window.clearTimeout(this._idleTimer)

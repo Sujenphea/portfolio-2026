@@ -18,7 +18,7 @@ const { class: className } = Astro.props
     </div>
 
     <!-- content -->
-    <div class={cn("mt-4", "lg:col-span-12", "grid grid-cols-subgrid")}>
+    <div data-work-items-container class={cn("mt-4", "lg:col-span-12", "grid grid-cols-subgrid")}>
       {
         WORKS.map((item, i) => (
           <div
@@ -58,10 +58,12 @@ const { class: className } = Astro.props
     </div>
 
     <!-- button -->
-    <div class={cn("mt-10", "lg:col-span-12", "flex justify-center", "hidden")}>
-      <div class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}>
-        View All Work <sup>(10)</sup>
-      </div>
+    <div class={cn("mt-10", "lg:col-span-12", "flex justify-center")}>
+      <button class={cn("relative", "px-10 py-4", "rounded-full border border-[#373737]/50")}>
+        <div class={cn("text-[16px] leading-[120%]")}>
+          View All Work <sup>(10)</sup>
+        </div>
+      </button>
     </div>
   </div>
 
@@ -72,10 +74,7 @@ const { class: className } = Astro.props
     aria-hidden="true"
     class={cn("fixed top-0 left-0 z-[100]", "pointer-events-none", "will-change-transform")}
   >
-    <div
-      data-work-images-scale
-      class={cn("aspect-[3/2] w-[25vw]", "scale-0 opacity-0", "will-change-transform")}
-    >
+    <div data-work-images-scale class={cn("aspect-[3/2] w-[25vw]", "scale-0 opacity-0", "will-change-transform")}>
       <div class={cn("absolute inset-0", "overflow-hidden bg-[#eee]")}>
         <!-- transform container -->
         <div data-work-images-track class={cn("w-full", "will-change-transform")}>
