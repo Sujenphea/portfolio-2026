@@ -70,24 +70,27 @@ const NOTES: BlogNote[] = [
             class="flex"
             style={`grid-column: ${note.colStart ? `${note.colStart} / span ${note.colSpan}` : `span ${note.colSpan}`};`}
           >
-            <div
-              data-blog-note
-              class={cn(
-                "h-[300px] w-full",
-                "px-5 py-6",
-                "flex flex-col justify-between gap-3",
-                "rounded-lg",
-                "text-sm"
-              )}
-              style={{
-                backgroundColor: note.color,
-              }}
-            >
+            <div data-blog-note-parallax class="w-full will-change-transform">
+              <div
+                data-blog-note
+                class={cn(
+                  "h-[300px] w-full",
+                  "px-5 py-6",
+                  "flex flex-col justify-between gap-3",
+                  "rounded-lg",
+                  "text-sm",
+                  "will-change-transform"
+                )}
+                style={{
+                  backgroundColor: note.color,
+                }}
+              >
               <div class={cn("text-[24px] leading-[120%] text-[#2a241d] xl:text-[28px]")}>{note.title}</div>
 
               <div class={cn("flex items-center justify-between gap-2", "text-[14px] leading-[140%] text-[#373737]")}>
                 <span>{note.date}</span>
                 <span>{note.readTime}</span>
+              </div>
               </div>
             </div>
           </div>

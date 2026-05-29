@@ -1054,6 +1054,11 @@ class Blog {
   private _tl: gsap.core.Timeline | null = null
   private _trigger: ScrollTrigger | null = null
   private _noteTriggers: ScrollTrigger[] = []
+  private _notes: HTMLElement[] = []
+  private _noteParallax: { el: HTMLElement; factor: number }[] = []
+  private _noteEnter: ((e: Event) => void) | null = null
+  private _noteLeave: ((e: Event) => void) | null = null
+  private _parallaxTrigger: ScrollTrigger | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
@@ -1108,14 +1113,58 @@ class Blog {
     }
 
     this._trigger = this._tl.scrollTrigger as ScrollTrigger
+
+    /* ------------------------------ notes setup ------------------------------ */
+    this._notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
+    const parallaxWrappers = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note-parallax]"))
+
+    if (this._notes.length === 0) return
+
+    // varied factor per card so they drift at slightly different rates
+    const factors = [0.06, -0.08, 0.05, -0.06, 0.07]
+    this._noteParallax = parallaxWrappers.map((el, i) => ({ el, factor: factors[i % factors.length] }))
+
+    // 1. quiet rise + stagger entrance
+    gsap.set(this._notes, { y: 24, opacity: 0 })
+    gsap.to(this._notes, {
+      y: 0,
+      opacity: 1,
+      duration: 0.7,
+      ease: "power3.out",
+      stagger: 0.06,
+      scrollTrigger: {
+        trigger: section,
+        start: "top 50%",
+        toggleActions: "play none none reverse",
+        scroller: Properties.lenis?.options?.wrapper || undefined,
+      },
+    })
   }
 
   destroy() {
     this._tl?.kill()
     this._trigger?.kill()
     this._noteTriggers.forEach((t) => t.kill())
+    this._noteTriggers = []
+    this._parallaxTrigger = null
     this._titleSplit?.revert()
     this._descSplit?.revert()
+
+    if (this._noteEnter && this._noteLeave) {
+      for (const card of this._notes) {
+        card.removeEventListener("mouseenter", this._noteEnter as EventListener)
+        card.removeEventListener("mouseleave", this._noteLeave as EventListener)
+      }
+    }
+    this._noteEnter = null
+    this._noteLeave = null
+
+    if (this._notes.length) gsap.killTweensOf(this._notes)
+    for (const p of this._noteParallax) {
+      p.el.style.transform = ""
+    }
+    this._notes = []
+    this._noteParallax = []
   }
 }
 
