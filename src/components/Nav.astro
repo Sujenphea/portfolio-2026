@@ -18,7 +18,7 @@ const navItems = [
 
 <script>
   import { initNavScroll, initDesktopLinkHovers } from "./NavScroll"
-  import { initNavToggle, buildToggleTimeline } from "./NavToggle"
+  import { initNavToggle } from "./NavToggle"
   import { initNavMenu, buildMenuTimeline } from "./NavMenu"
 
   const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
@@ -41,8 +41,7 @@ const navItems = [
 
     /* ----- hamburger toggle ----- */
     const toggleEls = { toggle, dot, lines, topLine, middleLine, bottomLine }
-    const { resetToggle, setExpanded } = initNavToggle(toggleEls, isOpenFn)
-    const toggleTl = buildToggleTimeline(toggleEls)
+    const { resetToggle, setExpanded, toggleTl } = initNavToggle(toggleEls, isOpenFn)
 
     /* ----- mobile menu ----- */
     const { mobileLinks, chars } = initNavMenu(nav, { panel, panelBg })
