@@ -29,7 +29,7 @@ const { items } = Astro.props
 
     <div
       data-mobile-nav-content
-      class={cn(sectionInnerCSS, "relative z-[1] h-full pt-10", "p-6", "flex flex-col justify-between")}
+      class={cn(sectionInnerCSS, "relative z-[1] h-full pt-14", "px-6 pb-6", "flex flex-col justify-between")}
     >
       <div class="flex flex-col gap-2">
         {
@@ -37,7 +37,7 @@ const { items } = Astro.props
             <a
               data-main-nav-mobile-item
               href={item.href}
-              class={cn("overflow-hidden px-2 py-3", "text-[40px] leading-none font-medium")}
+              class={cn("overflow-hidden px-2 py-3", "text-[32px] leading-none font-medium text-white")}
             >
               <p data-main-nav-mobile-label>{item.label}</p>
             </a>
@@ -47,7 +47,7 @@ const { items } = Astro.props
         <a
           data-main-nav-mobile-item
           href={"/#footer"}
-          class={cn("overflow-hidden px-2 py-3", "text-[40px] leading-none font-medium")}
+          class={cn("overflow-hidden px-2 py-3", "text-[32px] leading-none font-medium text-white")}
         >
           <p data-main-nav-mobile-label>Get in Touch</p>
         </a>

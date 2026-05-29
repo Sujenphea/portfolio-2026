@@ -16,7 +16,7 @@ export function initNavMenu(nav: HTMLElement, els: MenuElements) {
   const mobileLabels = Array.from(nav.querySelectorAll("[data-main-nav-mobile-label]")) as HTMLElement[]
   const socialItems = Array.from(nav.querySelectorAll("[data-mobile-nav-social-item]")) as HTMLElement[]
 
-  const splits = mobileLabels.map((label) => new SplitText(label, { type: "chars" }))
+  const splits = mobileLabels.map((label) => new SplitText(label, { type: "words,chars" }))
   const chars = splits.flatMap((s) => s.chars)
 
   // initial hidden state for everything that animates in
@@ -56,7 +56,10 @@ export function buildMenuTimeline(ctx: BuildContext) {
     },
   })
 
-  // frame morph: position + size + per-corner radii + autoAlpha
+  // autoAlpha snaps on so the frame is visible for the whole morph
+  tl.to(frame, { autoAlpha: 1, duration: 0.1, ease: "none" }, 0)
+
+  // frame morph: position + size + per-corner radii
   tl.to(
     frame,
     {
@@ -68,7 +71,6 @@ export function buildMenuTimeline(ctx: BuildContext) {
       borderTopRightRadius: 24,
       borderBottomLeftRadius: 10,
       borderBottomRightRadius: 10,
-      autoAlpha: 1,
       duration: 0.6,
       ease: "power3.inOut",
     },

@@ -7,6 +7,7 @@ import { HomeDomManager } from "../domManagers/HomeDomManager"
 import { NotFoundDomManager } from "../domManagers/NotFoundDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
+import { destroyCursor, getCursor, initCursor } from "../components/Cursor/Cursor"
 import { Input } from "../utils/input"
 import { Properties } from "../utils/properties"
 import { RAFCollection } from "../utils/RAFCollection"
@@ -33,6 +34,7 @@ class AppManager {
 
   /* --------------------------------- events --------------------------------- */
   onPushRoute(url: string) {
+    getCursor()?.reset()
     this.gl.onPushRoute(url)
   }
 
@@ -42,8 +44,8 @@ class AppManager {
 
   animateInContent() {
     this.gl.animateInContent()
-
     this.pageDomController.transitionIn()
+    getCursor()?.show()
   }
 
   onProgress(percent: number) {
@@ -122,6 +124,8 @@ class AppManager {
   constructor() {
     Input.preInit()
 
+    initCursor()
+
     // Initialize scroll
     Properties.lenis = new Lenis({
       autoRaf: false, // we’ll drive it manually
@@ -196,6 +200,7 @@ class AppManager {
     Properties.lenis?.destroy()
     Properties.loader?.destroy()
     this.pageDomController?.destroy()
+    destroyCursor()
 
     // Clear RAF collection
     RAFCollection.clear()

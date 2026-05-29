@@ -3,6 +3,7 @@ import { EffectComposer } from "postprocessing"
 import { Color, Vector2, WebGLRenderer } from "three"
 import { DomScrollManager } from "../managers/DomScrollManager"
 import { RouteManager } from "../managers/RouteManager"
+import type { CursorManager } from "../components/Cursor/Cursor"
 import { Loader } from "./loader"
 
 export class Properties {
@@ -44,4 +45,5 @@ export class Properties {
   static domScrollManager: DomScrollManager
   static routeManager: RouteManager
   static lenis: Lenis
+  static cursorManager: CursorManager | null = null
 }

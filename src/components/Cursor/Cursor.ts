@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { Properties } from "../../utils/properties"
 import { queryOrThrow } from "../../utils/utils"
 import { VARIANTS, type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
@@ -106,6 +107,7 @@ export function initCursor(): void {
   if (isTouch || reducedMotion) return
 
   _cursor = new CursorManager()
+  Properties.cursorManager = _cursor
 }
 
 export function getCursor(): CursorManager | null {
@@ -115,6 +117,7 @@ export function getCursor(): CursorManager | null {
 export function destroyCursor(): void {
   _cursor?.destroy()
   _cursor = null
+  Properties.cursorManager = null
 }
 
 export type { CursorVariant, CursorVariantConfig }
