@@ -188,3 +188,32 @@ test.describe("SPA Navigation", () => {
     }
   })
 })
+
+test.describe("morphing cursor", () => {
+  test.skip(({ isMobile }) => Boolean(isMobile), "cursor is gated off on touch devices")
+
+  test("morphs to View pill on work-row hover and resets on leave", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    const root = page.locator("[data-cursor-root]")
+    await expect(root).toBeVisible()
+
+    const shape = page.locator("[data-cursor-shape]")
+    const label = page.locator("[data-cursor-label]")
+
+    // Hover the first work row.
+    const target = page.locator('[data-cursor="view"]').first()
+    await target.scrollIntoViewIfNeeded()
+    await target.hover()
+
+    await expect(label).toHaveText("View")
+    await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeGreaterThan(40)
+
+    // Move pointer to top-left of the viewport (outside any data-cursor element).
+    await page.mouse.move(0, 0)
+
+    await expect(label).toHaveText("")
+    await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeLessThanOrEqual(12)
+  })
+})
