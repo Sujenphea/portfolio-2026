@@ -36,6 +36,17 @@ export class PreloaderManager {
     // ensure the final read is a clean "100"
     if (this._percentEl) this._percentEl.textContent = formatProgress(100)
 
+    // Reduced motion: the global GSAP timeline is frozen (timeScale 0, see webgl.ts), which
+    // stalls any tween with an explicit duration — so an animated exit would never reach its
+    // onComplete and the loader would hang. Hide instantly and dispatch the reveal directly.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.preloaderContainerEl.style.opacity = "0"
+      this.preloaderContainerEl.style.visibility = "hidden"
+      this.preloaderContainerEl.style.pointerEvents = "none"
+      Properties.loader.onLoadAnimationComplete.dispatch()
+      return
+    }
+
     const tl = gsap.timeline({
       onComplete: () => {
         Properties.loader.onLoadAnimationComplete.dispatch()
