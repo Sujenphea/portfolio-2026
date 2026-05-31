@@ -2,6 +2,7 @@
 import { WORKS } from "../constants/Works"
 import { textDisplayMd, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface Props {
   class?: string
@@ -60,11 +61,9 @@ const { class: className } = Astro.props
 
     <!-- button -->
     <div class={cn("mt-10", "lg:col-span-12", "flex justify-center")}>
-      <button data-cursor="fill" class={cn("relative", "px-10 py-4", "rounded-full border border-[#373737]/50")}>
-        <div class={cn("text-[16px] leading-[120%]")}>
-          View All Work <sup>(10)</sup>
-        </div>
-      </button>
+      <ButtonLink>
+        View All Work <sup>(10)</sup>
+      </ButtonLink>
     </div>
   </div>
 

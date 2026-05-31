@@ -1,6 +1,7 @@
 ---
 import { sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface NavItem {
   label: string
@@ -50,19 +51,9 @@ const { items } = Astro.props
     }
 
     <!-- contact -->
-    <a
-      data-main-nav-item
-      data-cursor="fill"
-      href={"/#footer"}
-      class={cn(
-        "px-3.5 py-2.5",
-        "relative overflow-hidden",
-        "text-[14px] leading-[100%] text-[#373737]",
-        "rounded-full border border-[#373737]/50"
-      )}
-    >
+    <ButtonLink href={"/#footer"} data-main-nav-item class={cn("px-3.5 py-2.5", "text-[14px] leading-[100%]")}>
       <span>Get in Touch</span>
-    </a>
+    </ButtonLink>
   </nav>
 
   <button

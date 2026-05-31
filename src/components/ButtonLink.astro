@@ -1,0 +1,70 @@
+---
+import { cn } from "../utils/utils"
+
+interface Props {
+  href?: string
+  type?: "button" | "submit" | "reset"
+  class?: string
+  [key: string]: unknown
+}
+
+const { href, type, class: className, ...rest } = Astro.props
+
+const classes = cn(
+  // structure
+  "relative isolate overflow-hidden",
+  "border-contentColor/50 rounded-full border",
+  // default sizing (overridable via class prop)
+  "px-10 py-4 text-[16px] leading-[120%]",
+  className
+)
+
+const fillClasses = "bg-contentColor pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+const labelWrap = "relative inline-block overflow-hidden align-bottom"
+const hoverLayer = "absolute inset-0 block text-bgColor"
+---
+
+{
+  href ? (
+    <a href={href} class={classes} data-button-link {...rest}>
+      <span class={fillClasses} data-btn-fill aria-hidden="true" />
+      <span class={labelWrap}>
+        <span class="block" data-btn-label-default>
+          <slot />
+        </span>
+        <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+          <slot />
+        </span>
+      </span>
+    </a>
+  ) : (
+    <button type={type ?? "button"} class={classes} data-button-link {...rest}>
+      <span class={fillClasses} data-btn-fill aria-hidden="true" />
+      <span class={labelWrap}>
+        <span class="block" data-btn-label-default>
+          <slot />
+        </span>
+        <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+          <slot />
+        </span>
+      </span>
+    </button>
+  )
+}
+
+<script>
+  import { ButtonLinkAnim } from "./ButtonLink"
+
+  function mountGlobalButtonLinks() {
+    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    document.querySelectorAll<HTMLElement>("[data-button-link]").forEach((el) => {
+      if (el.closest(".page")) return // page-scoped instances are owned by DomManagers
+      if (el.dataset.buttonLinkInit === "1") return
+      el.dataset.buttonLinkInit = "1"
+      new ButtonLinkAnim(el)
+    })
+  }
+
+  mountGlobalButtonLinks()
+</script>

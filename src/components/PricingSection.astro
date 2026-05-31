@@ -1,6 +1,7 @@
 ---
 import { textDisplayLg, textHeadingLg, textDesc, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface Props {
   class?: string
@@ -66,11 +67,7 @@ const { class: className } = Astro.props
             </div>
 
             <div class={cn("mt-16", "text-center")}>
-              <button
-                data-cursor="fill"
-                class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
-                >Get started</button
-              >
+              <ButtonLink>Get started</ButtonLink>
             </div>
           </div>
         </div>
@@ -98,11 +95,7 @@ const { class: className } = Astro.props
             </div>
 
             <div class={cn("mt-16", "text-center")}>
-              <button
-                data-cursor="fill"
-                class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
-                >Get started</button
-              >
+              <ButtonLink>Get started</ButtonLink>
             </div>
           </div>
         </div>
@@ -129,11 +122,7 @@ const { class: className } = Astro.props
             </div>
 
             <div class={cn("mt-16", "text-center")}>
-              <button
-                data-cursor="fill"
-                class={cn("px-10 py-4", "text-[16px] leading-[120%]", "rounded-full border border-[#373737]/50")}
-                >Get started</button
-              >
+              <ButtonLink>Get started</ButtonLink>
             </div>
           </div>
         </div>
