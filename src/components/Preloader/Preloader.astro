@@ -29,10 +29,10 @@ const stripCount = 6
   {/* content */}
   <div class={cn("relative h-full w-full", "flex items-center justify-center", "pointer-events-none")}>
     {/* hero counter */}
+    {/* role="img" + static label: the digits change ~60fps, so a live region would flood screen readers */}
     <div
       id="loader-percent"
-      role="status"
-      aria-live="polite"
+      role="img"
       aria-label="Loading"
       class={cn(
         "text-preloader-fg font-mono leading-none tracking-tight",

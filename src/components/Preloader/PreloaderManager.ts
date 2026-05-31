@@ -94,7 +94,15 @@ export class PreloaderManager {
     this.percent = { value: 0, smoothValue: 0 }
     this.preloaderContainerEl.style.opacity = "1"
     this.preloaderContainerEl.style.visibility = "visible"
-    if (this._percentEl) this._percentEl.textContent = formatProgress(0)
+
+    // undo any exit-timeline transforms so a retry starts from a clean curtain
+    if (this._percentEl) {
+      this._percentEl.textContent = formatProgress(0)
+      gsap.set(this._percentEl, { autoAlpha: 1 })
+    }
+    if (this._strips.length) {
+      gsap.set(this._strips, { yPercent: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 })
+    }
   }
 
   private handleTimeout = (payload: { context?: string } = {}) => {
