@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { DefaultRenderer } from "./DefaultRenderer"
+import { prefersReducedMotion } from "../../utils/motion"
 
 /* -------------------------------------------------------------------------- */
 /*                                    main                                    */
@@ -40,7 +41,12 @@ export class EmptyRenderer extends DefaultRenderer {
   transitionIn(): Promise<void> {
     const pageContainer = Properties.routeManager.domContainer
     gsap.killTweensOf(pageContainer)
-    // gsap.set(pageContainer, { autoAlpha: 0 })
+
+    // reduced motion: land visible immediately (no tweened fade to freeze on)
+    if (prefersReducedMotion()) {
+      gsap.set(pageContainer, { autoAlpha: 1 })
+      return Promise.resolve()
+    }
 
     return new Promise((resolve) => {
       gsap.to(pageContainer, {

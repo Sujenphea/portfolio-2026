@@ -18,6 +18,7 @@ import { CraftSection } from "../../components/CraftSection"
 import { HeroImageStack, HeroTitleCubes } from "../../components/HeroSection"
 import { PricingSection } from "../../components/PricingSection"
 import { WorkHoverPreview } from "../../components/WorkSection"
+import { prefersReducedMotion } from "../../utils/motion"
 import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -1539,10 +1540,8 @@ export class HomeRenderer extends DefaultRenderer {
 
     // reduced motion: a designed experience, not a hard pop. No transforms, no
     // pin, no scrub - the composition sits in its final layout and fades up once
-    // (opacity only, ~0.35s). We use the Web Animations API instead of GSAP here
-    // because the global GSAP timeline runs at timeScale 0 under reduced motion,
-    // which would freeze a tweened fade at opacity 0.
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // (opacity only, ~0.35s).
+    const reducedMotion = prefersReducedMotion()
     if (reducedMotion) {
       titleTl?.progress(1).kill()
       // land everything at its final visible layout, then fade the whole hero up
@@ -1550,7 +1549,7 @@ export class HomeRenderer extends DefaultRenderer {
         clearProps: "transform",
         autoAlpha: 1,
       })
-      sectionEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" })
+      gsap.fromTo(sectionEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "power2.out" })
       return Promise.resolve()
     }
 
