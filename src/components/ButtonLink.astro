@@ -17,7 +17,7 @@ const wrapperClasses = "relative isolate inline-block overflow-hidden align-bott
 // The interactive pill keeps the rounded outline; consumers override sizing
 // via the `class` prop. Padding/text live here so they affect the click target.
 const pillClasses = cn(
-  "relative",
+  "relative inline-flex items-center justify-center",
   "border-contentColor/50 rounded-full border",
   "px-10 py-4 text-[16px] leading-[120%]",
   className
@@ -27,12 +27,14 @@ const pillClasses = cn(
 // proud of the curve, breaking the pill silhouette when active.
 const fillClasses = "bg-contentColor pointer-events-none absolute inset-0 -z-10"
 
-const labelWrap = "relative inline-block overflow-hidden align-bottom"
+const labelWrap = "relative inline-block overflow-hidden align-center"
 const hoverLayer = "absolute inset-0 block text-bgColor"
 ---
 
 <span class={cn(wrapperClasses, "overflow-hidden rounded-full")} data-button-link>
   <span class={fillClasses} data-btn-fill aria-hidden="true"></span>
+
+  <!-- content -->
   {
     href ? (
       <a href={href} class={pillClasses} {...rest}>
