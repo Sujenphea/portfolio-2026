@@ -4,43 +4,40 @@ import { cn } from "../../utils/utils"
 export const preloaderContainerId = "loader-container"
 export const preloaderLoaderProgressId = "loader-progress"
 
-const images = [
-  "/images/image-1HP4rCZNjiE2iBfgjbGRXLZu4JMJ8v.webp",
-  "/images/image-4odmGDqrQSQUkLmtIO3qisLYdL9DFg.webp",
-  "/images/image-AGLgnwhPy2LmmXVbBR8tXEJ0aYzo5u.webp",
-  "/images/image-EzQNCCV8X3VrL96zWUgjNlxbjPuTiK.webp",
-  "/images/image-gc7Ny5K8bI4ufLMNokakrAy5FBhSum.webp",
-  "/images/image-Gicz9sguzBvs6Kcb5dCJwRUERtXV2T.webp",
-  "/images/image-GQTSZB6MR9TerpFZ3MJ5EiKuJ98LxK.webp",
-  "/images/image-npmUWuLEyeMRcbmYejuVKSVLrIGQpd.webp",
-  "/images/image-xy9uHHP7BPHjl3gy9HLHZ7xxiQbPgl.webp",
-]
+// number of curtain strips; kept in sync with PreloaderManager's strip query
+const stripCount = 6
 ---
 
-<div id={preloaderContainerId} class={cn("z-[20]", "fixed inset-0")}>
-  {/* bg */}
-  <div class={cn("absolute inset-0", "pointer-events-none select-none", "bg-bgColor")}></div>
+<div id={preloaderContainerId} class={cn("z-[20]", "fixed inset-0", "overflow-hidden")}>
+  {/* strip curtain — the dark loading screen, sliced into vertical strips that lift on exit */}
+  <div class={cn("absolute inset-0", "flex", "pointer-events-none select-none")}>
+    {
+      Array.from({ length: stripCount }).map(() => (
+        <div data-loader-strip class={cn("h-full flex-1", "bg-preloader-bg")} />
+      ))
+    }
+  </div>
+
+  {/* film grain — subtle animated noise above the strips, below the counter.
+      Reuses the project's grain vocabulary (noise.png + @keyframes grain) from baseLayout.astro. */}
+  <div
+    class={cn("absolute inset-0", "pointer-events-none select-none", "opacity-[0.04]")}
+    style="background:url(/assets/noise.png) repeat;animation:grain .3s steps(1) infinite"
+  >
+  </div>
 
   {/* content */}
-  <div class={cn("relative h-full w-full", "flex flex-col items-center justify-center gap-10 lg:gap-14")}>
-    {/* image carousel */}
-    <div id="loader-image-wrapper" class={cn("relative cursor-pointer select-none")} style={{ perspective: "800px" }}>
-      {
-        images.map((src, i) => (
-          <img
-            src={src}
-            alt=""
-            data-loader-image={i}
-            class={cn("h-32 w-32 object-contain lg:h-40 lg:w-40", i > 0 && "absolute inset-0")}
-            style={{ scale: "0", opacity: "0", rotateY: "-90deg" }}
-          />
-        ))
-      }
-    </div>
-
-    {/* percentage */}
-    <div id="loader-percent" class={cn("text-contentColor/60 font-mono text-[14px] tracking-[0.2em]", "tabular-nums")}>
-      0%
+  <div class={cn("relative h-full w-full", "flex items-center justify-center", "pointer-events-none")}>
+    {/* hero counter */}
+    <div
+      id="loader-percent"
+      class={cn(
+        "text-preloader-fg font-mono leading-none tracking-tight",
+        "tabular-nums",
+        "text-[clamp(5rem,18vw,16rem)]"
+      )}
+    >
+      000
     </div>
   </div>
 
@@ -48,19 +45,20 @@ const images = [
   <div
     id="loader-message"
     class={cn(
+      "absolute inset-x-0 bottom-16",
       "flex flex-col items-center gap-3",
-      "text-contentColor text-sm md:text-base",
+      "text-preloader-fg text-sm md:text-base",
       "pointer-events-none opacity-0 transition-opacity duration-200"
     )}
     aria-live="polite"
   >
-    <p id="loader-message-text" class="text-contentColor/80 text-center">Loading…</p>
+    <p id="loader-message-text" class="text-preloader-fg/80 text-center">Loading…</p>
     <button
       id="loader-retry"
       type="button"
       class={cn(
-        "rounded-full border border-white/30 px-4 py-2",
-        "text-contentColor/90 bg-white/10",
+        "pointer-events-auto rounded-full border border-white/30 px-4 py-2",
+        "text-preloader-fg/90 bg-white/10",
         "backdrop-blur-sm hover:bg-white/20 focus:ring focus:ring-white/30 focus:outline-none"
       )}
     >
