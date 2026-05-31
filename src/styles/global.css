@@ -175,6 +175,10 @@
   --color-soft-green: rgba(221, 229, 217, 1);
   --color-soft-yellow: rgba(237, 227, 199, 1);
   --color-brand-green: #105446;
+
+  /* preloader */
+  --color-preloader-bg: #0a0a0a;
+  --color-preloader-fg: #e8e4d8;
   --animate-spin: spin 1s linear infinite;
 }
 
@@ -297,15 +301,6 @@ button {
 /* -------------------------------- receipt --------------------------------- */
 .receipt-ink {
   text-shadow: 0.4px 0 0 rgba(55, 55, 55, 0.35);
-}
-
-/* ----------------------------- cursor fill -------------------------------- */
-[data-cursor-root].cursor-blend-difference {
-  isolation: isolate;
-}
-
-[data-cursor-root].cursor-blend-difference [data-cursor-shape] {
-  mix-blend-mode: difference;
 }
 
 /* --------------------------------- noise ---------------------------------- */
