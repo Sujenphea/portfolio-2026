@@ -56,7 +56,7 @@ When adding a new section:
 - DOM queries: prefer `queryOrThrow` / `queryAllOrThrow` / `queryOrNull` from `src/utils/utils.ts` over raw `querySelector`
 - Named exports only; no default exports
 - Prettier: no semicolons, double quotes, 2-space indent, 120 col, trailing commas (es5). Plugins: `prettier-plugin-astro`, `prettier-plugin-tailwindcss`
-- GSAP: register plugins at module scope, gate animations on `prefers-reduced-motion` (see `webgl.ts` for the canonical pattern), clean up timelines/ScrollTriggers in DOM-manager teardown
+- GSAP: register plugins at module scope. Gate motion on reduced-motion via `prefersReducedMotion()` (`src/utils/motion.ts`). For persistent/ScrollTrigger animations use `gsap.matchMedia()` with `(prefers-reduced-motion: no-preference)` / `(prefers-reduced-motion: reduce)` branches and call `mm.revert()` in teardown; for one-shot route transitions branch on `prefersReducedMotion()` and land the final state with a short opacity fade. Clean up timelines/ScrollTriggers/matchMedia in DOM-manager teardown
 - Tailwind 4: tokens live in `@theme` blocks in `src/styles/global.css` — never hardcode colors/spacing in markup
 - GLSL: import shader files directly (`vite-plugin-glsl` handles bundling and minification); types in `glsl.d.ts`
 - Public assets sit under `public/` (`fonts/`, `images/`, `basis/`, `draco/`, `workers/`); reference them with root-absolute paths

@@ -1,6 +1,7 @@
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
 import type Lenis from "lenis"
+import { prefersReducedMotion } from "../utils/motion"
 
 gsap.registerPlugin(SplitText)
 
@@ -336,7 +337,7 @@ export class Nav {
 
     if (fromIdle) this.pinFrameToButtonRect()
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = prefersReducedMotion()
     this.activeMenuTl = reduced ? this.buildReducedOpenTl() : this.buildOpenTl()
   }
 
@@ -347,7 +348,7 @@ export class Nav {
 
     this.activeMenuTl?.kill()
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = prefersReducedMotion()
     this.activeMenuTl = reduced ? this.buildReducedCloseTl() : this.buildCloseTl()
   }
 
@@ -370,7 +371,7 @@ export class Nav {
   // downward scroll, reveal eagerly on any upward intent.
 
   private reducedMotion(): boolean {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return prefersReducedMotion()
   }
 
   private showNav(): void {

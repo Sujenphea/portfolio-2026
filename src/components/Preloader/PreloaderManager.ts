@@ -1,6 +1,7 @@
 import gsap from "gsap"
 import { Properties } from "../../utils/properties"
 import { RAFCollection } from "../../utils/RAFCollection"
+import { prefersReducedMotion } from "../../utils/motion"
 import { formatProgress } from "./preloaderUtils"
 
 export const preloaderContainerId = "loader-container"
@@ -45,10 +46,9 @@ export class PreloaderManager {
     // ensure the final read is a clean "100"
     if (this._percentEl) this._percentEl.textContent = formatProgress(100)
 
-    // Reduced motion: the global GSAP timeline is frozen (timeScale 0, see webgl.ts), which
-    // stalls any tween with an explicit duration — so an animated exit would never reach its
-    // onComplete and the loader would hang. Hide instantly and dispatch the reveal directly.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Reduced motion: skip the animated curtain exit. Hide instantly and dispatch
+    // the reveal directly so the site appears without motion.
+    if (prefersReducedMotion()) {
       this.hideContainer()
       Properties.loader.onLoadAnimationComplete.dispatch()
       return

@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { prefersReducedMotion } from "../utils/motion"
 
 export class WorkHoverPreview {
   private _section: HTMLElement
@@ -117,7 +118,7 @@ export class WorkHoverPreview {
     this._trackEl = trackEl
     this._rows = rows
     this._trackStep = trackEl.children.length > 0 ? 100 / trackEl.children.length : 0
-    this._reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this._reducedMotion = prefersReducedMotion()
 
     gsap.set(scaleEl, {
       xPercent: -50,

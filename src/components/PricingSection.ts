@@ -1,6 +1,7 @@
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Properties } from "../utils/properties"
+import { prefersReducedMotion } from "../utils/motion"
 import { queryOrNull } from "../utils/utils"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -32,7 +33,7 @@ export class PricingSection {
 
     const stepCount = (this._listEl.children.length || 1) * STEPS_PER_ROW
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = prefersReducedMotion()
     if (reduced) {
       gsap.set(this._listEl, { clipPath: "inset(0 0 0% 0)" })
       gsap.set(this._tearEl, { yPercent: 100, y: 0 })

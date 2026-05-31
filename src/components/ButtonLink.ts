@@ -1,5 +1,6 @@
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
+import { prefersReducedMotion } from "../utils/motion"
 
 gsap.registerPlugin(SplitText)
 
@@ -26,7 +27,7 @@ const CLIP_FLAT = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
 function shouldSkip(): boolean {
   if (typeof window === "undefined") return true
   const isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const reducedMotion = prefersReducedMotion()
   return isTouch || reducedMotion
 }
 

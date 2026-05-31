@@ -1,5 +1,6 @@
 import gsap from "gsap"
 import { queryOrThrow } from "../../utils/utils"
+import { prefersReducedMotion } from "../../utils/motion"
 import { VARIANTS, type CursorVariant, type CursorVariantConfig } from "./cursor-variants"
 
 const DECLARATIVE_DEBOUNCE_MS = 40
@@ -138,7 +139,7 @@ export function initCursor(): void {
   if (_cursor) return
 
   const isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const reducedMotion = prefersReducedMotion()
   if (isTouch || reducedMotion) return
 
   _cursor = new CursorManager()
