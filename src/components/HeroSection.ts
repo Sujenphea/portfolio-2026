@@ -197,8 +197,7 @@ export class HeroImageStack {
   // entrance timeline, or null when the desktop/hover/motion gate isn't met (the
   // caller then falls back to the simple reveal).
   animateIn(): gsap.core.Timeline | null {
-    const gateOk =
-      !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
+    const gateOk = !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
     if (!gateOk || !this._stackEl || !this._cards.length) return null
 
     const join = this._computeJoin()
@@ -233,9 +232,7 @@ export class HeroImageStack {
 
     // deal order: center card first, fanning outward
     const mid = (this._cards.length - 1) / 2
-    const byCenter = this._cards
-      .map((card, i) => ({ card, i, d: Math.abs(i - mid) }))
-      .sort((a, b) => a.d - b.d)
+    const byCenter = this._cards.map((card, i) => ({ card, i, d: Math.abs(i - mid) })).sort((a, b) => a.d - b.d)
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -250,7 +247,7 @@ export class HeroImageStack {
     })
 
     // fade the joined phrase in and hold a beat so it reads as one phrase
-    tl.to([this._leftText, this._rightText], { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 0)
+    tl.to([this._leftText, this._rightText], { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, 0)
 
     // open the clip seam
     tl.to(this._stackEl, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power3.out" }, 0.8)
@@ -273,8 +270,12 @@ export class HeroImageStack {
       )
     })
 
-    // split the words back out to their home positions, in sync with the deal
-    tl.to([this._leftText, this._rightText], { x: 0, y: 0, duration: 0.8, ease: "power3.inOut" }, 0.8)
+    // the words resolve in two distinct phases:
+    // 1. snappy horizontal slide into their columns, aligned with the card deal
+    const wordsHX = 0.45
+    tl.to([this._leftText, this._rightText], { x: 0, duration: wordsHX, ease: "power3.out" }, 0.8)
+    // 2. then the vertical offset settles into the final position
+    tl.to([this._leftText, this._rightText], { y: 0, duration: 0.6, ease: "power3.inOut" }, 0.8 + wordsHX - 0.2)
 
     return tl
   }
@@ -312,10 +313,7 @@ export class HeroImageStack {
 
   private _syncInteractivity = () => {
     const shouldEnable =
-      this._entranceDone &&
-      !!this._hoverMql?.matches &&
-      !!this._desktopMql?.matches &&
-      !this._reducedMotionMql?.matches
+      this._entranceDone && !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
 
     if (shouldEnable && !this._listenersAttached && this._stackEl) {
       this._stackEl.addEventListener("pointerenter", this._onEnter)
