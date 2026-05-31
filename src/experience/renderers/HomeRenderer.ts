@@ -1550,8 +1550,7 @@ export class HomeRenderer extends DefaultRenderer {
         clearProps: "transform",
         autoAlpha: 1,
       })
-      const innerEl = root.querySelector<HTMLElement>("[data-hero-inner]") ?? sectionEl
-      innerEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" })
+      sectionEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" })
       return Promise.resolve()
     }
 
