@@ -3,22 +3,22 @@ import { SplitText } from "gsap/SplitText"
 
 gsap.registerPlugin(SplitText)
 
-const MAGNETIC_STRENGTH = 0.35 // fraction of cursor offset
-const MAGNETIC_MAX = 10 // px cap on translate
-const MAGNETIC_DURATION = 0.65 // quickTo ease duration
-
-const ENTER_DURATION = 0.45
-const ENTER_EASE = "expo.out"
-const CHAR_DURATION = 0.28
-const CHAR_STAGGER = 0.012
-const CHAR_DELAY = 0.06
-
+// Real-time durations for the progress tween.
+const HOVER_DURATION = 0.5
+const HOVER_EASE = "expo.out"
 const EXIT_DURATION = 0.45
 const EXIT_EASE = "power2.out"
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v))
-}
+// Internal timeline shape (in progress units 0-1).
+const CHAR_DELAY = 0.08
+const CHAR_DURATION = 0.7
+const CHAR_STAGGER = 0.018
+
+// Drape geometry. The fill descends from above with an angled leading edge,
+// then the clip-path straightens as it lands. Right side is shorter so the
+// left side leads as it drops in.
+const CLIP_RAKED = "polygon(0% 0%, 100% 0%, 100% 70%, 0% 100%)"
+const CLIP_FLAT = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
 
 /* -------------------------------------------------------------------------- */
 /*                                    utils                                   */
@@ -47,33 +47,24 @@ export class ButtonLinkAnim {
   private fill: HTMLElement
   private defaultSplit: SplitText
   private hoverSplit: SplitText
-  private enterTl: gsap.core.Timeline
-  private exitTl: gsap.core.Timeline
-  private xTo: (v: number) => void
-  private yTo: (v: number) => void
-  private isInside = false
+  private hoverTl: gsap.core.Timeline
 
   private play = () => {
-    this.isInside = true
-    this.exitTl.pause()
-    this.enterTl.restart()
+    gsap.to(this.hoverTl, {
+      progress: 1,
+      duration: HOVER_DURATION,
+      ease: HOVER_EASE,
+      overwrite: true,
+    })
   }
 
   private leave = () => {
-    this.isInside = false
-    this.enterTl.pause()
-    this.exitTl.restart()
-    this.xTo(0)
-    this.yTo(0)
-  }
-
-  private onMove = (e: PointerEvent) => {
-    if (!this.isInside) return
-    const rect = this.el.getBoundingClientRect()
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
-    this.xTo(clamp(dx * MAGNETIC_STRENGTH, -MAGNETIC_MAX, MAGNETIC_MAX))
-    this.yTo(clamp(dy * MAGNETIC_STRENGTH, -MAGNETIC_MAX, MAGNETIC_MAX))
+    gsap.to(this.hoverTl, {
+      progress: 0,
+      duration: EXIT_DURATION,
+      ease: EXIT_EASE,
+      overwrite: true,
+    })
   }
 
   /* ---------------------------------- main ---------------------------------- */
@@ -91,37 +82,43 @@ export class ButtonLinkAnim {
     this.defaultSplit = new SplitText(defaultLabel, { type: "chars" })
     this.hoverSplit = new SplitText(hoverLabel, { type: "chars" })
 
-    // Translate distance = the wrap's pixel height. Using a fixed px value (not yPercent)
-    // ensures small chars (e.g. <sup>) move the same distance as full-size chars, so all
-    // chars fully exit the overflow-clipped wrap.
+    // Translate distance = the wrap's pixel height. Fixed px (not yPercent)
+    // so small chars (e.g. <sup>) move the same distance as full-size chars.
     const wrapHeight = (defaultLabel.parentElement as HTMLElement).offsetHeight || defaultLabel.offsetHeight
 
-    gsap.set(this.defaultSplit.chars, { display: "inline-block", y: 0 })
-    gsap.set(this.hoverSplit.chars, { display: "inline-block", y: wrapHeight })
-    gsap.set(this.fill, { yPercent: 100 })
+    // Initial state: fill above the button with a raked bottom edge.
+    // Chars match the top-down motion: default falls out, hover descends in.
+    gsap.set(this.fill, {
+      yPercent: -100,
+      clipPath: CLIP_RAKED,
+      willChange: "transform, clip-path",
+    })
+    gsap.set(this.defaultSplit.chars, {
+      display: "inline-block",
+      y: 0,
+      willChange: "transform",
+    })
+    gsap.set(this.hoverSplit.chars, {
+      display: "inline-block",
+      y: -wrapHeight,
+      willChange: "transform",
+    })
 
-    this.enterTl = gsap
+    // Single timeline describes the full hover state (progress 0 → 1).
+    // play() / leave() tween its progress, so interruptions continue smoothly
+    // from the current state instead of snapping to t=0.
+    this.hoverTl = gsap
       .timeline({ paused: true })
-      .to(this.fill, { yPercent: 0, duration: ENTER_DURATION, ease: ENTER_EASE }, 0)
+      .to(this.fill, { yPercent: 0, clipPath: CLIP_FLAT, duration: 1, ease: "none" }, 0)
       .to(
         this.defaultSplit.chars,
-        { y: -wrapHeight, duration: CHAR_DURATION, ease: ENTER_EASE, stagger: CHAR_STAGGER },
+        { y: wrapHeight, duration: CHAR_DURATION, ease: "none", stagger: CHAR_STAGGER },
         CHAR_DELAY
       )
-      .to(this.hoverSplit.chars, { y: 0, duration: CHAR_DURATION, ease: ENTER_EASE, stagger: CHAR_STAGGER }, CHAR_DELAY)
-
-    this.exitTl = gsap
-      .timeline({ paused: true })
-      .to(this.fill, { yPercent: 100, duration: EXIT_DURATION, ease: EXIT_EASE }, 0)
-      .to(this.defaultSplit.chars, { y: 0, duration: EXIT_DURATION, ease: EXIT_EASE }, 0)
-      .to(this.hoverSplit.chars, { y: wrapHeight, duration: EXIT_DURATION, ease: EXIT_EASE }, 0)
-
-    this.xTo = gsap.quickTo(el, "x", { duration: MAGNETIC_DURATION, ease: "power3" })
-    this.yTo = gsap.quickTo(el, "y", { duration: MAGNETIC_DURATION, ease: "power3" })
+      .to(this.hoverSplit.chars, { y: 0, duration: CHAR_DURATION, ease: "none", stagger: CHAR_STAGGER }, CHAR_DELAY)
 
     el.addEventListener("pointerenter", this.play)
     el.addEventListener("pointerleave", this.leave)
-    el.addEventListener("pointermove", this.onMove, { passive: true })
     el.addEventListener("focusin", this.play)
     el.addEventListener("focusout", this.leave)
   }
@@ -129,12 +126,10 @@ export class ButtonLinkAnim {
   destroy() {
     this.el.removeEventListener("pointerenter", this.play)
     this.el.removeEventListener("pointerleave", this.leave)
-    this.el.removeEventListener("pointermove", this.onMove)
     this.el.removeEventListener("focusin", this.play)
     this.el.removeEventListener("focusout", this.leave)
-    this.enterTl.kill()
-    this.exitTl.kill()
-    gsap.killTweensOf(this.el)
+    this.hoverTl.kill()
+    gsap.killTweensOf(this.hoverTl)
     gsap.killTweensOf(this.fill)
     this.defaultSplit.revert()
     this.hoverSplit.revert()

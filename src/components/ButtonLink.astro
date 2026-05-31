@@ -10,47 +10,55 @@ interface Props {
 
 const { href, type, class: className, ...rest } = Astro.props
 
-const classes = cn(
-  // structure
-  "relative isolate overflow-hidden",
+// Wrapper is a rectangular shell that clips the drape. It carries the
+// data-button-link hook + animation listeners. The pill button sits inside.
+const wrapperClasses = "relative isolate inline-block overflow-hidden align-bottom"
+
+// The interactive pill keeps the rounded outline; consumers override sizing
+// via the `class` prop. Padding/text live here so they affect the click target.
+const pillClasses = cn(
+  "relative",
   "border-contentColor/50 rounded-full border",
-  // default sizing (overridable via class prop)
   "px-10 py-4 text-[16px] leading-[120%]",
   className
 )
 
-const fillClasses = "bg-contentColor pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+// Square fill — no rounded corners. Larger than the pill so the corners sit
+// proud of the curve, breaking the pill silhouette when active.
+const fillClasses = "bg-contentColor pointer-events-none absolute inset-0 -z-10"
+
 const labelWrap = "relative inline-block overflow-hidden align-bottom"
 const hoverLayer = "absolute inset-0 block text-bgColor"
 ---
 
-{
-  href ? (
-    <a href={href} class={classes} data-button-link {...rest}>
-      <span class={fillClasses} data-btn-fill aria-hidden="true" />
-      <span class={labelWrap}>
-        <span class="block" data-btn-label-default>
-          <slot />
+<span class={cn(wrapperClasses, "overflow-hidden rounded-full")} data-button-link>
+  <span class={fillClasses} data-btn-fill aria-hidden="true"></span>
+  {
+    href ? (
+      <a href={href} class={cn(pillClasses, "overflow-hidden")} {...rest}>
+        <span class={labelWrap}>
+          <span class="block" data-btn-label-default>
+            <slot />
+          </span>
+          <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+            <slot />
+          </span>
         </span>
-        <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
-          <slot />
+      </a>
+    ) : (
+      <button type={type ?? "button"} class={cn(pillClasses, "overflow-hidden")} {...rest}>
+        <span class={labelWrap}>
+          <span class="block" data-btn-label-default>
+            <slot />
+          </span>
+          <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+            <slot />
+          </span>
         </span>
-      </span>
-    </a>
-  ) : (
-    <button type={type ?? "button"} class={classes} data-button-link {...rest}>
-      <span class={fillClasses} data-btn-fill aria-hidden="true" />
-      <span class={labelWrap}>
-        <span class="block" data-btn-label-default>
-          <slot />
-        </span>
-        <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
-          <slot />
-        </span>
-      </span>
-    </button>
-  )
-}
+      </button>
+    )
+  }
+</span>
 
 <script>
   import { ButtonLinkAnim } from "./ButtonLink"
