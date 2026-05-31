@@ -9,14 +9,10 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section data-hero-section class={cn(sectionCSS, className, "opacity-100", "lg:min-h-[180vh]")}>
-  <!--
-    Sticky inner: on lg+ the section is a tall scroll spacer (180vh) and this
-    wrapper pins for one screen so the composition can recede on scroll (the
-    "departure"). It is also the positioning context for the absolute location
-    pill, so the pill stays viewport-anchored while pinned.
-  -->
-  <div data-hero-inner class={cn("relative", "lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center")}>
+<section data-hero-section class={cn(sectionCSS, className, "opacity-100")}>
+  <!-- inner wrapper: positioning context for the absolute location pill, and the
+  fade target for the reduced-motion entrance. -->
+  <div data-hero-inner class={cn("relative")}>
     <div class={cn(sectionInnerCSS, "relative")}>
       <!-- title -->
       <h1
