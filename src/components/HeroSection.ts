@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { RAFCollection } from "../utils/RAFCollection"
 import { queryOrNull } from "../utils/utils"
 
 type CardState = { x: number; y: number; rotate: number }
@@ -253,14 +254,46 @@ const TITLE_TUMBLES: Tumble[] = [
   { rotationX: 0, rotationY: -90, face: `rotateY(90deg) translateZ(${HALF_DEPTH})` }, // left
 ]
 
+// Critically-damped spring (no overshoot) used instead of fixed-duration tweens:
+// rotation eases toward a target every frame, so interruptions (rapid re-hover,
+// reversing mid-flight) stay velocity-continuous and smooth instead of killing
+// and restarting a tween from zero velocity. Higher omega = snappier settle
+// (~4.6/omega seconds). Driven by the shared rAF (delta already in seconds).
+const SPRING_OMEGA = 11
+const SPRING_ZETA = 1
+const SPRING_K = SPRING_OMEGA * SPRING_OMEGA
+const SPRING_C = 2 * SPRING_ZETA * SPRING_OMEGA
+const REST_ANGLE_EPS = 0.1 // deg — close enough to snap to target
+const REST_VEL_EPS = 0.4 // deg/s
+
+// Per-glyph spring state. `committed` locks the chosen direction/face for the
+// whole hover cycle; it is released only once fully back at rest (see _tick), so
+// rapid re-hovers reuse the same axis/face rather than switching mid-flight.
+type GlyphState = {
+  hit: HTMLElement
+  cube: HTMLElement
+  accent: HTMLElement
+  curX: number
+  curY: number
+  velX: number
+  velY: number
+  targetX: number
+  targetY: number
+  committed: boolean
+  commitX: number
+  commitY: number
+  hovering: boolean
+  moving: boolean
+  lastIdx: number
+}
+
 export class HeroTitleCubes {
   private _section: HTMLElement
   private _title: HTMLElement | null = null
   private _originalHTML = ""
-  private _hits: HTMLElement[] = []
-  private _cubeOf = new WeakMap<HTMLElement, HTMLElement>()
-  private _accentOf = new WeakMap<HTMLElement, HTMLElement>()
-  private _lastTumble = new WeakMap<HTMLElement, number>()
+  private _glyphs: GlyphState[] = []
+  private _stateOf = new WeakMap<HTMLElement, GlyphState>()
+  private _ticking = false
   private _built = false
   private _hoverMql: MediaQueryList | null = null
   private _reducedMotionMql: MediaQueryList | null = null
@@ -297,7 +330,6 @@ export class HeroTitleCubes {
     this._originalHTML = title.innerHTML
     title.setAttribute("aria-label", (title.textContent ?? "").replace(/\s+/g, " ").trim())
 
-    const hits: HTMLElement[] = []
     const frag = document.createDocumentFragment()
 
     title.childNodes.forEach((node) => {
@@ -312,19 +344,16 @@ export class HeroTitleCubes {
           frag.appendChild(document.createTextNode(" "))
           continue
         }
-        const hit = this._buildGlyph(ch)
-        frag.appendChild(hit)
-        hits.push(hit)
+        frag.appendChild(this._buildGlyph(ch))
       }
     })
 
     title.replaceChildren(frag)
-    this._hits = hits
     this._built = true
   }
 
   // Builds one glyph as: hit (stable z=0 hover target, own perspective)
-  //   > depth (constant -depth/2 offset) > cube (GSAP rotates) > front + accent.
+  //   > depth (constant -depth/2 offset) > cube (spring rotates) > front + accent.
   private _buildGlyph = (ch: string): HTMLElement => {
     const hit = document.createElement("span")
     hit.setAttribute("aria-hidden", "true")
@@ -362,9 +391,25 @@ export class HeroTitleCubes {
     depth.appendChild(cube)
     hit.appendChild(depth)
 
-    gsap.set(cube, { rotationX: 0, rotationY: 0 })
-    this._cubeOf.set(hit, cube)
-    this._accentOf.set(hit, accent)
+    const state: GlyphState = {
+      hit,
+      cube,
+      accent,
+      curX: 0,
+      curY: 0,
+      velX: 0,
+      velY: 0,
+      targetX: 0,
+      targetY: 0,
+      committed: false,
+      commitX: 0,
+      commitY: 0,
+      hovering: false,
+      moving: false,
+      lastIdx: -1,
+    }
+    this._glyphs.push(state)
+    this._stateOf.set(hit, state)
     hit.addEventListener("pointerenter", this._onEnter)
     hit.addEventListener("pointerleave", this._onLeave)
 
@@ -373,46 +418,100 @@ export class HeroTitleCubes {
 
   /* --------------------------------- handlers -------------------------------- */
   private _onEnter = (e: Event) => {
-    const hit = e.currentTarget as HTMLElement
-    const cube = this._cubeOf.get(hit)
-    const accent = this._accentOf.get(hit)
-    if (!cube || !accent) return
+    const state = this._stateOf.get(e.currentTarget as HTMLElement)
+    if (!state) return
 
-    // pick a random tumble, avoiding an immediate repeat
-    const prev = this._lastTumble.get(hit)
-    let idx = Math.floor(Math.random() * TITLE_TUMBLES.length)
-    if (idx === prev) idx = (idx + 1) % TITLE_TUMBLES.length
-    this._lastTumble.set(hit, idx)
+    state.hovering = true
 
-    const tumble = TITLE_TUMBLES[idx]
-    accent.style.transform = tumble.face
-    cube.style.willChange = "transform"
-    hit.style.zIndex = "1" // lift above neighbours during the turn
-    gsap.to(cube, {
-      rotationX: tumble.rotationX,
-      rotationY: tumble.rotationY,
-      duration: 0.55,
-      ease: "power3.out",
-      overwrite: true,
-    })
+    // Commit to one random direction per hover cycle. While committed (mid-turn
+    // or mid-return) a re-hover reuses it, so the spring just re-targets the same
+    // face — no axis switch or accent-face jump.
+    if (!state.committed) {
+      let idx = Math.floor(Math.random() * TITLE_TUMBLES.length)
+      if (idx === state.lastIdx) idx = (idx + 1) % TITLE_TUMBLES.length
+      state.lastIdx = idx
+      const tumble = TITLE_TUMBLES[idx]
+      state.accent.style.transform = tumble.face
+      state.commitX = tumble.rotationX
+      state.commitY = tumble.rotationY
+      state.committed = true
+    }
+
+    state.targetX = state.commitX
+    state.targetY = state.commitY
+    state.cube.style.willChange = "transform"
+    state.hit.style.zIndex = "1" // lift above neighbours during the turn
+    this._wake(state)
   }
 
   private _onLeave = (e: Event) => {
-    const hit = e.currentTarget as HTMLElement
-    const cube = this._cubeOf.get(hit)
-    if (!cube) return
+    const state = this._stateOf.get(e.currentTarget as HTMLElement)
+    if (!state) return
 
-    gsap.to(cube, {
-      rotationX: 0,
-      rotationY: 0,
-      duration: 0.5,
-      ease: "power3.inOut",
-      overwrite: true,
-      onComplete: () => {
-        cube.style.willChange = ""
-        hit.style.zIndex = ""
-      },
-    })
+    state.hovering = false
+    state.targetX = 0
+    state.targetY = 0
+    this._wake(state)
+  }
+
+  /* ---------------------------------- spring --------------------------------- */
+  private _wake = (state: GlyphState) => {
+    state.moving = true
+    if (this._ticking) return
+    this._ticking = true
+    RAFCollection.add(this._tick)
+  }
+
+  private _tick = (dt: number) => {
+    let anyMoving = false
+
+    for (const s of this._glyphs) {
+      if (!s.moving) continue
+
+      const settled =
+        Math.abs(s.curX - s.targetX) < REST_ANGLE_EPS &&
+        Math.abs(s.curY - s.targetY) < REST_ANGLE_EPS &&
+        Math.abs(s.velX) < REST_VEL_EPS &&
+        Math.abs(s.velY) < REST_VEL_EPS
+
+      if (settled) {
+        s.curX = s.targetX
+        s.curY = s.targetY
+        s.velX = 0
+        s.velY = 0
+        s.moving = false
+        this._apply(s)
+
+        // fully back at rest with no hover: release the cycle so the next hover
+        // re-randomises, and drop the GPU hint / z-index lift.
+        if (!s.hovering && s.targetX === 0 && s.targetY === 0) {
+          s.committed = false
+          s.cube.style.willChange = ""
+          s.hit.style.zIndex = ""
+        }
+        continue
+      }
+
+      // semi-implicit Euler integration of a critically-damped spring
+      s.velX += (-SPRING_K * (s.curX - s.targetX) - SPRING_C * s.velX) * dt
+      s.curX += s.velX * dt
+      s.velY += (-SPRING_K * (s.curY - s.targetY) - SPRING_C * s.velY) * dt
+      s.curY += s.velY * dt
+      this._apply(s)
+      anyMoving = true
+    }
+
+    if (!anyMoving) this._stopTicking()
+  }
+
+  private _apply = (s: GlyphState) => {
+    s.cube.style.transform = `rotateX(${s.curX}deg) rotateY(${s.curY}deg)`
+  }
+
+  private _stopTicking = () => {
+    if (!this._ticking) return
+    this._ticking = false
+    RAFCollection.remove(this._tick)
   }
 
   /* --------------------------------- teardown -------------------------------- */
@@ -420,22 +519,17 @@ export class HeroTitleCubes {
     const title = this._title
     if (!title) return
 
-    if (this._hits.length) {
-      const cubes = this._hits.map((h) => this._cubeOf.get(h)).filter((c): c is HTMLElement => !!c)
-      if (cubes.length) gsap.killTweensOf(cubes)
-      this._hits.forEach((hit) => {
-        hit.removeEventListener("pointerenter", this._onEnter)
-        hit.removeEventListener("pointerleave", this._onLeave)
-      })
-    }
+    this._stopTicking()
+    this._glyphs.forEach((s) => {
+      s.hit.removeEventListener("pointerenter", this._onEnter)
+      s.hit.removeEventListener("pointerleave", this._onLeave)
+    })
 
     if (this._originalHTML) title.innerHTML = this._originalHTML
     title.removeAttribute("aria-label")
 
-    this._hits = []
-    this._cubeOf = new WeakMap()
-    this._accentOf = new WeakMap()
-    this._lastTumble = new WeakMap()
+    this._glyphs = []
+    this._stateOf = new WeakMap()
     this._built = false
   }
 
