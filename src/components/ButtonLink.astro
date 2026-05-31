@@ -1,0 +1,80 @@
+---
+import { cn } from "../utils/utils"
+
+interface Props {
+  href?: string
+  type?: "button" | "submit" | "reset"
+  class?: string
+  [key: string]: unknown
+}
+
+const { href, type, class: className, ...rest } = Astro.props
+
+// Wrapper is a rectangular shell that clips the drape. It carries the
+// data-button-link hook + animation listeners. The pill button sits inside.
+const wrapperClasses = "relative isolate inline-block overflow-hidden align-bottom"
+
+// The interactive pill keeps the rounded outline; consumers override sizing
+// via the `class` prop. Padding/text live here so they affect the click target.
+const pillClasses = cn(
+  "relative inline-flex items-center justify-center",
+  "border-contentColor/50 rounded-full border",
+  "px-10 py-4 text-[16px] leading-[120%]",
+  className
+)
+
+// Square fill — no rounded corners. Larger than the pill so the corners sit
+// proud of the curve, breaking the pill silhouette when active.
+const fillClasses = "bg-contentColor pointer-events-none absolute inset-0 -z-10"
+
+const labelWrap = "relative inline-block overflow-hidden align-middle"
+const hoverLayer = "absolute inset-0 block text-bgColor"
+---
+
+<span class={cn(wrapperClasses, "overflow-hidden rounded-full")} data-button-link>
+  <span class={fillClasses} data-btn-fill aria-hidden="true"></span>
+
+  <!-- content -->
+  {
+    href ? (
+      <a href={href} class={pillClasses} {...rest}>
+        <span class={labelWrap}>
+          <span class="block" data-btn-label-default>
+            <slot />
+          </span>
+          <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+            <slot />
+          </span>
+        </span>
+      </a>
+    ) : (
+      <button type={type ?? "button"} class={pillClasses} {...rest}>
+        <span class={labelWrap}>
+          <span class="block" data-btn-label-default>
+            <slot />
+          </span>
+          <span class={hoverLayer} data-btn-label-hover aria-hidden="true">
+            <slot />
+          </span>
+        </span>
+      </button>
+    )
+  }
+</span>
+
+<script>
+  import { ButtonLinkAnim } from "./ButtonLink"
+
+  function mountGlobalButtonLinks() {
+    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    document.querySelectorAll<HTMLElement>("[data-button-link]").forEach((el) => {
+      if (el.closest(".page")) return // page-scoped instances are owned by DomManagers
+      if (el.dataset.buttonLinkInit === "1") return
+      el.dataset.buttonLinkInit = "1"
+      new ButtonLinkAnim(el)
+    })
+  }
+
+  mountGlobalButtonLinks()
+</script>

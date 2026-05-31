@@ -14,7 +14,11 @@ import {
   Vector2,
   Vector3,
 } from "three"
-import { BubbleLinkAnim } from "../../components/BubbleLink"
+import { CraftSection } from "../../components/CraftSection"
+import { HeroImageStack, HeroTitleCubes } from "../../components/HeroSection"
+import { PricingSection } from "../../components/PricingSection"
+import { WorkHoverPreview } from "../../components/WorkSection"
+import { prefersReducedMotion } from "../../utils/motion"
 import { WORKS } from "../../constants/Works"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
@@ -54,6 +58,7 @@ class BackgroundShader {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class VideoShader {
   _tween: gsap.core.Tween | null = null
   private _textures: Texture[] = []
@@ -293,6 +298,7 @@ class VideoShader {
   destroy() {}
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class HeroShader {
   // html
   el?: HTMLElement
@@ -442,331 +448,46 @@ class HeroShader {
 /* -------------------------------------------------------------------------- */
 class Work {
   // html
-  el?: HTMLElement
+  sectionEl?: HTMLElement
   selectorContainer?: HTMLElement
-  diagram?: HTMLElement
-  names: HTMLElement[] = []
-  namesInner: HTMLElement[] = []
-  roles: HTMLElement[] = []
-  categories: HTMLElement[] = []
-  years: HTMLElement[] = []
-  selectors: HTMLElement[] = []
-
-  // split text instances
-  nameSplits: SplitText[] = []
-  nameInnerSplits: SplitText[] = []
-  roleSplits: SplitText[] = []
-  categorySplits: SplitText[] = []
-  yearSplits: SplitText[] = []
-
-  // components
-  videoShader: VideoShader
 
   // variables
   prevActive = 0
-  private _onMouseMove: ((e: MouseEvent) => void) | null = null
-  private _onMouseLeave: (() => void) | null = null
 
-  // tooltip
-  private _tooltip: HTMLDivElement | null = null
-  private _typewriterInterval: ReturnType<typeof setInterval> | null = null
-  private _tooltipText = "view case study"
-
-  /* --------------------------------- tooltip -------------------------------- */
-  private startTypewriter() {
-    if (!this._tooltip) return
-    this._tooltip.textContent = ""
-
-    let i = 0
-    this._typewriterInterval = setInterval(() => {
-      if (!this._tooltip || i >= this._tooltipText.length) {
-        if (this._typewriterInterval) clearInterval(this._typewriterInterval)
-        this._typewriterInterval = null
-        return
-      }
-      this._tooltip.textContent += this._tooltipText[i]
-      i++
-    }, 40)
-  }
-
-  private stopTypewriter() {
-    if (this._typewriterInterval) {
-      clearInterval(this._typewriterInterval)
-      this._typewriterInterval = null
-    }
-  }
-
-  private onDiagramMouseMove = (e: MouseEvent) => {
-    if (!this._tooltip) return
-    this._tooltip.style.left = `${e.clientX + 16}px`
-    this._tooltip.style.top = `${e.clientY + 16}px`
-  }
-
-  private onDiagramMouseEnter = () => {
-    if (!this._tooltip) return
-    this.stopTypewriter()
-    this._tooltip.style.opacity = "1"
-    this._tooltip.style.transform = "translateY(0)"
-    this.startTypewriter()
-  }
-
-  private onDiagramMouseLeave = () => {
-    if (!this._tooltip) return
-    this.stopTypewriter()
-    this._tooltip.textContent = ""
-    this._tooltip.style.opacity = "0"
-    this._tooltip.style.transform = "translateY(4px)"
-  }
-
-  private onDiagramClick = () => {
-    const slug = WORKS[this.prevActive]?.slug
-    if (slug) Properties.routeManager.push(`case-study/${slug}`)
-  }
-
-  /* -------------------------------- selector -------------------------------- */
-  onClick = (e: Event) => {
-    const btn = (e.target as HTMLElement).closest("[data-video-selector-item]") as HTMLElement | null
-    if (!btn) return
-
-    const index = Number(btn.dataset.videoSelectorItem)
-
-    // update active styling
-    const tl = gsap.timeline()
-
-    // animate out
-    tl.to(this.nameSplits[this.prevActive].words, { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" }, 0)
-    if (this.nameInnerSplits[this.prevActive]) {
-      tl.to(
-        this.nameInnerSplits[this.prevActive].words,
-        { y: "-100%", duration: 0.3, stagger: 0.05, ease: "power1.inOut" },
-        0
-      )
-    }
-    tl.to(
-      this.roleSplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.1
-    )
-    tl.to(
-      this.categorySplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.2
-    )
-    tl.to(
-      this.yearSplits[this.prevActive].chars,
-      { y: "-100%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.3
-    )
-    tl.to(this.selectors[this.prevActive], { opacity: 0.4, duration: 0.3 }, 0) // fade non-active selector
-
-    // animate in
-    tl.fromTo(
-      this.nameSplits[index].words,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0
-    )
-    if (this.nameInnerSplits[index]) {
-      tl.fromTo(
-        this.nameInnerSplits[index].words,
-        { y: "100%" },
-        { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-        0
-      )
-    }
-    tl.fromTo(
-      this.roleSplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.1
-    )
-    tl.fromTo(
-      this.categorySplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.2
-    )
-    tl.fromTo(
-      this.yearSplits[index].chars,
-      { y: "100%" },
-      { y: "0%", duration: 0.3, stagger: 0.02, ease: "power1.inOut" },
-      0.3
-    )
-    tl.to(this.selectors[index], { opacity: 1, duration: 0.3 }, 0) // fade non-active selector
-
-    // item.classList.toggle("bg-neutral-900", i === index)
-    // item.classList.toggle("bg-neutral-400", i !== index)
-
-    // notify renderer
-    this.videoShader.selectAsset(index)
-
-    // post update
-    this.prevActive = index
-  }
+  // components
+  private _hoverPreview?: WorkHoverPreview
 
   /* ---------------------------------- main ---------------------------------- */
-  constructor() {
-    this.videoShader = new VideoShader()
-  }
+  // constructor() {}
 
-  load() {
-    this.videoShader.load()
-  }
+  load() {}
 
-  buildScene() {
-    return this.videoShader.buildScene()
-  }
+  buildScene() {}
 
-  buildHtml(el: HTMLElement) {
+  buildHtml(sectionEl: HTMLElement) {
     this.destroy()
 
-    this.el = el
+    this.sectionEl = sectionEl
 
-    // selector is a sibling of el, so query from the closest section
-    const section = el.closest("section")
-    this.selectorContainer = section?.querySelector<HTMLElement>("[data-video-selector]") ?? undefined
-    if (this.selectorContainer) {
-      this.onClick = this.onClick.bind(this)
-      this.selectorContainer.addEventListener("click", this.onClick)
-    }
-
-    // find els
-    this.diagram = section?.querySelector<HTMLElement>("[data-video-diagram]") ?? undefined
-    this.names = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name]") ?? [])
-    this.namesInner = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-name-inner]") ?? [])
-    this.roles = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-role]") ?? [])
-    this.categories = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-category]") ?? [])
-    this.years = Array.from(section?.querySelectorAll<HTMLElement>("[data-video-year]") ?? [])
-    this.selectors = Array.from(
-      this.selectorContainer?.querySelectorAll<HTMLElement>("[data-video-selector-item]") ?? []
-    )
-
-    gsap.set(this.selectors[0], { opacity: 1 }) // set first selector as active
-    this.nameSplits = this.names.map((el, i) => {
-      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
-      if (i !== 0) gsap.set(split.words, { y: "100%" })
-
-      return split
-    })
-    this.nameInnerSplits = this.namesInner.map((el, i) => {
-      const split = new SplitText(el, { type: "words", mask: "words", autoSplit: true })
-      if (i !== 0) gsap.set(split.words, { y: "100%" })
-
-      return split
-    })
-    this.roleSplits = this.roles.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-    this.categorySplits = this.categories.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-    this.yearSplits = this.years.map((el, i) => {
-      const split = new SplitText(el, { type: "chars", autoSplit: true })
-      if (i !== 0) gsap.set(split.chars, { y: "100%" })
-
-      return split
-    })
-
-    this.videoShader.buildHtml(el)
-
-    // hover tooltip on diagram
-    this._tooltip = section?.querySelector<HTMLDivElement>("[data-work-tooltip]") ?? null
-    if (this.diagram) {
-      this.diagram.addEventListener("mousemove", this.onDiagramMouseMove)
-      this.diagram.addEventListener("mouseenter", this.onDiagramMouseEnter)
-      this.diagram.addEventListener("mouseleave", this.onDiagramMouseLeave)
-      this.diagram.addEventListener("click", this.onDiagramClick)
-      this.diagram.style.cursor = "pointer"
-    }
-
-    // proximity-based scale on selector items
-    if (this.selectorContainer && this.selectors.length > 0) {
-      const RADIUS = 80 // px influence radius
-      const MAX_SCALE = 1.3
-      const MIN_SCALE = 1
-
-      this._onMouseMove = (e: MouseEvent) => {
-        for (const sel of this.selectors) {
-          const rect = sel.getBoundingClientRect()
-          const cx = rect.left + rect.width / 2
-          const cy = rect.top + rect.height / 2
-          const dist = Math.hypot(e.clientX - cx, e.clientY - cy)
-          const t = Math.max(0, 1 - dist / RADIUS)
-          const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * t * t
-          sel.style.transform = `scale(${scale})`
-        }
-      }
-
-      this._onMouseLeave = () => {
-        for (const sel of this.selectors) {
-          sel.style.transform = "scale(1)"
-        }
-      }
-
-      this.selectorContainer.addEventListener("mousemove", this._onMouseMove)
-      this.selectorContainer.addEventListener("mouseleave", this._onMouseLeave)
-    }
+    this._hoverPreview = new WorkHoverPreview(sectionEl)
+    this._hoverPreview.init()
   }
 
   /** Update mesh size on resize */
-  resize(viewport: Viewport) {
-    this.videoShader.resize(viewport)
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  resize(viewport: Viewport) {}
 
   /** Sync mesh position to the DOM element each frame */
-  update(viewport: Viewport) {
-    this.videoShader.update(viewport)
-    this.syncInnerLabels()
-  }
-
-  /** Position inner labels to match outer labels in screen space, offset by diagram rect */
-  private syncInnerLabels() {
-    if (!this.diagram || this.names.length === 0 || this.namesInner.length === 0) return
-    const dRect = this.diagram.getBoundingClientRect()
-
-    for (let i = 0; i < this.namesInner.length; i++) {
-      const outer = this.names[i]
-      if (!outer) continue
-      const oRect = outer.getBoundingClientRect()
-      this.namesInner[i].style.left = `${oRect.left - dRect.left}px`
-      this.namesInner[i].style.top = `${oRect.top - dRect.top}px`
-      this.namesInner[i].style.width = `${oRect.width}px`
-    }
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  update(viewport: Viewport) {}
 
   destroy() {
-    this.videoShader.destroy()
-
-    // revert split text
-    ;[
-      ...this.nameSplits,
-      ...this.nameInnerSplits,
-      ...this.roleSplits,
-      ...this.categorySplits,
-      ...this.yearSplits,
-    ].forEach((s) => s.revert())
-
-    this.selectorContainer?.removeEventListener("click", this.onClick)
-    if (this._onMouseMove) this.selectorContainer?.removeEventListener("mousemove", this._onMouseMove)
-    if (this._onMouseLeave) this.selectorContainer?.removeEventListener("mouseleave", this._onMouseLeave)
-
-    // tooltip cleanup
-    this.stopTypewriter()
-    if (this.diagram) {
-      this.diagram.removeEventListener("mousemove", this.onDiagramMouseMove)
-      this.diagram.removeEventListener("mouseenter", this.onDiagramMouseEnter)
-      this.diagram.removeEventListener("mouseleave", this.onDiagramMouseLeave)
-      this.diagram.removeEventListener("click", this.onDiagramClick)
-    }
+    this._hoverPreview?.destroy()
+    this._hoverPreview = undefined
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class Archives {
   private _titleSplit: SplitText | null = null
   private _tl: gsap.core.Timeline | null = null
@@ -908,96 +629,7 @@ class Archives {
   }
 }
 
-class Craft {
-  private _section: HTMLElement | null = null
-  private _slidesContainer: HTMLElement | null = null
-  private _contentContainer: HTMLElement | null = null
-  private _slides: HTMLElement[] = []
-  private _totalScrollHeight = 0
-  private _scrollHandler: (() => void) | null = null
-  private _bubble: BubbleLinkAnim | null = null
-
-  /* ---------------------------------- main ---------------------------------- */
-  buildHtml(section: HTMLElement) {
-    this.destroy()
-
-    this._section = section
-    this._slidesContainer = section.querySelector<HTMLElement>("[data-craft-slides]")
-    this._contentContainer = section.querySelector<HTMLElement>("[data-craft-content]")
-    this._slides = Array.from(section.querySelectorAll<HTMLElement>("[data-craft-slide]"))
-
-    if (!this._slidesContainer || !this._contentContainer || this._slides.length === 0) return
-
-    // each slide needs 30% of viewport height of scroll distance
-    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
-    section.style.height = `${this._totalScrollHeight}px`
-
-    this._scrollHandler = () => this.onScroll()
-    Properties.lenis.on("scroll", this._scrollHandler)
-
-    const bubbleEl = section.querySelector<HTMLElement>("[data-bubble-link]")
-    if (bubbleEl) this._bubble = new BubbleLinkAnim(bubbleEl)
-  }
-
-  private onScroll() {
-    if (!this._section || !this._slidesContainer || !this._contentContainer) return
-
-    const scroll = Properties.lenis.scroll
-    const rect = this._section.getBoundingClientRect()
-    const sectionTop = rect.top + scroll
-    const scrollStart = sectionTop - 0.5 * window.innerHeight
-    const vh = window.innerHeight
-
-    // animate each slide: fly toward camera, fade in, deblur
-    this._slides.forEach((slide, index) => {
-      const progress = Math.min(1, Math.max(0, (scroll - scrollStart - index * vh * 0.2) / vh))
-
-      // Z translation: -300vh → +100vh
-      const z = 400 * progress - 300
-      slide.style.transform = `translate3d(0, 0, ${z}vh)`
-
-      // fade in during first half
-      slide.style.opacity = String(Math.min(1, 2 * progress))
-
-      // deblur: 20px → 0px during first half
-      const blur = 20 - 20 * Math.min(1, 2 * progress)
-      slide.style.filter = `blur(${blur}px)`
-    })
-
-    // content opacity: fade in then out
-    const scrollInto = scroll - sectionTop
-    const fadeOutThreshold = this._totalScrollHeight - 0.75 * vh
-
-    let opacity = 0
-    if (scrollInto < fadeOutThreshold) {
-      opacity = Math.min(1, Math.max(0, scrollInto / (0.5 * vh)))
-    } else {
-      const fadeOut = scrollInto - fadeOutThreshold
-      opacity = 1 - Math.min(1, Math.max(0, fadeOut / (0.25 * vh)))
-    }
-
-    this._contentContainer.style.opacity = String(opacity)
-    this._contentContainer.style.pointerEvents = opacity > 0 ? "auto" : "none"
-
-    // trigger bubble animation once when content fades in
-    if (opacity > 0.5 && this._bubble) {
-      this._bubble.trigger()
-    }
-  }
-
-  resize() {
-    if (!this._section || this._slides.length === 0) return
-    this._totalScrollHeight = 0.3 * window.innerHeight * this._slides.length
-    this._section.style.height = `${this._totalScrollHeight}px`
-  }
-
-  destroy() {
-    if (this._scrollHandler) {
-      Properties.lenis.off("scroll", this._scrollHandler)
-    }
-  }
-}
-
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class About {
   private _mm: gsap.MatchMedia | null = null
   private _typeTrigger: ScrollTrigger | null = null
@@ -1128,6 +760,162 @@ class About {
   }
 }
 
+class Services {
+  private _trigger: ScrollTrigger | null = null
+  private _titles: HTMLElement[] = []
+  private _descriptions: HTMLElement[] = []
+  private _titleCenters: number[] = []
+  private _activeIndex = -1
+  private _reducedMotion = false
+
+  private static readonly INACTIVE_OPACITY = 0.2
+  private static readonly ACTIVE_OPACITY = 1.0
+  private static readonly DESC_X = 32
+  private static readonly TITLE_FADE_DURATION = 0.4
+  private static readonly DESC_ENTER_DURATION = 0.55
+  private static readonly DESC_EXIT_DURATION = 0.3
+
+  /* -------------------------------- functions ------------------------------- */
+  private cachePositions() {
+    const scroll = Properties.lenis?.scroll ?? window.scrollY
+    this._titleCenters = this._titles.map((t) => {
+      const rect = t.getBoundingClientRect()
+      return rect.top + scroll + rect.height / 2
+    })
+  }
+
+  private computeActiveIndex(): number {
+    const scroll = Properties.lenis?.scroll ?? window.scrollY
+    const viewportCenter = scroll + Properties.viewportHeight / 2
+
+    let minDist = Infinity
+    let idx = 0
+    for (let i = 0; i < this._titleCenters.length; i++) {
+      const dist = Math.abs(this._titleCenters[i] - viewportCenter)
+      if (dist < minDist) {
+        minDist = dist
+        idx = i
+      }
+    }
+    return idx
+  }
+
+  private setActiveIndex(nextIdx: number) {
+    if (nextIdx === this._activeIndex) return
+
+    const prevIdx = this._activeIndex
+    this._activeIndex = nextIdx
+
+    // titles: tween prev → inactive, next → active
+    if (prevIdx >= 0 && this._titles[prevIdx]) {
+      gsap.to(this._titles[prevIdx], {
+        opacity: Services.INACTIVE_OPACITY,
+        duration: Services.TITLE_FADE_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+    if (this._titles[nextIdx]) {
+      gsap.to(this._titles[nextIdx], {
+        opacity: Services.ACTIVE_OPACITY,
+        duration: Services.TITLE_FADE_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+
+    // descriptions: exit previous (x out + fade), enter next (x in + fade)
+    const directionDown = prevIdx === -1 || nextIdx > prevIdx
+    const exitX = this._reducedMotion ? 0 : directionDown ? Services.DESC_X : -Services.DESC_X
+    const enterFromX = this._reducedMotion ? 0 : directionDown ? -Services.DESC_X : Services.DESC_X
+    const exitScale = this._reducedMotion ? 1 : 0.8
+
+    if (prevIdx >= 0 && this._descriptions[prevIdx]) {
+      gsap.timeline().to(this._descriptions[prevIdx], {
+        opacity: 0,
+        x: exitX,
+        scale: exitScale,
+        duration: Services.DESC_EXIT_DURATION,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+    if (this._descriptions[nextIdx]) {
+      gsap.fromTo(
+        this._descriptions[nextIdx],
+        { opacity: 0, scale: 1, x: enterFromX },
+        {
+          opacity: 1,
+          x: 0,
+          scale: 1,
+          duration: Services.DESC_ENTER_DURATION,
+          ease: "power2.out",
+          overwrite: "auto",
+        }
+      )
+    }
+  }
+
+  private onUpdate = () => {
+    this.setActiveIndex(this.computeActiveIndex())
+  }
+
+  private clearStyles() {
+    for (const t of this._titles) {
+      gsap.killTweensOf(t)
+      t.style.opacity = ""
+      t.style.transform = ""
+    }
+    for (const d of this._descriptions) {
+      gsap.killTweensOf(d)
+      d.style.opacity = ""
+      d.style.transform = ""
+    }
+    this._activeIndex = -1
+  }
+
+  /* ---------------------------------- main ---------------------------------- */
+  buildHtml(section: HTMLElement) {
+    this.destroy()
+
+    this._titles = Array.from(section.querySelectorAll<HTMLElement>("[data-services-title]"))
+    this._descriptions = Array.from(section.querySelectorAll<HTMLElement>("[data-services-description]"))
+    if (this._titles.length === 0) return
+
+    this._reducedMotion = prefersReducedMotion()
+
+    this.cachePositions()
+
+    // initial state: all titles inactive, all descriptions hidden
+    gsap.set(this._titles, { opacity: Services.INACTIVE_OPACITY })
+    if (this._descriptions.length) gsap.set(this._descriptions, { opacity: 0, x: 0 })
+
+    this._trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top bottom",
+      end: "bottom top",
+      scroller: Properties.lenis?.options?.wrapper || undefined,
+      onUpdate: this.onUpdate,
+      onRefresh: () => {
+        this.cachePositions()
+        this.onUpdate()
+      },
+    })
+
+    this.onUpdate()
+  }
+
+  destroy() {
+    this._trigger?.kill()
+    this._trigger = null
+    this.clearStyles()
+    this._titles = []
+    this._descriptions = []
+    this._titleCenters = []
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class TechStack {
   private _titleSplit: SplitText | null = null
   private _titleTrigger: ScrollTrigger | null = null
@@ -1269,6 +1057,12 @@ class Blog {
   private _tl: gsap.core.Timeline | null = null
   private _trigger: ScrollTrigger | null = null
   private _noteTriggers: ScrollTrigger[] = []
+  private _notes: HTMLElement[] = []
+  private _noteParallax: { el: HTMLElement; factor: number }[] = []
+  private _noteEnter: ((e: Event) => void) | null = null
+  private _noteLeave: ((e: Event) => void) | null = null
+  private _parallaxTrigger: ScrollTrigger | null = null
+  private _mm: gsap.MatchMedia | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
@@ -1276,64 +1070,137 @@ class Blog {
 
     const titleEl = section.querySelector<HTMLElement>("[data-blog-title]")
     const descEl = section.querySelector<HTMLElement>("[data-blog-desc]")
+    const scroller = Properties.lenis?.options?.wrapper || undefined
 
-    // title: split by lines, animate in
-    if (titleEl) {
-      this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
-      gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
-    }
+    this._mm = gsap.matchMedia()
 
-    // description: split by lines, animate in
-    if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
-      gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
-    }
+    this._mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // title: split by lines, animate in
+      if (titleEl) {
+        this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
+        gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
+      }
 
-    // animate title + desc on scroll
-    this._tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: "top 60%",
-        scroller: Properties.lenis?.options?.wrapper || undefined,
-      },
-    })
+      // description: split by lines, animate in
+      if (descEl) {
+        this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+        gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
+      }
 
-    if (this._titleSplit) {
-      this._tl.to(this._titleSplit.lines, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.8,
-        ease: "power3.out",
-        stagger: 0.1,
+      // animate title + desc on scroll
+      this._tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top 60%",
+          scroller,
+        },
       })
-    }
 
-    if (this._descSplit) {
-      this._tl.to(
-        this._descSplit.lines,
-        {
+      if (this._titleSplit) {
+        this._tl.to(this._titleSplit.lines, {
           yPercent: 0,
           opacity: 1,
-          duration: 0.6,
+          duration: 0.8,
           ease: "power3.out",
-          stagger: 0.08,
-        },
-        "-=0.4"
-      )
-    }
+          stagger: 0.1,
+        })
+      }
 
-    this._trigger = this._tl.scrollTrigger as ScrollTrigger
+      if (this._descSplit) {
+        this._tl.to(
+          this._descSplit.lines,
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.08,
+          },
+          "-=0.4"
+        )
+      }
+
+      this._trigger = this._tl.scrollTrigger as ScrollTrigger
+
+      /* ------------------------------ notes setup ------------------------------ */
+      this._notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
+      const parallaxWrappers = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note-parallax]"))
+
+      if (this._notes.length) {
+        // varied factor per card so they drift at slightly different rates
+        const factors = [0.06, -0.08, 0.05, -0.06, 0.07]
+        this._noteParallax = parallaxWrappers.map((el, i) => ({ el, factor: factors[i % factors.length] }))
+
+        // 1. quiet rise + stagger entrance
+        gsap.set(this._notes, { y: 24, opacity: 0 })
+        gsap.to(this._notes, {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          stagger: 0.06,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 50%",
+            toggleActions: "play none none reverse",
+            scroller,
+          },
+        })
+      }
+
+      return () => {
+        this._titleSplit?.revert()
+        this._titleSplit = null
+        this._descSplit?.revert()
+        this._descSplit = null
+      }
+    })
+
+    this._mm.add("(prefers-reduced-motion: reduce)", () => {
+      // land everything in place; opacity-only fade on scroll-enter
+      const notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
+      const revealEls = [titleEl, descEl, ...notes].filter((el): el is HTMLElement => !!el)
+      gsap.set(revealEls, { autoAlpha: 0, clearProps: "transform" })
+      this._trigger = ScrollTrigger.create({
+        trigger: section,
+        start: "top 70%",
+        scroller,
+        once: true,
+        onEnter: () => gsap.to(revealEls, { autoAlpha: 1, duration: 0.4, stagger: 0.04 }),
+      })
+    })
   }
 
   destroy() {
+    this._mm?.revert()
+    this._mm = null
     this._tl?.kill()
     this._trigger?.kill()
     this._noteTriggers.forEach((t) => t.kill())
+    this._noteTriggers = []
+    this._parallaxTrigger = null
     this._titleSplit?.revert()
     this._descSplit?.revert()
+
+    if (this._noteEnter && this._noteLeave) {
+      for (const card of this._notes) {
+        card.removeEventListener("mouseenter", this._noteEnter as EventListener)
+        card.removeEventListener("mouseleave", this._noteLeave as EventListener)
+      }
+    }
+    this._noteEnter = null
+    this._noteLeave = null
+
+    if (this._notes.length) gsap.killTweensOf(this._notes)
+    for (const p of this._noteParallax) {
+      p.el.style.transform = ""
+    }
+    this._notes = []
+    this._noteParallax = []
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class Footer {
   private _headingSplit: SplitText | null = null
   private _descSplit: SplitText | null = null
@@ -1501,20 +1368,23 @@ export class HomeRenderer extends DefaultRenderer {
 
   // components
   // backgroundShader: BackgroundShader
-  heroShader: HeroShader
+  // heroShader: HeroShader
   work: Work
-  archives: Archives
-  craft: Craft
-  techStack: TechStack
-  about: About
+  // archives: Archives
+  craft: CraftSection | null = null
+  pricing: PricingSection | null = null
+  // techStack: TechStack
+  services: Services
+  // about: About
   blog: Blog
-  footer: Footer
+  // footer: Footer
   // private _sceneBuilt = false
 
   // dom
-  private _targetEl: HTMLElement | null = null
   private _heroIntroTl: gsap.core.Timeline | null = null
   private _heroBodySplit: SplitText | null = null
+  private _heroStack: HeroImageStack | null = null
+  private _heroTitleCubes: HeroTitleCubes | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1525,14 +1395,14 @@ export class HomeRenderer extends DefaultRenderer {
   }
 
   load(): void {
-    this.heroShader.load()
+    // this.heroShader.load()
     this.work.load()
   }
 
   buildScene() {
     // this.scene.add(this.backgroundShader.buildScene())
-    this.scene.add(this.heroShader.buildScene())
-    this.scene.add(this.work.buildScene())
+    // this.scene.add(this.heroShader.buildScene())
+    // this.scene.add(this.work.buildScene())
 
     // post update
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
@@ -1541,29 +1411,54 @@ export class HomeRenderer extends DefaultRenderer {
   buildHtml(): void {
     super.buildHtml()
 
-    const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
-    if (heroEl) this.heroShader.buildHtml(heroEl)
+    // const heroEl = document.querySelector("[data-hero-target]") as HTMLElement
+    // if (heroEl) this.heroShader.buildHtml(heroEl)
 
-    this._targetEl = document.querySelector("[data-video-target]") as HTMLElement
-    if (this._targetEl) this.work.buildHtml(this._targetEl)
+    const heroSection = document.querySelector<HTMLElement>("[data-hero-section]")
+    if (heroSection) {
+      this._heroStack?.destroy()
+      this._heroStack = new HeroImageStack(heroSection)
+      this._heroStack.init()
 
-    const archivesSection = document.getElementById("archives")
-    if (archivesSection) this.archives.buildHtml(archivesSection)
+      this._heroTitleCubes?.destroy()
+      this._heroTitleCubes = new HeroTitleCubes(heroSection)
+      this._heroTitleCubes.init()
+    }
+
+    const workSection = document.getElementById("work")
+    if (workSection) this.work.buildHtml(workSection)
+
+    // const archivesSection = document.getElementById("archives")
+    // if (archivesSection) this.archives.buildHtml(archivesSection)
 
     const craftSection = document.getElementById("craft")
-    if (craftSection) this.craft.buildHtml(craftSection)
+    if (craftSection) {
+      this.craft?.destroy()
+      this.craft = new CraftSection(craftSection)
+      this.craft.init()
+    }
 
-    const techStackSection = document.getElementById("tech-stack")
-    if (techStackSection) this.techStack.buildHtml(techStackSection)
+    // const techStackSection = document.getElementById("tech-stack")
+    // if (techStackSection) this.techStack.buildHtml(techStackSection)
 
-    const aboutSection = document.getElementById("about")
-    if (aboutSection) this.about.buildHtml(aboutSection)
+    const servicesSection = document.getElementById("services")
+    if (servicesSection) this.services.buildHtml(servicesSection)
+
+    const pricingSection = document.getElementById("pricing")
+    if (pricingSection) {
+      this.pricing?.destroy()
+      this.pricing = new PricingSection(pricingSection)
+      this.pricing.init()
+    }
+
+    // const aboutSection = document.getElementById("about")
+    // if (aboutSection) this.about.buildHtml(aboutSection)
 
     const blogSection = document.getElementById("blog")
     if (blogSection) this.blog.buildHtml(blogSection)
 
-    const footerSection = document.getElementById("footer")
-    if (footerSection) this.footer.buildHtml(footerSection)
+    // const footerSection = document.getElementById("footer")
+    // if (footerSection) this.footer.buildHtml(footerSection)
   }
 
   enable(): void {
@@ -1573,8 +1468,8 @@ export class HomeRenderer extends DefaultRenderer {
     this.resize(Properties.viewportWidth, Properties.viewportHeight)
 
     // reset shader opacities (may have been zeroed by transitionOut)
-    this.heroShader.uniforms.u_globalOpacity.value = 1.0
-    this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
+    // this.heroShader.uniforms.u_globalOpacity.value = 1.0
+    // this.work.videoShader.uniforms.u_globalOpacity.value = 1.0
 
     Properties.composer.addPass(this.renderPass, 0)
     Properties.lenis.scrollTo(0, { immediate: true })
@@ -1588,23 +1483,31 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroIntroTl = null
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
-    this.heroShader.destroy()
+    this._heroStack?.destroy()
+    this._heroStack = null
+    this._heroTitleCubes?.destroy()
+    this._heroTitleCubes = null
+    // this.heroShader.destroy()
     this.sceneDisposer.destroy()
-    this.archives.destroy()
-    this.craft.destroy()
-    this.techStack.destroy()
-    this.about.destroy()
+    // this.archives.destroy()
+    this.craft?.destroy()
+    this.craft = null
+    this.pricing?.destroy()
+    this.pricing = null
+    // this.techStack.destroy()
+    this.services.destroy()
+    // this.about.destroy()
     this.blog.destroy()
-    this.footer.destroy()
+    // this.footer.destroy()
     Properties.composer.removePass(this.renderPass)
   }
 
   resize(width: number, height: number): void {
     super.resize(width, height)
 
-    this.heroShader.resize(this.viewport)
-    this.work.resize(this.viewport)
-    this.craft.resize()
+    // this.heroShader.resize(this.viewport)
+    // this.work.resize(this.viewport)
+    this.craft?.resize()
 
     // refresh Lenis + ScrollTrigger so scrub/trigger positions recalculate
     Properties.lenis?.resize()
@@ -1613,7 +1516,7 @@ export class HomeRenderer extends DefaultRenderer {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(_delta: number): void {
-    this.heroShader.update(this.viewport)
+    // this.heroShader.update(this.viewport)
     this.work.update(this.viewport)
   }
 
@@ -1629,33 +1532,67 @@ export class HomeRenderer extends DefaultRenderer {
 
     // hero elements
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
-    const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
-    const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
-    const bodyEl = root.querySelectorAll<HTMLElement>("[data-hero-body]")
+    const titleEl = root.querySelector<HTMLElement>("[data-hero-title]")
+    const cardEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-card]"))
+    const descEl = root.querySelector<HTMLElement>("[data-hero-desc]")
+    const labelEls = [
+      root.querySelector<HTMLElement>("[data-hero-left-text]"),
+      root.querySelector<HTMLElement>("[data-hero-right-text]"),
+    ].filter((el): el is HTMLElement => !!el)
+    const locationEl = root.querySelector<HTMLElement>("[data-hero-location]")
 
-    const heroRevealTween = this.heroShader.animateIn()
+    if (!sectionEl) return Promise.resolve()
 
-    if (!sectionEl && !lineEls.length) return Promise.resolve()
+    // the section/background stays visible; we reveal its children over it
+    sectionEl.classList.remove("opacity-0")
+    gsap.set(sectionEl, { autoAlpha: 1 })
 
     this._heroIntroTl?.kill()
+    this._heroIntroTl = null
 
-    // initial states
-    if (sectionEl) {
-      sectionEl.classList.remove("opacity-0")
-      gsap.set(sectionEl, { autoAlpha: 0 })
-    }
-    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
-    gsap.set([introEl].filter(Boolean), { y: 28, autoAlpha: 0 })
-
-    // split body into lines
+    // split description into lines
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
-    let bodyLines: Element[] = []
-    if (bodyEl) {
-      this._heroBodySplit = new SplitText(bodyEl, { type: "lines", autoSplit: true })
-      bodyLines = this._heroBodySplit.lines
-      gsap.set(bodyLines, { yPercent: 40, autoAlpha: 0 })
+    let descLines: Element[] = []
+    if (descEl) {
+      this._heroBodySplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+      descLines = this._heroBodySplit.lines
     }
+
+    // title flip-in timeline (null on touch / reduced-motion -> caller falls back)
+    const titleTl = this._heroTitleCubes?.animateIn() ?? null
+
+    // stack "sentence reveal" timeline (desktop only; null -> caller falls back to
+    // the simple card deal + label reveal). When present it owns the cards AND the
+    // flanking labels, so those are dropped from beats 2/3 below to avoid two
+    // tweens fighting on the same props.
+    const stackTl = this._heroStack?.animateIn() ?? null
+
+    // reduced motion: a designed experience, not a hard pop. No transforms, no
+    // pin, no scrub - the composition sits in its final layout and fades up once
+    // (opacity only, ~0.35s).
+    const reducedMotion = prefersReducedMotion()
+    if (reducedMotion) {
+      titleTl?.progress(1).kill()
+      // land everything at its final visible layout, then fade the whole hero up
+      gsap.set([titleEl, ...cardEls, ...descLines, ...labelEls, locationEl].filter(Boolean), {
+        clearProps: "transform",
+        autoAlpha: 1,
+      })
+      gsap.fromTo(sectionEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "power2.out" })
+      return Promise.resolve()
+    }
+
+    // initial hidden states (animate only props the hover logic never touches).
+    // when the stack timeline owns the cards + labels it has already set their
+    // initial states, so don't clobber them here.
+    if (!titleTl && titleEl) gsap.set(titleEl, { y: 30, autoAlpha: 0 })
+    if (!stackTl) {
+      gsap.set(cardEls, { autoAlpha: 0, scale: 0.9 })
+      gsap.set(labelEls, { y: 20, autoAlpha: 0 })
+    }
+    gsap.set(descLines, { yPercent: 40, autoAlpha: 0 })
+    if (locationEl) gsap.set(locationEl, { x: -20, autoAlpha: 0 })
 
     return new Promise((resolve) => {
       const tl = gsap.timeline({
@@ -1670,18 +1607,25 @@ export class HomeRenderer extends DefaultRenderer {
 
       this._heroIntroTl = tl
 
-      // reveal container
-      tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
+      // Three-beat settle mapped to the copy "I build sites that move. And land.
+      // And last." - each beat lands and then *holds* (real stillness) before the
+      // next, so the intro breathes. Soft power3 eases, no springs.
 
-      // hero shader
-      if (heroRevealTween) tl.add(heroRevealTween, 0)
+      // beat 1 "move" - the name arrives (~0 -> ~1.1s)
+      if (titleTl) tl.add(titleTl, 0)
+      else if (titleEl) tl.to(titleEl, { y: 0, autoAlpha: 1, duration: 0.9 }, 0)
 
-      // hero text
-      tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
-      tl.to(introEl, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.6)
-      if (bodyLines.length) {
-        tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
-      }
+      // beat 2 "land" - it comes down and stops. The sentence reveal (desktop), or
+      // a plain card deal as the fallback. Held back ~0.3s after the title lands.
+      if (stackTl) tl.add(stackTl, 1.4)
+      else if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.9, stagger: 0.08 }, 1.4)
+
+      // beat 3 "last" - the composition locks. Supporting copy settles in quietly
+      // after the stack has come to rest plus a ~0.25s hold (description +
+      // location; labels are owned by the stack reveal when it runs).
+      if (descLines.length) tl.to(descLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 2.55)
+      if (!stackTl && labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 2.55)
+      if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 2.6)
     })
   }
 
@@ -1701,8 +1645,8 @@ export class HomeRenderer extends DefaultRenderer {
       if (sectionEl) tl.to(sectionEl, { autoAlpha: 0, duration: 0.3 }, 0)
 
       // WebGL shader fade out via uniform
-      tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
-      tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      // tl.to(this.heroShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
+      // tl.to(this.work.videoShader.uniforms.u_globalOpacity, { value: 0, duration: 0.4, ease: "power1.out" }, 0)
     })
   }
 
@@ -1711,14 +1655,14 @@ export class HomeRenderer extends DefaultRenderer {
     super(containerId)
 
     // this.backgroundShader = new BackgroundShader()
-    this.heroShader = new HeroShader()
+    // this.heroShader = new HeroShader()
     this.work = new Work()
-    this.archives = new Archives()
-    this.craft = new Craft()
-    this.techStack = new TechStack()
-    this.about = new About()
+    // this.archives = new Archives()
+    // this.techStack = new TechStack()
+    this.services = new Services()
+    // this.about = new About()
     this.blog = new Blog()
-    this.footer = new Footer()
+    // this.footer = new Footer()
 
     this.setup()
     this.load()

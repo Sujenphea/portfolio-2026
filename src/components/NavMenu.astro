@@ -17,24 +17,58 @@ const { items } = Astro.props
 <div
   id="mobile-nav-panel"
   data-mobile-nav-panel
-  class="pointer-events-none fixed top-2 right-2 z-[0] w-[300px] xl:hidden"
-  hidden
+  class={cn("fixed top-4 right-5 left-5 h-[calc(100vh-4rem)]", "pointer-events-none z-[2]", "xl:hidden")}
 >
-  <div class="relative overflow-hidden rounded-[10px] pt-20">
-    <div data-mobile-nav-bg class="absolute inset-0 bg-neutral-800"></div>
+  <div class="relative h-full">
+    <!-- morphing frame: bordered + bg. CSS positions it at the open state so once
+         the morph completes, GSAP clears inline styles and CSS owns resize. -->
+    <div
+      data-mobile-nav-frame
+      class={cn(
+        "fixed top-4 right-5 left-5 h-[calc(100vh-4rem)]",
+        "xl:hidden",
+        "pointer-events-none",
+        "border border-[#373737]/50 bg-neutral-800"
+      )}
+    >
+    </div>
 
-    <div data-mobile-nav-content class={cn(sectionInnerCSS, "relative z-[1] flex flex-col gap-2 px-4 py-4")}>
-      {
-        items.map((item) => (
-          <a
-            data-main-nav-mobile-item
-            href={item.href}
-            class={cn("overflow-hidden px-2 py-3", "text-[20px] font-medium tracking-[0.42px] text-neutral-100")}
-          >
-            <p data-main-nav-mobile-label>{item.label}</p>
-          </a>
-        ))
-      }
+    <div
+      data-mobile-nav-content
+      class={cn(sectionInnerCSS, "relative z-[1] h-full pt-14", "px-6 pb-6", "flex flex-col justify-between")}
+    >
+      <div class="flex flex-col gap-2">
+        {
+          items.map((item) => (
+            <a
+              data-main-nav-mobile-item
+              href={item.href}
+              class={cn("overflow-hidden px-2 py-3", "text-[32px] leading-none font-medium text-white", "w-fit")}
+            >
+              <p data-main-nav-mobile-label>{item.label}</p>
+            </a>
+          ))
+        }
+
+        <a
+          data-main-nav-mobile-item
+          href={"/#footer"}
+          class={cn("overflow-hidden px-2 py-3", "w-fit", "text-[32px] leading-none font-medium text-white")}
+        >
+          <p data-main-nav-mobile-label>Get in Touch</p>
+        </a>
+      </div>
+
+      <!-- socials -->
+      <div data-mobile-nav-socials class="flex flex-col justify-start gap-2">
+        <div data-mobile-nav-social-item class="text-[14px] text-[#878787]">Socials</div>
+
+        <div class={cn("flex flex-col justify-start gap-2", "text-[18px] text-white")}>
+          <div data-mobile-nav-social-item class="w-fit py-1">Twitter</div>
+          <div data-mobile-nav-social-item class="w-fit py-1">LinkedIn</div>
+          <div data-mobile-nav-social-item class="w-fit py-1">Instagram</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

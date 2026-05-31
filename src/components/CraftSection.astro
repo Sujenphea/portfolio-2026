@@ -1,89 +1,160 @@
 ---
-import { textHeadingLg, textDesc, sectionCSS, textSubtitle } from "../utils/textStyles"
+import { sectionCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
-import BubbleLink from "./BubbleLink.astro"
 
 interface Props {
   class?: string
 }
 
 const { class: className } = Astro.props
+
+type ImageSize = "small" | "medium" | "large"
+
+interface CraftGridImage {
+  src: string
+  size: ImageSize
+  colSpan: number
+  colStart?: number
+  align?: "start" | "center" | "end"
+  offsetY?: string
+  offsetX?: string
+  opacity?: number
+  aspectRatio: string
+}
+
+// Fresh placements across the 12-col grid for the 7 craft assets.
+const craftImages: CraftGridImage[] = [
+  // Row 1
+  { src: "/assets/craft/petal.webp", size: "large", colSpan: 3, offsetX: "-8%", aspectRatio: "3/4" },
+  {
+    src: "/assets/craft/luminis.webp",
+    size: "small",
+    colSpan: 1,
+    colStart: 6,
+    align: "end",
+    offsetY: "50%",
+    aspectRatio: "1/1",
+  },
+  {
+    src: "/assets/craft/shards.webp",
+    size: "medium",
+    colSpan: 3,
+    colStart: 9,
+    align: "center",
+    opacity: 0.5,
+    aspectRatio: "4/5",
+  },
+  // Row 2
+  {
+    src: "/assets/craft/globe.webp",
+    size: "medium",
+    colSpan: 3,
+    align: "end",
+    offsetY: "-25%",
+    aspectRatio: "2/3",
+  },
+  {
+    src: "/assets/craft/metaball.webp",
+    size: "large",
+    colSpan: 4,
+    colStart: 7,
+    opacity: 0.7,
+    aspectRatio: "16/11",
+  },
+  // Row 3
+  {
+    src: "/assets/craft/orb.webp",
+    size: "large",
+    colSpan: 3,
+    colStart: 2,
+    offsetX: "-8%",
+    aspectRatio: "3/4",
+  },
+  {
+    src: "/assets/craft/shizen.webp",
+    size: "small",
+    colSpan: 2,
+    colStart: 9,
+    align: "end",
+    offsetY: "50%",
+    opacity: 0.6,
+    aspectRatio: "2/3",
+  },
+]
+
+const alignToFlex = (align?: "start" | "center" | "end") =>
+  align === "end" ? "flex-end" : align === "center" ? "center" : "flex-start"
 ---
 
-<section id="craft" class={cn(sectionCSS, className)}>
-  <!-- slides container: fixed, perspective for 3D fly-through -->
+<section id="craft" class={cn(sectionCSS, "relative w-full", className)}>
   <div
-    data-craft-slides
-    aria-hidden="true"
-    class="pointer-events-none fixed top-0 left-0 h-dvh w-full"
-    style="perspective: 100dvh;"
+    data-craft-text
+    class={cn("sticky top-0 h-screen w-full", "flex items-center justify-center")}
+    style="backface-visibility: hidden;"
   >
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:7; left:5vmax; top:10vmax; width:25vmax; aspect-ratio:4/5;"
-    >
-      <img src="/assets/craft/petal.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:6; right:-10vmax; top:15vmax; width:35vmax; aspect-ratio:3/4;"
-    >
-      <img src="/assets/craft/luminis.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:5; left:-10vmax; top:20vmax; width:35vmax; aspect-ratio:1/1;"
-    >
-      <img src="/assets/craft/shards.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:4; left:2vmax; bottom:-5vmax; width:28vmax; aspect-ratio:3/4;"
-    >
-      <img src="/assets/craft/globe.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:3; right:-5vmax; top:5vmax; width:38vmax; aspect-ratio:16/11;"
-    >
-      <img src="/assets/craft/metaball.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:2; left:-8vmax; bottom:-8vmax; width:36vmax; aspect-ratio:3/4;"
-    >
-      <img src="/assets/craft/orb.webp" class="h-full w-full object-cover" alt="" />
-    </div>
-    <div
-      data-craft-slide
-      class="absolute overflow-hidden rounded-[10px]"
-      style="opacity:0; z-index:1; right:-3vmax; top:12vmax; width:22vmax; aspect-ratio:2/3;"
-    >
-      <img src="/assets/craft/shizen.webp" class="h-full w-full object-cover" alt="" />
+    <div class="flex flex-col items-center gap-6 text-center">
+      <button class={cn("relative", "group")}>
+        <div
+          class={cn(
+            "absolute inset-x-0 bottom-0 h-px",
+            "pointer-events-none",
+            "border-b border-[#373737]/50",
+            "origin-left scale-x-0",
+            "group-hover:scale-x-100",
+            "transition-transform duration-300 ease-out"
+          )}
+        >
+        </div>
+
+        <p class="text-[24px] font-medium lg:text-[48px]">
+          All Craft <sup class="text-[14px] font-normal lg:top-[-28px]">(11)</sup>
+        </p>
+      </button>
+
+      <p
+        data-craft-body
+        class={cn("hidden lg:block", "max-w-[20em] text-center leading-[150%] text-[#373737] lg:text-[20px]")}
+      >
+        Motion studies, rendering experiments, interface prototypes. <br />Where ideas live before they ship to clients.
+      </p>
     </div>
   </div>
 
-  <!-- content: centered text, fades in/out during scroll -->
   <div
-    data-craft-content
-    class="pointer-events-none fixed top-0 left-0 flex h-dvh w-full items-center justify-center text-center opacity-0"
+    data-craft-grid
+    class={cn(
+      "pt-[0vh]",
+      "relative mx-auto max-w-[1440px]",
+      "px-5 lg:px-[60px]",
+      "grid grid-cols-6 gap-x-5 lg:grid-cols-12",
+      "pointer-events-none"
+    )}
   >
-    <div class="flex flex-col items-center gap-6">
-      <div class={textHeadingLg}>Craft</div>
-
-      <p class={cn(textDesc, "max-w-[20em] text-center")}>
-        Motion studies, rendering experiments, and interface prototypes
-        <br />
-        that show how I test ideas before they become larger product work.
-      </p>
-
-      <BubbleLink href="/craft" text="View More" />
-    </div>
+    {
+      craftImages.map((img) => (
+        <div
+          class="py-8 lg:py-16"
+          style={`grid-column: ${
+            img.colStart ? `${img.colStart} / span ${img.colSpan}` : `span ${img.colSpan}`
+          }; display: flex; align-items: ${alignToFlex(img.align)};`}
+        >
+          <div
+            data-craft-image
+            data-size={img.size}
+            data-base-opacity={(img.opacity ?? 1).toString()}
+            class="relative w-full"
+            style={`aspect-ratio: ${img.aspectRatio};${
+              img.offsetY ? ` transform: translateY(${img.offsetY});` : ""
+            }${img.offsetX ? ` margin-left: ${img.offsetX};` : ""}`}
+          >
+            <div class="parallax-scroll absolute inset-0 will-change-transform">
+              <div class="parallax-mouse h-full w-full will-change-transform">
+                <img src={img.src} alt="" class="h-full w-full object-cover" />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
   </div>
 </section>

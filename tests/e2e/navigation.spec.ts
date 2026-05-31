@@ -188,3 +188,67 @@ test.describe("SPA Navigation", () => {
     }
   })
 })
+
+test.describe("reduced motion", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+  })
+
+  test("home lands visible and does not hang", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+    const container = page.locator("#page-container")
+    await expect(container).toBeVisible()
+    await expect(container).toHaveCSS("opacity", "1")
+  })
+
+  test("404 lands visible", async ({ page }) => {
+    await page.goto("/this-route-does-not-exist")
+    await page.waitForLoadState("networkidle")
+    const container = page.locator("#page-container")
+    await expect(container).toBeVisible()
+    await expect(container).toHaveCSS("opacity", "1")
+  })
+
+  test("navigating home -> craft completes without hang", async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), "craft nav link lives behind the mobile menu toggle")
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    const craftLink = page.locator('a[href="/craft"]').first()
+    await craftLink.scrollIntoViewIfNeeded()
+    await craftLink.click()
+
+    await expect(page).toHaveURL(/\/craft/)
+    await expect(page.locator("#page-container")).toHaveCSS("opacity", "1")
+  })
+})
+
+test.describe("morphing cursor", () => {
+  test.skip(({ isMobile }) => Boolean(isMobile), "cursor is gated off on touch devices")
+
+  test("morphs to arrow pill on work-row hover and resets on leave", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    const root = page.locator("[data-cursor-root]")
+    await expect(root).toBeVisible()
+
+    const shape = page.locator("[data-cursor-shape]")
+    const label = page.locator("[data-cursor-label]")
+
+    // Hover the first work row.
+    const target = page.locator('[data-cursor="arrow"]').first()
+    await target.scrollIntoViewIfNeeded()
+    await target.hover()
+
+    await expect(label).not.toHaveText("")
+    await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeGreaterThan(40)
+
+    // Move pointer to top-left of the viewport (outside any data-cursor element).
+    await page.mouse.move(0, 0)
+
+    await expect(label).toHaveText("")
+    await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeLessThanOrEqual(12)
+  })
+})

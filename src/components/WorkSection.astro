@@ -2,6 +2,7 @@
 import { WORKS } from "../constants/Works"
 import { textDisplayMd, textSubtitle, sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface Props {
   class?: string
@@ -10,125 +11,82 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section id="work" class={cn(sectionCSS, className)}>
-  <div class={cn(sectionInnerCSS, "relative h-screen", "py-10", "flex flex-col items-center justify-between gap-10")}>
-    <!-- outer labels (dark, visible outside diagram) -->
-    <div class={cn("xl:absolute xl:top-1/2 xl:left-0")}>
+<section id="work" class={cn(sectionCSS, "py-14 lg:py-30", className)}>
+  <div data-section-inner class={cn(sectionInnerCSS, "lg:grid lg:grid-cols-12 lg:gap-4")}>
+    <!-- title -->
+    <div class="col-span-10 lg:col-start-2">
+      <h2 class={cn("text-[16px] leading-[120%] whitespace-nowrap")}>Recent Work</h2>
+    </div>
+
+    <!-- content -->
+    <div data-work-items-container class={cn("mt-4", "lg:col-span-12", "grid grid-cols-subgrid")}>
       {
-        WORKS.map((item) => (
+        WORKS.map((item, i) => (
           <div
-            data-video-name
+            data-work-row
+            data-work-row-index={i}
+            data-cursor="arrow"
             class={cn(
-              "absolute -translate-x-1/2 xl:translate-x-0 xl:-translate-y-1/2",
-              textDisplayMd,
-              "text-center leading-[100%] xl:text-left"
+              "pt-10 pb-16 lg:pb-10",
+              "grid grid-cols-subgrid lg:col-span-12",
+              "items-center",
+              "lg:border-contentColor/10 lg:border-t"
             )}
           >
-            {item.name}
+            {/* image */}
+            <div class={cn("h-[300px] w-full", "bg-[#eee]", "lg:hidden")} />
+
+            {/* <!-- title --> */}
+            <div
+              class={cn(
+                "mt-4 lg:mt-0",
+                "lg:col-span-5 lg:col-start-2",
+                "text-[40px] leading-[150%] lg:text-[60px] xl:text-[80px]"
+              )}
+            >
+              {item.name}
+            </div>
+
+            {/* <!-- categories --> */}
+
+            <div class={cn("mt-4 lg:mt-0", "lg:col-span-5 lg:col-end-12", "flex items-center gap-2 lg:justify-end")}>
+              {item.categories.map((category) => (
+                <div class={cn("px-3 py-1", "text-[14px] leading-[120%]", "rounded-full bg-[#eee]")}>{category}</div>
+              ))}
+            </div>
           </div>
         ))
       }
     </div>
 
-    <!-- diagram -->
-    <div class={cn("w-full grow", "flex flex-col items-center")}>
-      <div data-video-diagram class={cn("relative w-full grow overflow-hidden xl:w-[90%]")}>
-        <div data-video-target class={cn("h-full w-full")}></div>
-
-        <!-- inner labels (light, clipped by diagram overflow-hidden) -->
-        <div data-video-names-inner class={cn("pointer-events-none absolute inset-0")}>
-          {
-            WORKS.map((item) => (
-              <div
-                data-video-name-inner
-                class={cn("absolute", textDisplayMd, "leading-[100%] xl:text-left")}
-                style={{
-                  color: item.color,
-                }}
-              >
-                {item.name}
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class={cn("relative mt-4 w-full xl:w-[90%]", "grid grid-cols-[1fr_auto] xl:grid-cols-3")}>
-        <div class={cn("relative row-start-1", textSubtitle, "overflow-hidden")}>
-          {
-            WORKS.map((item, i) => (
-              <div data-video-role class={i === 0 ? "relative" : "absolute top-0 left-0"}>
-                {item.roles.join(" · ")}
-              </div>
-            ))
-          }
-        </div>
-
-        <div
-          class={cn(
-            "relative row-start-2 xl:row-start-1",
-            "flex",
-            textSubtitle,
-            "text-left xl:text-center",
-            "overflow-hidden"
-          )}
-        >
-          {
-            WORKS.map((item, i) => (
-              <div data-video-category class={cn("xl:mx-auto", i === 0 ? "relative" : "absolute top-0 left-0 w-full")}>
-                {item.categories.join(" · ")}
-              </div>
-            ))
-          }
-        </div>
-
-        <div class={cn("relative flex justify-end", textSubtitle, "text-end", "overflow-hidden")}>
-          {
-            WORKS.map((item, i) => (
-              <div data-video-year class={i === 0 ? "relative" : "absolute top-0 right-0"}>
-                {item.year}
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-
-    <div
-      data-video-selector
-      class={cn("xl:absolute xl:top-1/2 xl:right-0 xl:-translate-y-1/2", "flex gap-[8px] xl:flex-col xl:items-start")}
-    >
-      {
-        WORKS.map((work, i) => (
-          <button
-            data-video-selector-item={i}
-            aria-label={`Select project: ${work.name}`}
-            class={cn(
-              "relative h-[20px] w-[34px] self-stretch",
-              "cursor-pointer",
-              "bg-neutral-600 opacity-40",
-              "transition-transform duration-150 ease-out"
-            )}
-          />
-        ))
-      }
+    <!-- button -->
+    <div class={cn("mt-10", "lg:col-span-12", "flex justify-center")}>
+      <ButtonLink>
+        View All Work <sup>(10)</sup>
+      </ButtonLink>
     </div>
   </div>
 
+  <!-- desktop images -->
   <div
-    data-work-tooltip
+    data-work-images-position
     role="tooltip"
     aria-hidden="true"
-    class={cn(
-      "fixed z-[100]",
-      "pointer-events-none whitespace-nowrap",
-      "rounded px-3 py-1.5",
-      "bg-neutral-900/90 text-neutral-100",
-      "font-mono text-xs tracking-[0.02em]",
-      "translate-y-1 opacity-0",
-      "transition-[opacity,transform] duration-150 ease-out"
-    )}
+    class={cn("fixed top-0 left-0 z-[100]", "pointer-events-none", "will-change-transform")}
   >
-    view case study
+    <div data-work-images-scale class={cn("aspect-[3/2] w-[25vw]", "scale-0 opacity-0", "will-change-transform")}>
+      <div class={cn("absolute inset-0", "overflow-hidden bg-[#eee]")}>
+        <!-- transform container -->
+        <div data-work-images-track class={cn("w-full", "will-change-transform")}>
+          {
+            WORKS.map((item) => (
+              <div class={cn("aspect-[3/2] w-full", "p-2")}>
+                <img src={item.url} alt={item.name} class="h-full w-full object-cover" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
   </div>
 </section>

@@ -5,10 +5,10 @@ import { sectionCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
 
 const navItems = [
+  { label: "Home", href: "/" },
   { label: "Work", href: "/#work" },
   { label: "Craft", href: "/craft" },
-  { label: "Blog", href: "/#blog" },
-  { label: "Contact", href: "/#footer" },
+  { label: "Journal", href: "/#blog" },
 ]
 ---
 
@@ -17,59 +17,3 @@ const navItems = [
   <NavMenu items={navItems} />
 </header>
 
-<script>
-  import { initNavScroll, initDesktopLinkHovers } from "./NavScroll"
-  import { initNavToggle, buildToggleTimeline } from "./NavToggle"
-  import { initNavMenu, buildMenuTimeline } from "./NavMenu"
-
-  const nav = document.querySelector("[data-main-nav]") as HTMLElement | null
-  if (nav) {
-    const toggle = nav.querySelector("[data-main-nav-toggle]") as HTMLButtonElement
-    const panel = nav.querySelector("[data-mobile-nav-panel]") as HTMLElement
-    const panelBg = nav.querySelector("[data-mobile-nav-bg]") as HTMLElement
-    const dot = nav.querySelector("[data-main-nav-toggle-dot]") as HTMLElement
-    const lines = nav.querySelector("[data-main-nav-toggle-lines]") as HTMLElement
-    const topLine = nav.querySelector('[data-main-nav-toggle-line="top"]') as HTMLElement
-    const middleLine = nav.querySelector('[data-main-nav-toggle-line="middle"]') as HTMLElement
-    const bottomLine = nav.querySelector('[data-main-nav-toggle-line="bottom"]') as HTMLElement
-
-    let isOpen = false
-    const isOpenFn = () => isOpen
-
-    /* ----- scroll show/hide + desktop link hovers ----- */
-    const scroll = initNavScroll(nav, isOpenFn)
-    initDesktopLinkHovers(nav)
-
-    /* ----- hamburger toggle ----- */
-    const toggleEls = { toggle, dot, lines, topLine, middleLine, bottomLine }
-    const { resetToggle, setExpanded } = initNavToggle(toggleEls, isOpenFn)
-    const toggleTl = buildToggleTimeline(toggleEls)
-
-    /* ----- mobile menu ----- */
-    const { mobileLinks, chars } = initNavMenu(nav, { panel, panelBg })
-    const menuTl = buildMenuTimeline({ panel, panelBg }, chars)
-
-    /* ----- open / close ----- */
-    const openMenu = () => {
-      isOpen = true
-      setExpanded(true)
-      scroll.show()
-      resetToggle()
-      toggleTl.play()
-      menuTl.play()
-    }
-
-    const closeMenu = () => {
-      isOpen = false
-      setExpanded(false)
-      toggleTl.reverse()
-      menuTl.reverse()
-    }
-
-    /* ----- events ----- */
-    toggle.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()))
-    document.addEventListener("keydown", (e) => e.key === "Escape" && isOpen && closeMenu())
-    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && isOpen && closeMenu())
-    mobileLinks.forEach((link) => link.addEventListener("click", closeMenu))
-  }
-</script>

@@ -1,6 +1,7 @@
 ---
 import { sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface NavItem {
   label: string
@@ -15,10 +16,13 @@ const { items } = Astro.props
 ---
 
 <div class={cn(sectionInnerCSS, "relative z-[1] h-20", "flex items-center justify-between")}>
-  <a href="/" data-main-nav-brand class="relative">
-    <div data-main-nav-logo class="relative h-[23.85px] w-[110.79px] bg-[url(/images/logo.svg)] bg-[100%_100%]"></div>
-  </a>
+  <!-- left: timezone -->
+  <div class="flex items-center gap-8">
+    <div class="flex items-center gap-2"><div class="bg-contentColor h-1 w-1 rounded-full"></div>New Zealand</div>
+    <div>11:13 AM GMT+12</div>
+  </div>
 
+  <!-- right -->
   <nav data-main-nav-links class="relative hidden flex-[0_0_auto] items-center justify-center gap-2.5 xl:inline-flex">
     {
       items.map((item) => (
@@ -35,22 +39,21 @@ const { items } = Astro.props
               "mb-1",
               "absolute left-1/2 -translate-x-1/2",
               "h-[4px] w-[4px]",
-              "rounded-full bg-neutral-700 opacity-0"
+              "rounded-full bg-[#105446] opacity-0"
             )}
           />
 
-          <span
-            data-main-nav-label
-            class={cn(
-              "relative block w-fit",
-              "text-sm leading-[normal] font-medium tracking-[0.42px] text-neutral-700"
-            )}
-          >
+          <span data-main-nav-label class={cn("relative block w-fit", "")}>
             {item.label}
           </span>
         </a>
       ))
     }
+
+    <!-- contact -->
+    <ButtonLink href={"/#footer"} data-main-nav-item class={cn("px-3.5 py-2.5", "text-[14px] leading-[100%]")}>
+      <span>Get in Touch</span>
+    </ButtonLink>
   </nav>
 
   <button
@@ -63,7 +66,7 @@ const { items } = Astro.props
       "relative h-12 w-12",
       "flex items-center justify-center",
       "xl:hidden",
-      "rounded-full border border-neutral-300 bg-neutral-100 text-neutral-900"
+      "rounded-full border border-[#373737]/50"
     )}
   >
     <span class="sr-only">Menu</span>
@@ -71,7 +74,7 @@ const { items } = Astro.props
       <!-- dot (cherry on top) -->
       <span
         data-main-nav-toggle-dot
-        class="absolute left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-current"
+        class="absolute left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-current opacity-0"
         style="top:-9px;"></span>
 
       <!-- three lines (cake layers) -->

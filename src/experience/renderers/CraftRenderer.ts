@@ -4,6 +4,7 @@ import { SplitText } from "gsap/SplitText"
 import { Properties } from "../../utils/properties"
 import { SceneDisposer } from "../common/sceneDisposer"
 import { DefaultRenderer } from "./DefaultRenderer"
+import { prefersReducedMotion } from "../../utils/motion"
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -62,6 +63,17 @@ export class CraftRenderer extends DefaultRenderer {
     const itemEls = Array.from(root.querySelectorAll<HTMLElement>("[data-craft-item]"))
 
     if (!sectionEl) return Promise.resolve()
+
+    // reduced motion: land the craft intro visible, no title/desc/item slide
+    if (prefersReducedMotion()) {
+      sectionEl.classList.remove("opacity-0")
+      gsap.set([sectionEl, titleEl, countEl, descEl].filter(Boolean), {
+        clearProps: "transform,rotate",
+        autoAlpha: 1,
+      })
+      gsap.set(itemEls, { clearProps: "transform", autoAlpha: 1 })
+      return Promise.resolve()
+    }
 
     this._introTl?.kill()
 

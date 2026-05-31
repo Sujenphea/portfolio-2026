@@ -100,9 +100,7 @@ describe("Accessibility", () => {
 
     const results = await axe(document.body)
     // Check for heading-order violation
-    const hasHeadingIssue = results.violations.some(
-      (v) => v.id === "heading-order" || v.id === "empty-heading"
-    )
+    const hasHeadingIssue = results.violations.some((v) => v.id === "heading-order" || v.id === "empty-heading")
     expect(hasHeadingIssue || results.incomplete.length > 0).toBe(true)
   })
 
@@ -127,5 +125,31 @@ describe("Accessibility", () => {
     const results = await axe(document.body)
     // This may flag as needing role="button" and tabindex
     expect(results).toBeDefined()
+  })
+})
+
+describe("cursor accessibility", () => {
+  it("cursor root is aria-hidden and pointer-events-none", () => {
+    document.body.innerHTML = `
+      <div data-cursor-root aria-hidden="true" class="pointer-events-none">
+        <div data-cursor-shape><span data-cursor-label></span></div>
+      </div>
+    `
+    const root = document.querySelector("[data-cursor-root]") as HTMLElement
+    expect(root.getAttribute("aria-hidden")).toBe("true")
+    expect(root.classList.contains("pointer-events-none")).toBe(true)
+  })
+
+  it("cursor markup produces no axe violations", async () => {
+    document.body.innerHTML = `
+      <main>
+        <div data-cursor-root aria-hidden="true" class="pointer-events-none">
+          <div data-cursor-shape><span data-cursor-label>View</span></div>
+        </div>
+        <p>page content</p>
+      </main>
+    `
+    const results = await axe(document.body)
+    expect(results).toHaveNoViolations()
   })
 })

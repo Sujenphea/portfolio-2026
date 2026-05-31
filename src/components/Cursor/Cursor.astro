@@ -1,0 +1,30 @@
+---
+import { cn } from "../../utils/utils"
+---
+
+<div
+  data-cursor-root
+  aria-hidden="true"
+  class={cn(
+    "pointer-events-none fixed top-0 left-0 z-[10000]",
+    "opacity-0 will-change-transform",
+  )}
+>
+  <div
+    data-cursor-shape
+    class={cn(
+      "flex items-center justify-center",
+      "rounded-full",
+      "-translate-x-1/2 -translate-y-1/2",
+    )}
+    style="width:8px;height:8px;background-color:var(--color-contentColor);color:var(--color-bgColor);"
+  >
+    <span
+      data-cursor-label
+      class={cn(
+        "text-[12px] leading-none font-medium whitespace-nowrap",
+        "flex items-center justify-center",
+      )}
+    ></span>
+  </div>
+</div>

@@ -7,6 +7,8 @@ import { HomeDomManager } from "../domManagers/HomeDomManager"
 import { NotFoundDomManager } from "../domManagers/NotFoundDomManager"
 import { PageDomController } from "../domManagers/PageDomController"
 import { WebglEngine } from "../experience/webgl"
+import { destroyCursor, getCursor, initCursor } from "../components/Cursor/Cursor"
+import { Nav } from "../components/Nav"
 import { Input } from "../utils/input"
 import { Properties } from "../utils/properties"
 import { RAFCollection } from "../utils/RAFCollection"
@@ -20,6 +22,7 @@ class AppManager {
   // components
   preloaderManager: PreloaderManager
   pageDomController: PageDomController
+  nav: Nav | null = null
 
   // variables
   size = { width: 0, height: 0 }
@@ -33,6 +36,7 @@ class AppManager {
 
   /* --------------------------------- events --------------------------------- */
   onPushRoute(url: string) {
+    getCursor()?.reset()
     this.gl.onPushRoute(url)
   }
 
@@ -42,8 +46,8 @@ class AppManager {
 
   animateInContent() {
     this.gl.animateInContent()
-
     this.pageDomController.transitionIn()
+    getCursor()?.show()
   }
 
   onProgress(percent: number) {
@@ -84,6 +88,7 @@ class AppManager {
       Properties.domScrollManager?.resize()
 
       this.gl.resize(newWidth, newHeight)
+      this.nav?.resize()
     }
   }
 
@@ -121,6 +126,9 @@ class AppManager {
 
   constructor() {
     Input.preInit()
+
+    initCursor()
+    Properties.cursorManager = getCursor()
 
     // Initialize scroll
     Properties.lenis = new Lenis({
@@ -163,6 +171,13 @@ class AppManager {
     this.pageDomController.register("case-study/atlas", (root) => new CaseStudyDomManager(root))
     this.pageDomController.register("404", (root) => new NotFoundDomManager(root))
 
+    // nav (persists across routes)
+    const navRoot = document.querySelector("[data-main-nav]")
+    if (navRoot instanceof HTMLElement) {
+      this.nav = new Nav(navRoot, Properties.lenis)
+      this.nav.init()
+    }
+
     // Initialize preloader
     this.preloaderManager = new PreloaderManager()
     Properties.loader.onBeforeResolve.addOnce(this.onInitialAssetsLoaded.bind(this))
@@ -196,6 +211,10 @@ class AppManager {
     Properties.lenis?.destroy()
     Properties.loader?.destroy()
     this.pageDomController?.destroy()
+    this.nav?.destroy()
+    this.nav = null
+    Properties.cursorManager = null
+    destroyCursor()
 
     // Clear RAF collection
     RAFCollection.clear()
