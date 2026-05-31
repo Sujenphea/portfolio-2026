@@ -1574,11 +1574,16 @@ export class HomeRenderer extends DefaultRenderer {
     const reducedMotion = prefersReducedMotion()
     if (reducedMotion) {
       titleTl?.progress(1).kill()
-      // land everything at its final visible layout, then fade the whole hero up
-      gsap.set([titleEl, ...cardEls, ...descLines, ...labelEls, locationEl].filter(Boolean), {
+      // land everything at its final visible layout, then fade the whole hero up.
+      // The image-stack cards are positioned by transform (xPercent/yPercent/x/y/
+      // rotate via HeroImageStack._applyResting in init), so clearing their
+      // transform would collapse the fan - only reveal them. Other elements'
+      // transforms are hidden-state offsets and should be cleared.
+      gsap.set([titleEl, ...descLines, ...labelEls, locationEl].filter(Boolean), {
         clearProps: "transform",
         autoAlpha: 1,
       })
+      gsap.set(cardEls, { autoAlpha: 1 })
       gsap.fromTo(sectionEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "power2.out" })
       return Promise.resolve()
     }
