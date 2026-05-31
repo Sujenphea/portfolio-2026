@@ -1,5 +1,6 @@
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
+import type Lenis from "lenis"
 
 gsap.registerPlugin(SplitText)
 
@@ -7,9 +8,14 @@ const ACCENT = "#105446"
 const TEXT_IDLE = "#1d1d1d"
 const TEXT_ACTIVE = "#105446"
 
+// scroll show/hide tuning (desktop only — mobile keeps the bar pinned)
+const PIN_TOP = 80 // px: always-visible top zone, never hides here
+const HIDE_DISTANCE = 64 // px: cumulative downward scroll before the bar hides
+
 export class Nav {
   // refs
   private root: HTMLElement
+  private lenis: Lenis | null
   private toggle!: HTMLButtonElement
   private panel!: HTMLElement
   private frame!: HTMLElement
@@ -29,6 +35,8 @@ export class Nav {
   private hovering = false
   private lastScrollY = 0
   private scrollTicking = false
+  private downAccum = 0 // accumulated downward scroll since the last upward move
+  private barHidden = false // current visibility — guards against redundant tweens
 
   // timelines (built once at init, reusable)
   private hoverTl!: gsap.core.Timeline
@@ -46,7 +54,8 @@ export class Nav {
   private desktopEnterHandlers: (() => void)[] = []
   private desktopLeaveHandlers: (() => void)[] = []
 
-  // media query
+  // media query — xl breakpoint (1024px): below this the hamburger is the nav.
+  // gates both the menu auto-close and the desktop-only scroll auto-hide.
   private desktopMql!: MediaQueryList
 
   // bound handlers (so they can be removed)
@@ -102,8 +111,10 @@ export class Nav {
   }
 
   private attachListeners(): void {
-    // scroll show/hide
-    window.addEventListener("scroll", this.boundOnScroll, { passive: true })
+    // scroll show/hide — driven by Lenis (the app's authoritative scroll position).
+    // fall back to native scroll only when Lenis isn't initialised (e.g. unit tests).
+    if (this.lenis) this.lenis.on("scroll", this.boundOnScroll)
+    else window.addEventListener("scroll", this.boundOnScroll, { passive: true })
 
     // toggle hover
     this.toggle.addEventListener("mouseenter", this.boundOnToggleEnter)
@@ -354,14 +365,41 @@ export class Nav {
   }
 
   /* ----------------------------- scroll show/hide ----------------------------- */
+  // mobile (< xl): the hamburger is the only nav entry, so the bar is always shown.
+  // desktop (>= xl): smart auto-hide — pinned top zone, hide only after deliberate
+  // downward scroll, reveal eagerly on any upward intent.
+
+  private reducedMotion(): boolean {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }
 
   private showNav(): void {
-    gsap.to(this.root, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power2.out", overwrite: true })
+    if (!this.barHidden) return
+    this.barHidden = false
+    gsap.to(this.root, {
+      y: 0,
+      autoAlpha: 1,
+      duration: this.reducedMotion() ? 0 : 0.35,
+      ease: "power2.out",
+      overwrite: true,
+    })
   }
 
   private hideNav(): void {
-    if (this.isOpen) return
-    gsap.to(this.root, { y: -20, autoAlpha: 0, duration: 0.3, ease: "power2.out", overwrite: true })
+    // never hide while open, already hidden, or on mobile (toggle must stay reachable)
+    if (this.isOpen || this.barHidden || !this.desktopMql.matches) return
+    this.barHidden = true
+    gsap.to(this.root, {
+      y: -20,
+      autoAlpha: 0,
+      duration: this.reducedMotion() ? 0 : 0.3,
+      ease: "power2.out",
+      overwrite: true,
+    })
+  }
+
+  private scrollY(): number {
+    return this.lenis?.scroll ?? window.scrollY
   }
 
   private onScrollEvent(): void {
@@ -369,12 +407,30 @@ export class Nav {
     this.scrollTicking = true
     requestAnimationFrame(() => {
       this.scrollTicking = false
-      const y = window.scrollY
-      const delta = y - this.lastScrollY
-      if (y <= 8 || delta < -6) this.showNav()
-      else if (delta > 6) this.hideNav()
-      this.lastScrollY = y
+      this.applyScroll(this.scrollY())
     })
+  }
+
+  // pure visibility decision for a given scroll position (kept separate so it's unit-testable)
+  private applyScroll(y: number): void {
+    const delta = y - this.lastScrollY
+    this.lastScrollY = y
+
+    // top zone is always visible
+    if (y <= PIN_TOP) {
+      this.downAccum = 0
+      this.showNav()
+      return
+    }
+
+    // eager reveal on any upward intent; hide only after accumulated downward intent
+    if (delta < 0) {
+      this.downAccum = 0
+      this.showNav()
+    } else if (delta > 0) {
+      this.downAccum += delta
+      if (this.downAccum > HIDE_DISTANCE) this.hideNav()
+    }
   }
 
   /* ----------------------------- desktop link hovers ----------------------------- */
@@ -439,11 +495,16 @@ export class Nav {
 
   private onMqlChange(e: MediaQueryListEvent): void {
     if (e.matches && this.isOpen) this.closeMenu()
+    // crossing the xl breakpoint: reveal the bar so a faded-out desktop nav never
+    // strands the hamburger on mobile, and desktop resumes auto-hide from a clean state
+    this.downAccum = 0
+    this.showNav()
   }
 
   /* ----------------------------- public surface ----------------------------- */
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, lenis?: Lenis | null) {
     this.root = root
+    this.lenis = lenis ?? null
   }
 
   init(): void {
@@ -488,6 +549,7 @@ export class Nav {
     this.desktopSplits.forEach((s) => s.revert())
 
     // listeners
+    this.lenis?.off("scroll", this.boundOnScroll)
     window.removeEventListener("scroll", this.boundOnScroll)
     document.removeEventListener("keydown", this.boundOnKeydown)
     this.desktopMql?.removeEventListener("change", this.boundOnMqlChange)

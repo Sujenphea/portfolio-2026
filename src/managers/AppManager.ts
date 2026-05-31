@@ -174,7 +174,7 @@ class AppManager {
     // nav (persists across routes)
     const navRoot = document.querySelector("[data-main-nav]")
     if (navRoot instanceof HTMLElement) {
-      this.nav = new Nav(navRoot)
+      this.nav = new Nav(navRoot, Properties.lenis)
       this.nav.init()
     }
 
