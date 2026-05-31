@@ -190,7 +190,9 @@ test.describe("SPA Navigation", () => {
 })
 
 test.describe("reduced motion", () => {
-  test.use({ reducedMotion: "reduce" })
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+  })
 
   test("home lands visible and does not hang", async ({ page }) => {
     await page.goto("/")
