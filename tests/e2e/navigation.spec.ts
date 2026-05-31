@@ -189,6 +189,39 @@ test.describe("SPA Navigation", () => {
   })
 })
 
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" })
+
+  test("home lands visible and does not hang", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+    const container = page.locator("#page-container")
+    await expect(container).toBeVisible()
+    await expect(container).toHaveCSS("opacity", "1")
+  })
+
+  test("404 lands visible", async ({ page }) => {
+    await page.goto("/this-route-does-not-exist")
+    await page.waitForLoadState("networkidle")
+    const container = page.locator("#page-container")
+    await expect(container).toBeVisible()
+    await expect(container).toHaveCSS("opacity", "1")
+  })
+
+  test("navigating home -> craft completes without hang", async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), "craft nav link lives behind the mobile menu toggle")
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    const craftLink = page.locator('a[href="/craft"]').first()
+    await craftLink.scrollIntoViewIfNeeded()
+    await craftLink.click()
+
+    await expect(page).toHaveURL(/\/craft/)
+    await expect(page.locator("#page-container")).toHaveCSS("opacity", "1")
+  })
+})
+
 test.describe("morphing cursor", () => {
   test.skip(({ isMobile }) => Boolean(isMobile), "cursor is gated off on touch devices")
 
