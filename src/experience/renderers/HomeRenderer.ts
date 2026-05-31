@@ -1501,33 +1501,55 @@ export class HomeRenderer extends DefaultRenderer {
 
     // hero elements
     const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
-    const lineEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-line-inner]"))
-    const introEl = root.querySelector<HTMLElement>("[data-hero-intro]")
-    const bodyEl = root.querySelectorAll<HTMLElement>("[data-hero-body]")
+    const titleEl = root.querySelector<HTMLElement>("[data-hero-title]")
+    const cardEls = Array.from(root.querySelectorAll<HTMLElement>("[data-hero-card]"))
+    const descEl = root.querySelector<HTMLElement>("[data-hero-desc]")
+    const labelEls = [
+      root.querySelector<HTMLElement>("[data-hero-left-text]"),
+      root.querySelector<HTMLElement>("[data-hero-right-text]"),
+    ].filter((el): el is HTMLElement => !!el)
+    const locationEl = root.querySelector<HTMLElement>("[data-hero-location]")
 
-    // const heroRevealTween = this.heroShader.animateIn()
+    if (!sectionEl) return Promise.resolve()
 
-    if (!sectionEl && !lineEls.length) return Promise.resolve()
+    // the section/background stays visible; we reveal its children over it
+    sectionEl.classList.remove("opacity-0")
+    gsap.set(sectionEl, { autoAlpha: 1 })
 
     this._heroIntroTl?.kill()
+    this._heroIntroTl = null
 
-    // initial states
-    if (sectionEl) {
-      sectionEl.classList.remove("opacity-0")
-      gsap.set(sectionEl, { autoAlpha: 0 })
-    }
-    gsap.set(lineEls, { yPercent: 110, rotate: 1.5, transformOrigin: "0% 100%" })
-    gsap.set([introEl].filter(Boolean), { y: 28, autoAlpha: 0 })
-
-    // split body into lines
+    // split description into lines
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
-    let bodyLines: Element[] = []
-    if (bodyEl) {
-      this._heroBodySplit = new SplitText(bodyEl, { type: "lines", autoSplit: true })
-      bodyLines = this._heroBodySplit.lines
-      gsap.set(bodyLines, { yPercent: 40, autoAlpha: 0 })
+    let descLines: Element[] = []
+    if (descEl) {
+      this._heroBodySplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+      descLines = this._heroBodySplit.lines
     }
+
+    // title flip-in timeline (null on touch / reduced-motion -> caller falls back)
+    const titleTl = this._heroTitleCubes?.animateIn() ?? null
+
+    // reduced motion: snap everything to its final visible state, no animation.
+    // (the global timeline runs at timeScale 0 under reduced motion, which would
+    // otherwise freeze these reveals and leave the hero permanently invisible.)
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reducedMotion) {
+      titleTl?.progress(1).kill()
+      gsap.set([titleEl, ...cardEls, ...descLines, ...labelEls, locationEl].filter(Boolean), {
+        clearProps: "transform",
+        autoAlpha: 1,
+      })
+      return Promise.resolve()
+    }
+
+    // initial hidden states (animate only props the hover logic never touches)
+    if (!titleTl && titleEl) gsap.set(titleEl, { y: 30, autoAlpha: 0 })
+    gsap.set(cardEls, { autoAlpha: 0, scale: 0.9 })
+    gsap.set(descLines, { yPercent: 40, autoAlpha: 0 })
+    gsap.set(labelEls, { y: 20, autoAlpha: 0 })
+    if (locationEl) gsap.set(locationEl, { x: -20, autoAlpha: 0 })
 
     return new Promise((resolve) => {
       const tl = gsap.timeline({
@@ -1542,18 +1564,17 @@ export class HomeRenderer extends DefaultRenderer {
 
       this._heroIntroTl = tl
 
-      // reveal container
-      tl.to(sectionEl, { autoAlpha: 1, duration: 0.01 }, 0)
+      // beat 1 - title: per-letter cube flip-in (or whole-title rise fallback)
+      if (titleTl) tl.add(titleTl, 0)
+      else if (titleEl) tl.to(titleEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 0)
 
-      // hero shader
-      // if (heroRevealTween) tl.add(heroRevealTween, 0)
+      // beat 2 - image cards deal in (held back so the title lands and breathes first)
+      if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.7, stagger: 0.08 }, 0.9)
 
-      // hero text
-      tl.to(lineEls, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.08 }, 0)
-      tl.to(introEl, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.6)
-      if (bodyLines.length) {
-        tl.to(bodyLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.3)
-      }
+      // beat 3 - supporting wave (description + labels + location read as one beat)
+      if (descLines.length) tl.to(descLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.35)
+      if (labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.39)
+      if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 1.43)
     })
   }
 

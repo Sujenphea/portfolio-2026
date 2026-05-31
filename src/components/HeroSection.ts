@@ -416,6 +416,43 @@ export class HeroTitleCubes {
     return hit
   }
 
+  /* -------------------------------- entrance -------------------------------- */
+  // Page-load reveal: each letter flips in from edge-on to facing the viewer.
+  // Returns a timeline the caller drops into the master entrance timeline, or
+  // null when the cubes aren't built (touch / reduced-motion) so the caller can
+  // fall back to a plain reveal of the whole title.
+  //
+  // The flip is on the Y axis. The spring hover-driver is idle during the
+  // entrance, so GSAP can own `cube.style.transform` here; on the first hover
+  // afterwards the spring overwrites it from its own (0,0) rest state, so there
+  // is no conflict. Accent faces are hidden for the duration to avoid any green
+  // edge-flash while the cubes are mid-rotation.
+  animateIn(): gsap.core.Timeline | null {
+    if (!this._built || !this._glyphs.length) return null
+
+    const cubes = this._glyphs.map((g) => g.cube)
+    const accents = this._glyphs.map((g) => g.accent)
+
+    gsap.set(accents, { autoAlpha: 0 })
+    gsap.set(cubes, { rotationX: 0, rotationY: 90, transformOrigin: "50% 50%" })
+    cubes.forEach((cube) => {
+      cube.style.willChange = "transform"
+    })
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        cubes.forEach((cube) => {
+          cube.style.willChange = ""
+          // hand control back to the spring driver from a clean rest state
+          cube.style.transform = "rotateX(0deg) rotateY(0deg)"
+        })
+        gsap.set(accents, { autoAlpha: 1 })
+      },
+    })
+    tl.to(cubes, { rotationY: 0, duration: 0.7, ease: "power3.out", stagger: 0.04 }, 0)
+    return tl
+  }
+
   /* --------------------------------- handlers -------------------------------- */
   private _onEnter = (e: Event) => {
     const state = this._stateOf.get(e.currentTarget as HTMLElement)

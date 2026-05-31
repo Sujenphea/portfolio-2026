@@ -70,13 +70,24 @@ export class WebglEngine {
     const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
 
     if (navEl) {
-      gsap.set(navEl, { autoAlpha: 0 })
-      gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
-      gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
+      // reduced motion: snap visible immediately. The global timeline runs at
+      // timeScale 0 under reduced motion, so delayed reveals would never fire and
+      // the nav would stay permanently invisible.
+      if (reducedMotion.matches) {
+        gsap.set([navEl, navBrandEl, ...navItemEls].filter(Boolean), {
+          clearProps: "transform",
+          autoAlpha: 1,
+        })
+      } else {
+        gsap.set(navEl, { autoAlpha: 0 })
+        gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
+        gsap.set(navItemEls, { y: -16, autoAlpha: 0 })
 
-      gsap.to(navEl, { autoAlpha: 1, duration: 0.01, delay: 1.4 })
-      gsap.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out", delay: 1.4 })
-      gsap.to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: "power3.out", delay: 1.4 })
+        // settles in last, just after the hero's supporting-text wave
+        gsap.to(navEl, { autoAlpha: 1, duration: 0.01, delay: 1.65 })
+        gsap.to(navBrandEl, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out", delay: 1.65 })
+        gsap.to(navItemEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06, ease: "power3.out", delay: 1.65 })
+      }
     }
   }
 

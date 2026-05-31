@@ -24,6 +24,7 @@ const { class: className } = Astro.props
     <!-- description -->
     <div class={cn("mt-10 lg:absolute lg:right-0", "mr-auto ml-auto max-w-[20em] lg:mr-0")}>
       <p
+        data-hero-desc
         class={cn(
           "text-[18px] leading-[120%] lg:text-[20px] xl:text-[24px]",
           "text-center text-[#373737] lg:text-right"
@@ -104,6 +105,7 @@ const { class: className } = Astro.props
 
   <!-- location -->
   <div
+    data-hero-location
     class={cn(
       "hidden lg:block",
       "absolute bottom-20 left-0",
