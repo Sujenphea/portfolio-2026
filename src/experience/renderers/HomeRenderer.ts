@@ -1061,6 +1061,7 @@ class Blog {
   private _noteEnter: ((e: Event) => void) | null = null
   private _noteLeave: ((e: Event) => void) | null = null
   private _parallaxTrigger: ScrollTrigger | null = null
+  private _mm: gsap.MatchMedia | null = null
 
   /* ---------------------------------- main ---------------------------------- */
   buildHtml(section: HTMLElement) {
@@ -1068,82 +1069,110 @@ class Blog {
 
     const titleEl = section.querySelector<HTMLElement>("[data-blog-title]")
     const descEl = section.querySelector<HTMLElement>("[data-blog-desc]")
+    const scroller = Properties.lenis?.options?.wrapper || undefined
 
-    // title: split by lines, animate in
-    if (titleEl) {
-      this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
-      gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
-    }
+    this._mm = gsap.matchMedia()
 
-    // description: split by lines, animate in
-    if (descEl) {
-      this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
-      gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
-    }
+    this._mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // title: split by lines, animate in
+      if (titleEl) {
+        this._titleSplit = new SplitText(titleEl, { type: "lines", autoSplit: true })
+        gsap.set(this._titleSplit.lines, { yPercent: 120, opacity: 0 })
+      }
 
-    // animate title + desc on scroll
-    this._tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: "top 60%",
-        scroller: Properties.lenis?.options?.wrapper || undefined,
-      },
-    })
+      // description: split by lines, animate in
+      if (descEl) {
+        this._descSplit = new SplitText(descEl, { type: "lines", autoSplit: true })
+        gsap.set(this._descSplit.lines, { yPercent: 100, opacity: 0 })
+      }
 
-    if (this._titleSplit) {
-      this._tl.to(this._titleSplit.lines, {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.8,
-        ease: "power3.out",
-        stagger: 0.1,
+      // animate title + desc on scroll
+      this._tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top 60%",
+          scroller,
+        },
       })
-    }
 
-    if (this._descSplit) {
-      this._tl.to(
-        this._descSplit.lines,
-        {
+      if (this._titleSplit) {
+        this._tl.to(this._titleSplit.lines, {
           yPercent: 0,
           opacity: 1,
-          duration: 0.6,
+          duration: 0.8,
           ease: "power3.out",
-          stagger: 0.08,
-        },
-        "-=0.4"
-      )
-    }
+          stagger: 0.1,
+        })
+      }
 
-    this._trigger = this._tl.scrollTrigger as ScrollTrigger
+      if (this._descSplit) {
+        this._tl.to(
+          this._descSplit.lines,
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.08,
+          },
+          "-=0.4"
+        )
+      }
 
-    /* ------------------------------ notes setup ------------------------------ */
-    this._notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
-    const parallaxWrappers = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note-parallax]"))
+      this._trigger = this._tl.scrollTrigger as ScrollTrigger
 
-    if (this._notes.length === 0) return
+      /* ------------------------------ notes setup ------------------------------ */
+      this._notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
+      const parallaxWrappers = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note-parallax]"))
 
-    // varied factor per card so they drift at slightly different rates
-    const factors = [0.06, -0.08, 0.05, -0.06, 0.07]
-    this._noteParallax = parallaxWrappers.map((el, i) => ({ el, factor: factors[i % factors.length] }))
+      if (this._notes.length) {
+        // varied factor per card so they drift at slightly different rates
+        const factors = [0.06, -0.08, 0.05, -0.06, 0.07]
+        this._noteParallax = parallaxWrappers.map((el, i) => ({ el, factor: factors[i % factors.length] }))
 
-    // 1. quiet rise + stagger entrance
-    gsap.set(this._notes, { y: 24, opacity: 0 })
-    gsap.to(this._notes, {
-      y: 0,
-      opacity: 1,
-      duration: 0.7,
-      ease: "power3.out",
-      stagger: 0.06,
-      scrollTrigger: {
+        // 1. quiet rise + stagger entrance
+        gsap.set(this._notes, { y: 24, opacity: 0 })
+        gsap.to(this._notes, {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          stagger: 0.06,
+          scrollTrigger: {
+            trigger: section,
+            start: "top 50%",
+            toggleActions: "play none none reverse",
+            scroller,
+          },
+        })
+      }
+
+      return () => {
+        this._titleSplit?.revert()
+        this._titleSplit = null
+        this._descSplit?.revert()
+        this._descSplit = null
+      }
+    })
+
+    this._mm.add("(prefers-reduced-motion: reduce)", () => {
+      // land everything in place; opacity-only fade on scroll-enter
+      const notes = Array.from(section.querySelectorAll<HTMLElement>("[data-blog-note]"))
+      const revealEls = [titleEl, descEl, ...notes].filter((el): el is HTMLElement => !!el)
+      gsap.set(revealEls, { autoAlpha: 0, clearProps: "transform" })
+      this._trigger = ScrollTrigger.create({
         trigger: section,
-        start: "top 50%",
-        toggleActions: "play none none reverse",
-        scroller: Properties.lenis?.options?.wrapper || undefined,
-      },
+        start: "top 70%",
+        scroller,
+        once: true,
+        onEnter: () => gsap.to(revealEls, { autoAlpha: 1, duration: 0.4, stagger: 0.04 }),
+      })
     })
   }
 
   destroy() {
+    this._mm?.revert()
+    this._mm = null
     this._tl?.kill()
     this._trigger?.kill()
     this._noteTriggers.forEach((t) => t.kill())
