@@ -5,22 +5,7 @@ import { CraftRenderer } from "./renderers/CraftRenderer"
 import { EmptyRenderer } from "./renderers/EmptyRenderer"
 import gsap from "gsap"
 import { HomeRenderer } from "./renderers/HomeRenderer"
-
-// Gate GSAP animations on reduced-motion preference
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-if (reducedMotion.matches) {
-  gsap.globalTimeline.timeScale(0)
-  gsap.defaults({ duration: 0 })
-}
-reducedMotion.addEventListener("change", (e) => {
-  if (e.matches) {
-    gsap.globalTimeline.timeScale(0)
-    gsap.defaults({ duration: 0 })
-  } else {
-    gsap.globalTimeline.timeScale(1)
-    gsap.defaults({ duration: 0.5 })
-  }
-})
+import { prefersReducedMotion } from "../utils/motion"
 
 export class WebglEngine {
   gl: WebGLRenderer
@@ -70,16 +55,18 @@ export class WebglEngine {
     const navItemEls = Array.from(document.querySelectorAll<HTMLElement>("[data-main-nav-item]"))
 
     if (navEl) {
-      // reduced motion: land visible, then a single opacity-only fade (no
-      // transforms). Use the Web Animations API because the global GSAP timeline
-      // runs at timeScale 0 under reduced motion, which would freeze a tweened
-      // fade at opacity 0.
-      if (reducedMotion.matches) {
+      // reduced motion: land in final layout, then a single opacity-only fade
+      // (no transforms).
+      if (prefersReducedMotion()) {
         gsap.set([navEl, navBrandEl, ...navItemEls].filter(Boolean), {
           clearProps: "transform",
-          autoAlpha: 1,
+          autoAlpha: 0,
         })
-        navEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" })
+        gsap.to([navEl, navBrandEl, ...navItemEls].filter(Boolean), {
+          autoAlpha: 1,
+          duration: 0.35,
+          ease: "power2.out",
+        })
       } else {
         gsap.set(navEl, { autoAlpha: 0 })
         gsap.set([navBrandEl].filter(Boolean), { y: -16, autoAlpha: 0 })
