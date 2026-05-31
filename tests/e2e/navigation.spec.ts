@@ -192,7 +192,7 @@ test.describe("SPA Navigation", () => {
 test.describe("morphing cursor", () => {
   test.skip(({ isMobile }) => Boolean(isMobile), "cursor is gated off on touch devices")
 
-  test("morphs to View pill on work-row hover and resets on leave", async ({ page }) => {
+  test("morphs to arrow pill on work-row hover and resets on leave", async ({ page }) => {
     await page.goto("/")
     await page.waitForLoadState("networkidle")
 
@@ -203,17 +203,53 @@ test.describe("morphing cursor", () => {
     const label = page.locator("[data-cursor-label]")
 
     // Hover the first work row.
-    const target = page.locator('[data-cursor="view"]').first()
+    const target = page.locator('[data-cursor="arrow"]').first()
     await target.scrollIntoViewIfNeeded()
     await target.hover()
 
-    await expect(label).toHaveText("View")
+    await expect(label).not.toHaveText("")
     await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeGreaterThan(40)
 
     // Move pointer to top-left of the viewport (outside any data-cursor element).
     await page.mouse.move(0, 0)
 
     await expect(label).toHaveText("")
+    await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeLessThanOrEqual(12)
+  })
+
+  test("fills border-pill button and inverts via blend mode", async ({ page }) => {
+    await page.goto("/")
+    await page.waitForLoadState("networkidle")
+
+    const root = page.locator("[data-cursor-root]")
+    const shape = page.locator("[data-cursor-shape]")
+    const button = page.locator('[data-cursor="fill"]').first()
+
+    await button.scrollIntoViewIfNeeded()
+    await button.hover()
+
+    await expect(root).toHaveClass(/cursor-blend-difference/)
+
+    await expect
+      .poll(
+        async () => {
+          const a = await shape.boundingBox()
+          const b = await button.boundingBox()
+          if (!a || !b) return Number.POSITIVE_INFINITY
+          return Math.max(
+            Math.abs(a.width - b.width),
+            Math.abs(a.height - b.height),
+            Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)),
+            Math.abs(a.y + a.height / 2 - (b.y + b.height / 2))
+          )
+        },
+        { timeout: 2000 }
+      )
+      .toBeLessThan(1.5)
+
+    await page.mouse.move(0, 0)
+
+    await expect(root).not.toHaveClass(/cursor-blend-difference/)
     await expect.poll(async () => (await shape.boundingBox())?.width ?? 0).toBeLessThanOrEqual(12)
   })
 })

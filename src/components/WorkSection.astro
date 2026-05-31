@@ -24,7 +24,7 @@ const { class: className } = Astro.props
           <div
             data-work-row
             data-work-row-index={i}
-            data-cursor="view"
+            data-cursor="arrow"
             class={cn(
               "pt-10 pb-16 lg:pb-10",
               "grid grid-cols-subgrid lg:col-span-12",
@@ -60,7 +60,7 @@ const { class: className } = Astro.props
 
     <!-- button -->
     <div class={cn("mt-10", "lg:col-span-12", "flex justify-center")}>
-      <button class={cn("relative", "px-10 py-4", "rounded-full border border-[#373737]/50")}>
+      <button data-cursor="fill" class={cn("relative", "px-10 py-4", "rounded-full border border-[#373737]/50")}>
         <div class={cn("text-[16px] leading-[120%]")}>
           View All Work <sup>(10)</sup>
         </div>

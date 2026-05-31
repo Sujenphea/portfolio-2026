@@ -17,10 +17,13 @@ export class CursorManager {
   private shapeTween: gsap.core.Tween | null = null
   private locked = false
   private pendingTimer: ReturnType<typeof setTimeout> | null = null
+  private pendingFillTarget: HTMLElement | null = null
+  private fillLocked = false
 
   private boundPointerMove = (e: PointerEvent) => {
     this.lastPointer.x = e.clientX
     this.lastPointer.y = e.clientY
+    if (this.fillLocked) return
     this.xTo(e.clientX)
     this.yTo(e.clientY)
   }
@@ -31,6 +34,9 @@ export class CursorManager {
     if (!target) return
     const variant = target.dataset.cursor as CursorVariant | undefined
     if (!variant || !(variant in VARIANTS)) return
+    if (variant === "fill") {
+      this.pendingFillTarget = target
+    }
     this.requestVariant(variant)
   }
 
@@ -102,25 +108,73 @@ export class CursorManager {
 
   private applyVariant(variant: CursorVariant): void {
     if (this.currentVariant === variant) return
-    const target = VARIANTS[variant]
+
+    if (this.currentVariant === "fill" && variant !== "fill") {
+      this.fillLocked = false
+      this.xTo(this.lastPointer.x)
+      this.yTo(this.lastPointer.y)
+      this.root.classList.remove("cursor-blend-difference")
+      this.pendingFillTarget = null
+    }
+
+    if (variant === "fill") {
+      const target = this.pendingFillTarget
+      if (!target) {
+        this.applyVariant("default")
+        return
+      }
+
+      const rect = target.getBoundingClientRect()
+      const computedRadius = parseFloat(getComputedStyle(target).borderRadius) || 0
+      const centerX = rect.left + rect.width / 2
+      const centerY = rect.top + rect.height / 2
+
+      this.currentVariant = "fill"
+      this.label.innerHTML = ""
+      this.fillLocked = true
+      this.root.classList.add("cursor-blend-difference")
+
+      this.xTo(centerX)
+      this.yTo(centerY)
+
+      const config = VARIANTS.fill
+      this.shapeTween?.kill()
+      this.shapeTween = gsap.to(this.shape, {
+        width: rect.width,
+        height: rect.height,
+        paddingLeft: 0,
+        paddingRight: 0,
+        borderRadius: computedRadius,
+        backgroundColor: config.background,
+        color: config.color,
+        duration: 0.35,
+        ease: "power3.out",
+      })
+      return
+    }
+
+    const config = VARIANTS[variant]
     this.currentVariant = variant
-    this.label.innerHTML = target.labelHtml
+    this.label.innerHTML = config.labelHtml
 
     this.shapeTween?.kill()
     this.shapeTween = gsap.to(this.shape, {
-      width: target.width,
-      height: target.height,
-      paddingLeft: target.paddingInline,
-      paddingRight: target.paddingInline,
-      borderRadius: target.borderRadius,
-      backgroundColor: target.background,
-      color: target.color,
+      width: config.width,
+      height: config.height,
+      paddingLeft: config.paddingInline,
+      paddingRight: config.paddingInline,
+      borderRadius: config.borderRadius,
+      backgroundColor: config.background,
+      color: config.color,
       duration: 0.35,
       ease: "power3.out",
     })
   }
 
   destroy(): void {
+    this.fillLocked = false
+    this.pendingFillTarget = null
+    this.root.classList.remove("cursor-blend-difference")
     this.clearPending()
     window.removeEventListener("pointermove", this.boundPointerMove)
     document.removeEventListener("pointerover", this.boundPointerOver)

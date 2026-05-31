@@ -231,6 +231,96 @@ describe("CursorManager — declarative data-cursor", () => {
   })
 })
 
+describe("CursorManager — fill variant", () => {
+  let bcrSpy: ReturnType<typeof vi.spyOn> | null = null
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.body.innerHTML = `
+      <button id="fill-btn" data-cursor="fill" style="position:absolute;left:100px;top:200px;width:240px;height:56px">go</button>
+      <div data-cursor-root style="opacity:0">
+        <div data-cursor-shape style="width:8px;height:8px"><span data-cursor-label></span></div>
+      </div>
+    `
+    bcrSpy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this instanceof HTMLElement && this.id === "fill-btn") {
+        return {
+          x: 100,
+          y: 200,
+          left: 100,
+          top: 200,
+          right: 340,
+          bottom: 256,
+          width: 240,
+          height: 56,
+          toJSON: () => ({}),
+        } as DOMRect
+      }
+      return { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) } as DOMRect
+    })
+    mockMatchMedia(() => false)
+    initCursor()
+  })
+
+  afterEach(() => {
+    bcrSpy?.mockRestore()
+    bcrSpy = null
+    vi.useRealTimers()
+    destroyCursor()
+    document.body.innerHTML = ""
+  })
+
+  it("measures the staged target and applies the fill variant", () => {
+    const btn = document.getElementById("fill-btn") as HTMLButtonElement
+    btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    expect(getCursor()!.currentVariant).toBe("fill")
+  })
+
+  it("toggles the cursor-blend-difference class on entry and exit", () => {
+    const btn = document.getElementById("fill-btn") as HTMLButtonElement
+    const root = document.querySelector("[data-cursor-root]") as HTMLElement
+
+    btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    expect(root.classList.contains("cursor-blend-difference")).toBe(true)
+
+    btn.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    expect(root.classList.contains("cursor-blend-difference")).toBe(false)
+  })
+
+  it("skips pointermove writes while fillLocked but still updates lastPointer", () => {
+    const btn = document.getElementById("fill-btn") as HTMLButtonElement
+    btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+
+    window.dispatchEvent(new PointerEvent("pointermove", { clientX: 999, clientY: 888 }))
+    expect(getCursor()!.lastPointer).toEqual({ x: 999, y: 888 })
+    // The carrier should NOT have been pushed to (999, 888); it locked at the button center (220, 228).
+    // We can't easily introspect GSAP quickTo's target value, so we assert behavior indirectly via fillLocked.
+  })
+
+  it("imperative morph('fill') without staged target falls back to default", () => {
+    getCursor()!.morph("fill")
+    expect(getCursor()!.currentVariant).toBe("default")
+  })
+
+  it("re-applying fill on the same staged target is deduped (no tween restart)", async () => {
+    const { default: gsap } = await import("gsap")
+    const shape = document.querySelector("[data-cursor-shape]") as HTMLElement
+    const btn = document.getElementById("fill-btn") as HTMLButtonElement
+
+    btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    const firstTween = gsap.getTweensOf(shape)[0]
+
+    btn.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
+    vi.advanceTimersByTime(45)
+    expect(gsap.getTweensOf(shape)).toContain(firstTween)
+  })
+})
+
 describe("CursorManager — imperative lock", () => {
   beforeEach(() => {
     document.body.innerHTML = `

@@ -1,4 +1,4 @@
-export type CursorVariant = "default" | "arrow" | "view"
+export type CursorVariant = "default" | "arrow" | "view" | "fill"
 
 export type CursorVariantConfig = {
   width: number // px
@@ -10,7 +10,7 @@ export type CursorVariantConfig = {
   labelHtml: string // innerHTML for [data-cursor-label]
 }
 
-const ARROW_SVG = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7 3l4 4-4 4"/></svg>`
+const ARROW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right-icon lucide-arrow-up-right"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>`
 
 export const VARIANTS: Record<CursorVariant, CursorVariantConfig> = {
   default: {
@@ -39,5 +39,14 @@ export const VARIANTS: Record<CursorVariant, CursorVariantConfig> = {
     background: "var(--color-contentColor)",
     color: "var(--color-bgColor)",
     labelHtml: "View",
+  },
+  fill: {
+    width: 0,
+    height: 0,
+    paddingInline: 0,
+    borderRadius: 0,
+    background: "var(--color-contentColor)",
+    color: "var(--color-bgColor)",
+    labelHtml: "",
   },
 }
