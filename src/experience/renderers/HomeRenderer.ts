@@ -1531,6 +1531,12 @@ export class HomeRenderer extends DefaultRenderer {
     // title flip-in timeline (null on touch / reduced-motion -> caller falls back)
     const titleTl = this._heroTitleCubes?.animateIn() ?? null
 
+    // stack "sentence reveal" timeline (desktop only; null -> caller falls back to
+    // the simple card deal + label reveal). When present it owns the cards AND the
+    // flanking labels, so those are dropped from beats 2/3 below to avoid two
+    // tweens fighting on the same props.
+    const stackTl = this._heroStack?.animateIn() ?? null
+
     // reduced motion: snap everything to its final visible state, no animation.
     // (the global timeline runs at timeScale 0 under reduced motion, which would
     // otherwise freeze these reveals and leave the hero permanently invisible.)
@@ -1544,11 +1550,15 @@ export class HomeRenderer extends DefaultRenderer {
       return Promise.resolve()
     }
 
-    // initial hidden states (animate only props the hover logic never touches)
+    // initial hidden states (animate only props the hover logic never touches).
+    // when the stack timeline owns the cards + labels it has already set their
+    // initial states, so don't clobber them here.
     if (!titleTl && titleEl) gsap.set(titleEl, { y: 30, autoAlpha: 0 })
-    gsap.set(cardEls, { autoAlpha: 0, scale: 0.9 })
+    if (!stackTl) {
+      gsap.set(cardEls, { autoAlpha: 0, scale: 0.9 })
+      gsap.set(labelEls, { y: 20, autoAlpha: 0 })
+    }
     gsap.set(descLines, { yPercent: 40, autoAlpha: 0 })
-    gsap.set(labelEls, { y: 20, autoAlpha: 0 })
     if (locationEl) gsap.set(locationEl, { x: -20, autoAlpha: 0 })
 
     return new Promise((resolve) => {
@@ -1568,12 +1578,15 @@ export class HomeRenderer extends DefaultRenderer {
       if (titleTl) tl.add(titleTl, 0)
       else if (titleEl) tl.to(titleEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 0)
 
-      // beat 2 - image cards deal in (held back so the title lands and breathes first)
-      if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.7, stagger: 0.08 }, 0.9)
+      // beat 2 - stack + flanking words: the "sentence reveal" (desktop), or a
+      // plain card deal as the fallback. Held back so the title lands first.
+      if (stackTl) tl.add(stackTl, 0.9)
+      else if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.7, stagger: 0.08 }, 0.9)
 
-      // beat 3 - supporting wave (description + labels + location read as one beat)
+      // beat 3 - supporting wave (description + location; labels are owned by the
+      // stack reveal when it runs, otherwise revealed here)
       if (descLines.length) tl.to(descLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.35)
-      if (labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.39)
+      if (!stackTl && labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.39)
       if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 1.43)
     })
   }

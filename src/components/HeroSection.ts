@@ -27,6 +27,12 @@ export class HeroImageStack {
   private _leftText: HTMLElement | null = null
   private _rightText: HTMLElement | null = null
   private _listenersAttached = false
+  // hover handoff gate: the entrance animates the same props the hover uses
+  // (word x/y, card x/y/rotate), so listeners must not attach until the entrance
+  // timeline has finished and left everything at the state hover expects. Defaults
+  // true so hover still works if no entrance runs; animateIn() flips it for the
+  // duration of the desktop entrance.
+  private _entranceDone = true
   private _hoverMql: MediaQueryList | null = null
   private _desktopMql: MediaQueryList | null = null
   private _reducedMotionMql: MediaQueryList | null = null
@@ -145,6 +151,134 @@ export class HeroImageStack {
     }
   }
 
+  /* -------------------------------- entrance -------------------------------- */
+  // Computes the translate each flanking word needs so the two render as a single
+  // centered phrase ("Frontend Developer") on the stack's vertical midline. Read
+  // at call time (layout settled, post-preloader) so it stays correct across the
+  // lg/xl breakpoints. `gap` is the space between the two words in the joined
+  // phrase. Returns nulls when refs/measurements aren't available.
+  private _computeJoin(gap = 16) {
+    if (!this._stackEl || !this._leftText || !this._rightText) return null
+
+    const stackRect = this._stackEl.getBoundingClientRect()
+    const leftRect = this._leftText.getBoundingClientRect()
+    const rightRect = this._rightText.getBoundingClientRect()
+
+    // strip any current transform so we measure each word's untranslated home box
+    const leftX = (gsap.getProperty(this._leftText, "x") as number) || 0
+    const leftY = (gsap.getProperty(this._leftText, "y") as number) || 0
+    const rightX = (gsap.getProperty(this._rightText, "x") as number) || 0
+    const rightY = (gsap.getProperty(this._rightText, "y") as number) || 0
+
+    const leftHomeLeft = leftRect.left - leftX
+    const leftHomeCenterY = leftRect.top - leftY + leftRect.height / 2
+    const rightHomeLeft = rightRect.left - rightX
+    const rightHomeCenterY = rightRect.top - rightY + rightRect.height / 2
+
+    const stackCenterX = stackRect.left + stackRect.width / 2
+    const stackCenterY = stackRect.top + stackRect.height / 2
+
+    // place the joined phrase centered on the stack: [left][gap][right]
+    const phraseWidth = leftRect.width + gap + rightRect.width
+    const phraseLeft = stackCenterX - phraseWidth / 2
+
+    return {
+      leftX: phraseLeft - leftHomeLeft,
+      leftY: stackCenterY - leftHomeCenterY,
+      rightX: phraseLeft + leftRect.width + gap - rightHomeLeft,
+      rightY: stackCenterY - rightHomeCenterY,
+    }
+  }
+
+  // Page-load reveal (desktop only): the two words start joined as one centered
+  // phrase over a clipped stack, then split outward to their home positions while
+  // the stack's clip opens from a center seam and the cards deal out into the
+  // resting fan. Returns a timeline for the caller to drop into the master
+  // entrance timeline, or null when the desktop/hover/motion gate isn't met (the
+  // caller then falls back to the simple reveal).
+  animateIn(): gsap.core.Timeline | null {
+    const gateOk =
+      !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
+    if (!gateOk || !this._stackEl || !this._cards.length) return null
+
+    const join = this._computeJoin()
+    if (!join) return null
+
+    // hold the hover gate shut and detach any listeners init() may have wired
+    this._entranceDone = false
+    if (this._listenersAttached) {
+      this._stackEl.removeEventListener("pointerenter", this._onEnter)
+      this._stackEl.removeEventListener("pointerleave", this._onLeave)
+      this._listenersAttached = false
+    }
+
+    this._setWillChange(true)
+
+    // initial state: words joined as one centered phrase (invisible until the
+    // phrase fades in); stack clipped to a thin center seam with the cards
+    // collapsed at center and invisible.
+    gsap.set(this._leftText, { x: join.leftX, y: join.leftY, autoAlpha: 0 })
+    gsap.set(this._rightText, { x: join.rightX, y: join.rightY, autoAlpha: 0 })
+    gsap.set(this._cards, {
+      xPercent: -50,
+      yPercent: -50,
+      x: 0,
+      y: 0,
+      rotate: 0,
+      scale: 0.9,
+      autoAlpha: 0,
+      transformOrigin: "50% 100%",
+    })
+    gsap.set(this._stackEl, { clipPath: "inset(0% 50% 0% 50%)" })
+
+    // deal order: center card first, fanning outward
+    const mid = (this._cards.length - 1) / 2
+    const byCenter = this._cards
+      .map((card, i) => ({ card, i, d: Math.abs(i - mid) }))
+      .sort((a, b) => a.d - b.d)
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // land everything at the exact state hover expects, then open the gate
+        this._applyResting()
+        gsap.set([this._leftText, this._rightText].filter(Boolean), { x: 0, y: 0 })
+        gsap.set(this._stackEl, { clipPath: "none" })
+        this._setWillChange(false)
+        this._entranceDone = true
+        this._syncInteractivity()
+      },
+    })
+
+    // fade the joined phrase in and hold a beat so it reads as one phrase
+    tl.to([this._leftText, this._rightText], { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 0)
+
+    // open the clip seam
+    tl.to(this._stackEl, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power3.out" }, 0.8)
+
+    // deal the cards out from the seam into their resting fan
+    byCenter.forEach(({ card, i }, order) => {
+      const s = RESTING[i] ?? RESTING[RESTING.length - 1]
+      tl.to(
+        card,
+        {
+          x: s.x,
+          y: s.y,
+          rotate: s.rotate,
+          scale: 1,
+          autoAlpha: 1,
+          duration: 0.7,
+          ease: "power3.out",
+        },
+        0.8 + order * 0.07
+      )
+    })
+
+    // split the words back out to their home positions, in sync with the deal
+    tl.to([this._leftText, this._rightText], { x: 0, y: 0, duration: 0.8, ease: "power3.inOut" }, 0.8)
+
+    return tl
+  }
+
   /* ---------------------------------- main ---------------------------------- */
   constructor(section: HTMLElement) {
     this._section = section
@@ -177,7 +311,11 @@ export class HeroImageStack {
   }
 
   private _syncInteractivity = () => {
-    const shouldEnable = !!this._hoverMql?.matches && !!this._desktopMql?.matches && !this._reducedMotionMql?.matches
+    const shouldEnable =
+      this._entranceDone &&
+      !!this._hoverMql?.matches &&
+      !!this._desktopMql?.matches &&
+      !this._reducedMotionMql?.matches
 
     if (shouldEnable && !this._listenersAttached && this._stackEl) {
       this._stackEl.addEventListener("pointerenter", this._onEnter)
