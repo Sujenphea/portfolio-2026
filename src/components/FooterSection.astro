@@ -1,6 +1,7 @@
 ---
 import { sectionCSS, sectionInnerCSS } from "../utils/textStyles"
 import { cn } from "../utils/utils"
+import ButtonLink from "./ButtonLink.astro"
 
 interface Props {
   class?: string
@@ -38,7 +39,7 @@ const footerItems = [
 
       <!-- right: content -->
       <div
-        class={cn("lg:mt-10 xl:mt-0", "xl:col-span-6 2xl:col-span-4 2xl:col-start-7", "flex flex-col gap-16 xl:gap-32")}
+        class={cn("lg:mt-10 xl:mt-0", "xl:col-span-6 2xl:col-span-5 2xl:col-start-7", "flex flex-col gap-16 xl:gap-32")}
       >
         <p
           class={cn(
@@ -51,28 +52,8 @@ const footerItems = [
         </p>
 
         <div class="flex flex-col items-center gap-3 lg:flex-row lg:gap-6">
-          <div
-            data-cursor="fill"
-            class={cn(
-              "w-full lg:w-auto",
-              "px-10 py-4",
-              "text-center text-[16px] leading-[120%]",
-              "rounded-full border border-[#373737]/50"
-            )}
-          >
-            hello@sujen.co
-          </div>
-          <div
-            data-cursor="fill"
-            class={cn(
-              "w-full lg:w-auto",
-              "px-10 py-4",
-              "text-center text-[16px] leading-[120%]",
-              "rounded-full border border-[#373737]/50"
-            )}
-          >
-            +64 22 530 8438
-          </div>
+          <ButtonLink class="whitespace-nowrap">hello@sujen.co</ButtonLink>
+          <ButtonLink class="whitespace-nowrap">+64 22 530 8438</ButtonLink>
         </div>
 
         <!-- info -->
