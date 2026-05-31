@@ -1354,7 +1354,6 @@ export class HomeRenderer extends DefaultRenderer {
   private _heroBodySplit: SplitText | null = null
   private _heroStack: HeroImageStack | null = null
   private _heroTitleCubes: HeroTitleCubes | null = null
-  private _heroDepartureMm: gsap.MatchMedia | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1453,8 +1452,6 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroIntroTl = null
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
-    this._heroDepartureMm?.revert()
-    this._heroDepartureMm = null
     this._heroStack?.destroy()
     this._heroStack = null
     this._heroTitleCubes?.destroy()
@@ -1602,53 +1599,6 @@ export class HomeRenderer extends DefaultRenderer {
       if (!stackTl && labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 2.55)
       if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 2.6)
     })
-  }
-
-  // The "departure": once the entrance has settled and Lenis is running, the hero
-  // holds pinned (sticky inner over a tall section) for ~0.8 screen of scroll while
-  // the locked composition gently recedes, then releases into the section below.
-  // gsap.matchMedia() gates this to lg+ AND no-reduced-motion, and auto-reverts the
-  // scoped tween/trigger when the query stops matching (resize across the lg line,
-  // or motion preference change) - so mobile/reduced-motion never get a pin.
-  private _buildHeroDeparture(): void {
-    this._heroDepartureMm?.revert()
-    this._heroDepartureMm = null
-
-    const root = this.element ?? document
-    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
-    const innerEl = root.querySelector<HTMLElement>("[data-hero-inner]")
-    if (!sectionEl || !innerEl) return
-
-    const mm = gsap.matchMedia()
-    this._heroDepartureMm = mm
-
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const tween = gsap.to(innerEl, {
-        scale: 0.92,
-        autoAlpha: 0.6,
-        y: -40,
-        ease: "power1.out",
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-        },
-      })
-
-      // scoped cleanup: matchMedia reverts this (and kills the ScrollTrigger) when
-      // the query no longer matches or the whole mm is reverted on teardown.
-      return () => {
-        tween.scrollTrigger?.kill()
-        tween.kill()
-        gsap.set(innerEl, { clearProps: "transform,opacity,visibility" })
-      }
-    })
-  }
-
-  onEnterCompleted(): void {
-    super.onEnterCompleted()
-    this._buildHeroDeparture()
   }
 
   transitionOut(): Promise<void> {
