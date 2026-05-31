@@ -1,4 +1,4 @@
-export type CursorVariant = "default" | "arrow" | "view" | "fill"
+export type CursorVariant = "default" | "arrow" | "view"
 
 export type CursorVariantConfig = {
   width: number // px
@@ -39,14 +39,5 @@ export const VARIANTS: Record<CursorVariant, CursorVariantConfig> = {
     background: "var(--color-contentColor)",
     color: "var(--color-bgColor)",
     labelHtml: "View",
-  },
-  fill: {
-    width: 0,
-    height: 0,
-    paddingInline: 0,
-    borderRadius: 0,
-    background: "var(--color-contentColor)",
-    color: "var(--color-bgColor)",
-    labelHtml: "",
   },
 }
