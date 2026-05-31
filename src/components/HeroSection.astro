@@ -9,111 +9,114 @@ interface Props {
 const { class: className } = Astro.props
 ---
 
-<section data-hero-section class={cn(sectionCSS, className, "opacity-100")}>
-  <div class={cn(sectionInnerCSS, "relative")}>
-    <!-- title -->
-    <h1
-      data-hero-title
-      class={cn(
-        "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16vw] lg:leading-[80%]"
-      )}
-    >
-      Sujen <br class="lg:hidden" />Phea
-    </h1>
-
-    <!-- description -->
-    <div class={cn("mt-10 lg:absolute lg:right-0", "mr-auto ml-auto max-w-[20em] lg:mr-0")}>
-      <p
-        data-hero-desc
+<section data-hero-section class={cn(sectionCSS, className, "opacity-100", "lg:min-h-[180vh]")}>
+  <!--
+    Sticky inner: on lg+ the section is a tall scroll spacer (180vh) and this
+    wrapper pins for one screen so the composition can recede on scroll (the
+    "departure"). It is also the positioning context for the absolute location
+    pill, so the pill stays viewport-anchored while pinned.
+  -->
+  <div data-hero-inner class={cn("relative", "lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center")}>
+    <div class={cn(sectionInnerCSS, "relative")}>
+      <!-- title -->
+      <h1
+        data-hero-title
         class={cn(
-          "text-[18px] leading-[120%] lg:text-[20px] xl:text-[24px]",
-          "text-center text-[#373737] lg:text-right"
+          "text-center text-[25vw] leading-[90%] font-medium tracking-[-0.015em] whitespace-nowrap uppercase lg:text-left lg:text-[16vw] lg:leading-[80%]"
         )}
       >
-        I build sites that move. <br />And land. <br />And last.
-      </p>
-    </div>
+        Sujen <br class="lg:hidden" />Phea
+      </h1>
 
-    <!-- center -->
-    <div class={cn("mt-20 lg:mt-32 xl:mt-20", "flex flex-col", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
-      <!-- left -->
-      <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
-        <div
-          data-hero-left-text
-          class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-right")}
+      <!-- description -->
+      <div class={cn("mt-10 lg:absolute lg:right-0", "mr-auto ml-auto max-w-[20em] lg:mr-0")}>
+        <p
+          data-hero-desc
+          class={cn(
+            "text-[18px] leading-[120%] lg:text-[20px] xl:text-[24px]",
+            "text-center text-[#373737] lg:text-right"
+          )}
         >
-          Frontend
-        </div>
+          I build sites that move. <br />And land. <br />And last.
+        </p>
       </div>
 
       <!-- center -->
-      <div
-        class={cn(
-          "mb-6 lg:mb-0",
-          "order-1 lg:order-2",
-          "lg:col-span-3 xl:col-span-4 xl:col-start-5",
-          "h-[420px]"
-        )}
-      >
-        <div data-hero-stack class={cn("relative h-full w-full", "overflow-visible")}>
-          {
-            [
-              "/images/image-1HP4rCZNjiE2iBfgjbGRXLZu4JMJ8v.webp",
-              "/images/image-4odmGDqrQSQUkLmtIO3qisLYdL9DFg.webp",
-              "/images/image-AGLgnwhPy2LmmXVbBR8tXEJ0aYzo5u.webp",
-              "/images/image-EzQNCCV8X3VrL96zWUgjNlxbjPuTiK.webp",
-              "/images/image-gc7Ny5K8bI4ufLMNokakrAy5FBhSum.webp",
-            ].map((src, i) => (
-              <div
-                data-hero-card
-                data-hero-card-index={i}
-                class={cn(
-                  "absolute top-1/2 left-1/2",
-                  "h-[360px] w-[270px]",
-                  "overflow-hidden rounded-[8px]",
-                  "shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)]",
-                  "bg-[#eee]",
-                  "select-none"
-                )}
-              >
-                <img
-                  src={src}
-                  alt=""
-                  width="540"
-                  height="720"
-                  loading="eager"
-                  decoding="async"
-                  draggable="false"
-                  class={cn("pointer-events-none h-full w-full object-cover")}
-                />
-              </div>
-            ))
-          }
+      <div class={cn("mt-20 lg:mt-32 xl:mt-20", "flex flex-col", "lg:grid lg:grid-cols-7 lg:gap-4 xl:grid-cols-12")}>
+        <!-- left -->
+        <div class={cn("order-2 lg:order-1", "lg:col-span-2 xl:col-start-3")}>
+          <div
+            data-hero-left-text
+            class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-right")}
+          >
+            Frontend
+          </div>
         </div>
-      </div>
 
-      <!-- right -->
-      <div class={cn("order-3", "relative lg:col-span-2 xl:col-start-9")}>
-        <div data-hero-right-text class={cn("will-change-transform", "lg:absolute lg:bottom-0")}>
-          <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-left")}>
-            Developer
-          </p>
+        <!-- center -->
+        <div
+          class={cn("mb-6 lg:mb-0", "order-1 lg:order-2", "lg:col-span-3 xl:col-span-4 xl:col-start-5", "h-[420px]")}
+        >
+          <div data-hero-stack class={cn("relative h-full w-full", "overflow-visible")}>
+            {
+              [
+                "/images/image-1HP4rCZNjiE2iBfgjbGRXLZu4JMJ8v.webp",
+                "/images/image-4odmGDqrQSQUkLmtIO3qisLYdL9DFg.webp",
+                "/images/image-AGLgnwhPy2LmmXVbBR8tXEJ0aYzo5u.webp",
+                "/images/image-EzQNCCV8X3VrL96zWUgjNlxbjPuTiK.webp",
+                "/images/image-gc7Ny5K8bI4ufLMNokakrAy5FBhSum.webp",
+              ].map((src, i) => (
+                <div
+                  data-hero-card
+                  data-hero-card-index={i}
+                  class={cn(
+                    "absolute top-1/2 left-1/2",
+                    "h-[360px] w-[270px]",
+                    "overflow-hidden rounded-[8px]",
+                    "shadow-[0_18px_40px_-18px_rgba(0,0,0,0.35)]",
+                    "bg-[#eee]",
+                    "select-none"
+                  )}
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    width="540"
+                    height="720"
+                    loading="eager"
+                    decoding="async"
+                    draggable="false"
+                    class={cn("pointer-events-none h-full w-full object-cover")}
+                  />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- right -->
+        <div class={cn("order-3", "relative lg:col-span-2 xl:col-start-9")}>
+          <div data-hero-right-text class={cn("will-change-transform", "lg:absolute lg:bottom-0")}>
+            <p class={cn("text-[48px] leading-[120%] lg:text-[32px] xl:text-[40px]", "text-center lg:text-left")}>
+              Developer
+            </p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- location -->
-  <div
-    data-hero-location
-    class={cn(
-      "hidden lg:block",
-      "absolute bottom-20 left-0",
-      "py-5 pr-10 pl-5",
-      "bg-[#105446]",
-      "rounded-l-[5px] rounded-r-full"
-    )}
-  >
-    <p class={cn("font-medium text-white")}>Located in <br />Auckland, NZ</p>
+    <!-- location -->
+    <div
+      data-hero-location
+      class={cn(
+        "hidden lg:block",
+        "absolute bottom-20 left-0",
+        "py-5 pr-10 pl-5",
+        "bg-[#105446]",
+        "rounded-l-[5px] rounded-r-full"
+      )}
+    >
+      <p class={cn("font-medium text-white")}>Located in <br />Auckland, NZ</p>
+    </div>
   </div>
 </section>

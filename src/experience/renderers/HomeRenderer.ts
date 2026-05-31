@@ -1354,6 +1354,7 @@ export class HomeRenderer extends DefaultRenderer {
   private _heroBodySplit: SplitText | null = null
   private _heroStack: HeroImageStack | null = null
   private _heroTitleCubes: HeroTitleCubes | null = null
+  private _heroDepartureMm: gsap.MatchMedia | null = null
 
   // scene
   sceneDisposer = new SceneDisposer()
@@ -1452,6 +1453,8 @@ export class HomeRenderer extends DefaultRenderer {
     this._heroIntroTl = null
     this._heroBodySplit?.revert()
     this._heroBodySplit = null
+    this._heroDepartureMm?.revert()
+    this._heroDepartureMm = null
     this._heroStack?.destroy()
     this._heroStack = null
     this._heroTitleCubes?.destroy()
@@ -1537,16 +1540,21 @@ export class HomeRenderer extends DefaultRenderer {
     // tweens fighting on the same props.
     const stackTl = this._heroStack?.animateIn() ?? null
 
-    // reduced motion: snap everything to its final visible state, no animation.
-    // (the global timeline runs at timeScale 0 under reduced motion, which would
-    // otherwise freeze these reveals and leave the hero permanently invisible.)
+    // reduced motion: a designed experience, not a hard pop. No transforms, no
+    // pin, no scrub - the composition sits in its final layout and fades up once
+    // (opacity only, ~0.35s). We use the Web Animations API instead of GSAP here
+    // because the global GSAP timeline runs at timeScale 0 under reduced motion,
+    // which would freeze a tweened fade at opacity 0.
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (reducedMotion) {
       titleTl?.progress(1).kill()
+      // land everything at its final visible layout, then fade the whole hero up
       gsap.set([titleEl, ...cardEls, ...descLines, ...labelEls, locationEl].filter(Boolean), {
         clearProps: "transform",
         autoAlpha: 1,
       })
+      const innerEl = root.querySelector<HTMLElement>("[data-hero-inner]") ?? sectionEl
+      innerEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" })
       return Promise.resolve()
     }
 
@@ -1574,21 +1582,73 @@ export class HomeRenderer extends DefaultRenderer {
 
       this._heroIntroTl = tl
 
-      // beat 1 - title: per-letter cube flip-in (or whole-title rise fallback)
+      // Three-beat settle mapped to the copy "I build sites that move. And land.
+      // And last." - each beat lands and then *holds* (real stillness) before the
+      // next, so the intro breathes. Soft power3 eases, no springs.
+
+      // beat 1 "move" - the name arrives (~0 -> ~1.1s)
       if (titleTl) tl.add(titleTl, 0)
-      else if (titleEl) tl.to(titleEl, { y: 0, autoAlpha: 1, duration: 0.7 }, 0)
+      else if (titleEl) tl.to(titleEl, { y: 0, autoAlpha: 1, duration: 0.9 }, 0)
 
-      // beat 2 - stack + flanking words: the "sentence reveal" (desktop), or a
-      // plain card deal as the fallback. Held back so the title lands first.
-      if (stackTl) tl.add(stackTl, 0.9)
-      else if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.7, stagger: 0.08 }, 0.9)
+      // beat 2 "land" - it comes down and stops. The sentence reveal (desktop), or
+      // a plain card deal as the fallback. Held back ~0.3s after the title lands.
+      if (stackTl) tl.add(stackTl, 1.4)
+      else if (cardEls.length) tl.to(cardEls, { autoAlpha: 1, scale: 1, duration: 0.9, stagger: 0.08 }, 1.4)
 
-      // beat 3 - supporting wave (description + location; labels are owned by the
-      // stack reveal when it runs, otherwise revealed here)
-      if (descLines.length) tl.to(descLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 1.35)
-      if (!stackTl && labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.39)
-      if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 1.43)
+      // beat 3 "last" - the composition locks. Supporting copy settles in quietly
+      // after the stack has come to rest plus a ~0.25s hold (description +
+      // location; labels are owned by the stack reveal when it runs).
+      if (descLines.length) tl.to(descLines, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08 }, 2.55)
+      if (!stackTl && labelEls.length) tl.to(labelEls, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 2.55)
+      if (locationEl) tl.to(locationEl, { x: 0, autoAlpha: 1, duration: 0.7 }, 2.6)
     })
+  }
+
+  // The "departure": once the entrance has settled and Lenis is running, the hero
+  // holds pinned (sticky inner over a tall section) for ~0.8 screen of scroll while
+  // the locked composition gently recedes, then releases into the section below.
+  // gsap.matchMedia() gates this to lg+ AND no-reduced-motion, and auto-reverts the
+  // scoped tween/trigger when the query stops matching (resize across the lg line,
+  // or motion preference change) - so mobile/reduced-motion never get a pin.
+  private _buildHeroDeparture(): void {
+    this._heroDepartureMm?.revert()
+    this._heroDepartureMm = null
+
+    const root = this.element ?? document
+    const sectionEl = root.querySelector<HTMLElement>("[data-hero-section]")
+    const innerEl = root.querySelector<HTMLElement>("[data-hero-inner]")
+    if (!sectionEl || !innerEl) return
+
+    const mm = gsap.matchMedia()
+    this._heroDepartureMm = mm
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const tween = gsap.to(innerEl, {
+        scale: 0.92,
+        autoAlpha: 0.6,
+        y: -40,
+        ease: "power1.out",
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+        },
+      })
+
+      // scoped cleanup: matchMedia reverts this (and kills the ScrollTrigger) when
+      // the query no longer matches or the whole mm is reverted on teardown.
+      return () => {
+        tween.scrollTrigger?.kill()
+        tween.kill()
+        gsap.set(innerEl, { clearProps: "transform,opacity,visibility" })
+      }
+    })
+  }
+
+  onEnterCompleted(): void {
+    super.onEnterCompleted()
+    this._buildHeroDeparture()
   }
 
   transitionOut(): Promise<void> {

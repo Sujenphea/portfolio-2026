@@ -246,8 +246,8 @@ export class HeroImageStack {
       },
     })
 
-    // fade the joined phrase in and hold a beat so it reads as one phrase
-    tl.to([this._leftText, this._rightText], { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, 0)
+    // fade the joined phrase in briefly so it reads as one phrase before it splits
+    tl.to([this._leftText, this._rightText], { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 0)
 
     // open the clip seam
     tl.to(this._stackEl, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power3.out" }, 0.8)
