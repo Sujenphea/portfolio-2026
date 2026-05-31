@@ -35,7 +35,7 @@ const hoverLayer = "absolute inset-0 block text-bgColor"
   <span class={fillClasses} data-btn-fill aria-hidden="true"></span>
   {
     href ? (
-      <a href={href} class={cn(pillClasses, "overflow-hidden")} {...rest}>
+      <a href={href} class={pillClasses} {...rest}>
         <span class={labelWrap}>
           <span class="block" data-btn-label-default>
             <slot />
@@ -46,7 +46,7 @@ const hoverLayer = "absolute inset-0 block text-bgColor"
         </span>
       </a>
     ) : (
-      <button type={type ?? "button"} class={cn(pillClasses, "overflow-hidden")} {...rest}>
+      <button type={type ?? "button"} class={pillClasses} {...rest}>
         <span class={labelWrap}>
           <span class="block" data-btn-label-default>
             <slot />

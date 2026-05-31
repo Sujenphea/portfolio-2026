@@ -375,7 +375,7 @@ const HALF_DEPTH = `${CUBE_DEPTH_EM / 2}em`
 // Breathing room around each glyph (em). Vertical room is what the up/down
 // tumble needs so it doesn't overlap the line above/below; horizontal is kept
 // minimal to preserve the title's tight tracking.
-const GLYPH_PAD_Y = "0.28em"
+const GLYPH_PAD_Y = "0em"
 const GLYPH_PAD_X = "0em"
 
 // Each tumble pairs a target rotation (applied to the rotating `.cube`) with the
