@@ -29,6 +29,15 @@ export class PreloaderManager {
     this.percent.value = percent
   }
 
+  // Take the full-screen container out of the page: once the curtain has lifted, the strips
+  // are offscreen but the container still covers the viewport at z-20 and would swallow every
+  // pointer event over the site. Neutralise it before handing control back.
+  private hideContainer() {
+    this.preloaderContainerEl.style.opacity = "0"
+    this.preloaderContainerEl.style.visibility = "hidden"
+    this.preloaderContainerEl.style.pointerEvents = "none"
+  }
+
   hidePreloader() {
     RAFCollection.remove(this.update)
     this.hideTimeoutMessage()
@@ -40,15 +49,14 @@ export class PreloaderManager {
     // stalls any tween with an explicit duration — so an animated exit would never reach its
     // onComplete and the loader would hang. Hide instantly and dispatch the reveal directly.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      this.preloaderContainerEl.style.opacity = "0"
-      this.preloaderContainerEl.style.visibility = "hidden"
-      this.preloaderContainerEl.style.pointerEvents = "none"
+      this.hideContainer()
       Properties.loader.onLoadAnimationComplete.dispatch()
       return
     }
 
     const tl = gsap.timeline({
       onComplete: () => {
+        this.hideContainer()
         Properties.loader.onLoadAnimationComplete.dispatch()
       },
     })
@@ -105,6 +113,7 @@ export class PreloaderManager {
     this.percent = { value: 0, smoothValue: 0 }
     this.preloaderContainerEl.style.opacity = "1"
     this.preloaderContainerEl.style.visibility = "visible"
+    this.preloaderContainerEl.style.pointerEvents = ""
 
     // undo any exit-timeline transforms so a retry starts from a clean curtain
     if (this._percentEl) {
