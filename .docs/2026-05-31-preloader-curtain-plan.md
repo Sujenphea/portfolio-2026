@@ -6,7 +6,7 @@
 
 **Architecture:** `Preloader.astro` owns markup (grain layer, hero counter, strip-curtain layer, existing timeout/retry). `PreloaderManager.ts` owns imperative logic (smoothed progress → 3-digit counter, staggered-strip exit timeline, preserved loader contract). A new pure `formatProgress()` helper is unit-tested. Two dark/cream theme tokens are added to `global.css`. Reduced-motion is handled by the existing global GSAP/CSS gates — no bespoke code.
 
-**Tech Stack:** Astro 5, TypeScript, Tailwind 4 (`@theme` tokens), GSAP 3, existing `.noise`/`@keyframes grain` CSS, Vitest.
+**Tech Stack:** Astro 5, TypeScript, Tailwind 4 (`@theme` tokens), GSAP 3, the project's existing grain vocabulary (`/assets/noise.png` + `@keyframes grain`, as used in `baseLayout.astro:101`), Vitest.
 
 **Reference spec:** `.docs/2026-05-31-preloader-curtain-redesign.md`
 
@@ -151,8 +151,14 @@ const stripCount = 6
     }
   </div>
 
-  {/* film grain — subtle animated noise above the strips, below the counter */}
-  <div class={cn("noise", "pointer-events-none select-none")}></div>
+  {/* film grain — subtle animated noise above the strips, below the counter.
+      Reuses the project's grain vocabulary (noise.png + @keyframes grain) from baseLayout.astro;
+      opacity kept low (subtle) like AboutSection's 0.03. */}
+  <div
+    class={cn("absolute inset-0", "pointer-events-none select-none", "opacity-[0.04]")}
+    style="background:url(/assets/noise.png) repeat;animation:grain .3s steps(1) infinite"
+  >
+  </div>
 
   {/* content */}
   <div class={cn("relative h-full w-full", "flex items-center justify-center", "pointer-events-none")}>
@@ -432,7 +438,7 @@ git commit -m "chore: preloader - cleanup after curtain redesign"
 
 ## Self-Review Notes
 
-- **Spec coverage:** dark screen (Task 2 token + Task 3 strips), subtle grain reusing `.noise` (Task 3), large contained cream counter via `clamp` (Task 3) fed by `formatProgress` (Task 1, Task 4), staggered rounded-top strip lift (Task 4), timeout/retry preserved (Task 3 + Task 4), contract preserved — `animatePreloader`, `RAFCollection` update, `onLoadAnimationComplete.dispatch()` (Task 4), reduced-motion via existing global gates (Task 4 Step 4). All spec points map to a task.
+- **Spec coverage:** dark screen (Task 2 token + Task 3 strips), subtle grain reusing the `noise.png` + `@keyframes grain` vocabulary at `opacity-[0.04]` (Task 3), large contained cream counter via `clamp` (Task 3) fed by `formatProgress` (Task 1, Task 4), staggered rounded-top strip lift (Task 4), timeout/retry preserved (Task 3 + Task 4), contract preserved — `animatePreloader`, `RAFCollection` update, `onLoadAnimationComplete.dispatch()` (Task 4), reduced-motion via existing global gates (Task 4 Step 4). All spec points map to a task.
 - **Token naming:** `--color-preloader-bg` / `--color-preloader-fg` produce `bg-preloader-bg` / `text-preloader-fg`, used consistently in `Preloader.astro`.
 - **No placeholders:** every code step shows complete content.
 - **Decision baked in:** added a dedicated `#e8e4d8` cream token rather than reusing `--color-neutral-300`, per the approved spec. If the user prefers reuse, swap `--color-preloader-fg` references for `text-neutral-300` and drop the token.
