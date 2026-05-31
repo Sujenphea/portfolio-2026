@@ -49,6 +49,7 @@ export class CraftSection {
   private _textTrigger: ScrollTrigger | null = null
   private _linesTrigger: ScrollTrigger | null = null
   private _bodySplit: SplitText | null = null
+  private _mm: gsap.MatchMedia | null = null
 
   /* ----------------------------- image setup ------------------------------- */
   private _collectImages() {
@@ -193,12 +194,40 @@ export class CraftSection {
     this._collectImages()
     if (this._images.length === 0) return
 
-    this._setupGridAnimation()
-    this._setupImagesFadeAnimation()
-    this._setupBodySplitAnimation()
+    this._mm = gsap.matchMedia()
+
+    this._mm.add("(prefers-reduced-motion: no-preference)", () => {
+      this._setupGridAnimation()
+      this._setupImagesFadeAnimation()
+      this._setupBodySplitAnimation()
+    })
+
+    this._mm.add("(prefers-reduced-motion: reduce)", () => {
+      // no parallax, grid fully visible, body lines fade in once (opacity only)
+      const grid = queryOrNull<HTMLElement>("[data-craft-grid]", this._section)
+      if (grid) gsap.set(grid, { opacity: 1, clearProps: "transform" })
+
+      const bodyEl = this._bodyEl
+      if (bodyEl) {
+        gsap.set(bodyEl, { autoAlpha: 0 })
+        this._linesTrigger = ScrollTrigger.create({
+          trigger: this._section,
+          start: "top 80%",
+          once: true,
+          onEnter: () => gsap.to(bodyEl, { autoAlpha: 1, duration: 0.4 }),
+        })
+      }
+
+      return () => {
+        this._bodySplit?.revert()
+        this._bodySplit = null
+      }
+    })
   }
 
   destroy() {
+    this._mm?.revert()
+    this._mm = null
     this._gridTrigger?.kill()
     this._imagesTrigger?.kill()
     this._textTrigger?.kill()
