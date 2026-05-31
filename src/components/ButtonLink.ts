@@ -54,14 +54,12 @@ export class ButtonLinkAnim {
   private isInside = false
 
   private play = () => {
-    console.log("dbg - play")
     this.isInside = true
     this.exitTl.pause()
     this.enterTl.restart()
   }
 
   private leave = () => {
-    console.log("dbg - leave")
     this.isInside = false
     this.enterTl.pause()
     this.exitTl.restart()
@@ -81,7 +79,6 @@ export class ButtonLinkAnim {
   /* ---------------------------------- main ---------------------------------- */
   constructor(el: HTMLElement) {
     this.el = el
-    console.log("dbg - eL: ", el)
 
     const fill = el.querySelector<HTMLElement>("[data-btn-fill]")
     const defaultLabel = el.querySelector<HTMLElement>("[data-btn-label-default]")
