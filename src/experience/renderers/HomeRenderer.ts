@@ -828,12 +828,13 @@ class Services {
     const directionDown = prevIdx === -1 || nextIdx > prevIdx
     const exitX = this._reducedMotion ? 0 : directionDown ? Services.DESC_X : -Services.DESC_X
     const enterFromX = this._reducedMotion ? 0 : directionDown ? -Services.DESC_X : Services.DESC_X
+    const exitScale = this._reducedMotion ? 1 : 0.8
 
     if (prevIdx >= 0 && this._descriptions[prevIdx]) {
       gsap.timeline().to(this._descriptions[prevIdx], {
         opacity: 0,
         x: exitX,
-        scale: 0.8,
+        scale: exitScale,
         duration: Services.DESC_EXIT_DURATION,
         ease: "power2.out",
         overwrite: "auto",
@@ -881,7 +882,7 @@ class Services {
     this._descriptions = Array.from(section.querySelectorAll<HTMLElement>("[data-services-description]"))
     if (this._titles.length === 0) return
 
-    this._reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this._reducedMotion = prefersReducedMotion()
 
     this.cachePositions()
 
